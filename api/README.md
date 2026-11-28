@@ -120,3 +120,12 @@ Reservas → «Cambiar fecha» en cualquier reserva emitida, de cualquier canal 
 - **Portal:** pestaña Actividad, con el globo de visitas (`GET /api/admin/visits?days=1|7|30|90`) y el panel de IP de las reservas (`GET /api/admin/booking-ips`). Solo para administradores con acceso completo; las agencias y los accesos de solo lectura no ven direcciones IP.
 - Pruebas: `node --no-warnings api/test/visits.test.mjs`.
 - **CRM:** la lista y la ficha de cada cliente muestran al administrador el dispositivo de sus reservas hechas por beemoair.com, la ciudad y cuántas páginas se han visto desde esa conexión. Las reservas que crea una agencia salen del equipo de la agencia y no cuentan como dispositivo del cliente. Las agencias no ven este dato.
+
+## Mensajes, WhatsApp y conexiones (n8n)
+
+- **Bandeja «Mensajes»**: conversaciones de WhatsApp dentro del portal. Cada conversación queda en la agencia de la última reserva de ese teléfono; las demás las atiende Beemo Air. La agencia solo ve las suyas; el administrador ve todas y puede reasignarlas.
+- **Canal oficial (Meta Cloud API)**. Variables: `WA_TOKEN`, `WA_PHONE_ID`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN` (opcional `WA_API_VERSION`). En Meta, la dirección del webhook es `https://agencias.beemoair.com/api/wa/webhook`. Sin esas variables el canal queda en **modo de prueba**: la bandeja funciona y el administrador puede simular mensajes entrantes, pero nada sale.
+- **Regla de 24 horas**: texto libre solo dentro de las 24 h siguientes al último mensaje del cliente; fuera de esa ventana se envía una plantilla aprobada (se registran en Actividad → Conexiones).
+- **Avisos salientes**: Actividad → Conexiones. Eventos: reserva creada, pagada, anulada; vuelo cancelado, reabierto, cambio de hora; reembolso aprobado, pagado; mensaje recibido. Cada aviso lleva `X-Beemo-Event` y `X-Beemo-Signature: t=<hora>,v1=<HMAC-SHA256 de "hora.cuerpo" con el secreto>`. Hasta 5 reintentos.
+- **Llaves de API** (cabecera `X-API-Key`): `GET /api/int/booking/:pnr`, `GET /api/int/flights?route=MIA-AXM`, `POST /api/int/whatsapp` (`{phone, text}` o `{phone, template, params}`). No exponen documentos de viaje ni pagos.
+- Pruebas: `node --no-warnings api/test/msg.test.mjs`.
