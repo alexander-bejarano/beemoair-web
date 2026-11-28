@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { Dash, Fetcher, Milestone, Period } from './types';
 import { dayLabel, int, pct, usd, usdShort } from './format';
 import { CountUp, Progress, Status, type Tone } from './ui';
-import { MonthsChart, OpsPills, Spark, type Theme } from './charts';
+import { CumulativeChart, MonthsChart, OpsPills, Spark, type Theme } from './charts';
 
 const SCOPES: [string, string][] = [['', 'Todo'], ['regular', 'Ruta Armenia'], ['seasonal', 'Temporadas']];
 const PERIODS: [string, string][] = [['', 'Todo'], ['7d', '7 días'], ['30d', '30 días'], ['month', 'Este mes'], ['90d', '90 días']];
@@ -41,7 +41,7 @@ export default function Dashboard({ fetchJson }: { fetchJson: Fetcher }) {
         <Header data={data} channel={channel} scope={scope} period={period} setChannel={setChannel} setScope={setScope} setPeriod={setPeriod} busy={busy} onRefresh={load} />
         {error && <p className="bd-error" role="alert">{error}</p>}
         <div className="bd-bento">
-          {data.period && <PeriodCard p={data.period} />}
+          {data.period && <PeriodCard p={data.period} theme={theme} />}
           <Glass className="c5" title="Ingresos por mes de vuelo" i={0} aside={<Legend showPlan={!data.filtered} />}>
             <MonthStats data={data} />
             <MonthsChart data={data.months} showPlan={!data.filtered} theme={theme} />
@@ -121,7 +121,7 @@ function Header({ data, channel, scope, period, setChannel, setScope, setPeriod,
   );
 }
 
-function PeriodCard({ p }: { p: Period }) {
+function PeriodCard({ p, theme }: { p: Period; theme: Theme }) {
   const d = (a: number, b: number) => b ? (a - b) / b : null, rng = (a: string, b: string) => `${dayLabel(a, { day: 'numeric', month: 'short' })} – ${dayLabel(b, { day: 'numeric', month: 'short' })}`;
   const stats: { l: string; v: number; f: (n: number) => string; dv: number | null }[] = [
     { l: 'Ingreso emitido', v: p.emitted, f: usd, dv: d(p.emitted, p.prev_emitted) },
@@ -130,10 +130,17 @@ function PeriodCard({ p }: { p: Period }) {
     { l: 'Apartado sin pago', v: p.pending, f: usd, dv: null },
   ];
   return (
-    <Glass className="c12 bd-period" title={`Ventas · ${p.name}`} sub={`${rng(p.from, p.to)}, por fecha de la reserva`} i={0}>
+    <Glass className="c12 bd-period" title={`Ventas · ${p.name}`} sub={`${rng(p.from, p.to)}, por fecha de la reserva`} i={0}
+      aside={<ul className="bd-legend"><li><i className="lime" />Este periodo</li><li><i className="plan" />Periodo anterior</li></ul>}>
       <div className="bd-pstats">{stats.map(s => (
         <div key={s.l}><span className="bd-dim">{s.l}</span><b className="mono"><CountUp value={s.v} format={s.f} /></b>{s.dv !== null ? <Delta v={s.dv} /> : null}</div>))}
       </div>
+      <h3 className="bd-h3">Ingreso emitido acumulado, día a día</h3>
+      <CumulativeChart p={p} theme={theme} />
+      <details className="bd-tview"><summary>Ver como tabla</summary>
+        <div className="bd-tscroll"><table><thead><tr><th>Día</th><th>Este periodo</th><th>Periodo anterior</th></tr></thead>
+          <tbody>{p.series.map(r => <tr key={r.n}><td>{r.n}{r.date ? ` · ${dayLabel(r.date)}` : ''}</td><td className="mono">{r.cur === null ? '—' : usd(r.cur)}</td><td className="mono">{r.prev === null ? '—' : usd(r.prev)}</td></tr>)}</tbody></table></div>
+      </details>
       <p className="bd-dim small">Las flechas comparan con el periodo anterior ({rng(p.prev_from, p.prev_to)}). El periodo también aplica a Canales y a Mezcla de ingresos; el plan, la ocupación y los hitos no cambian.</p>
     </Glass>
   );

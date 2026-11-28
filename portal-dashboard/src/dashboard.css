@@ -216,3 +216,7 @@ body.bd-light .top{background:rgba(16,27,54,.86);backdrop-filter:blur(18px) satu
 .bd-pstats>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .bd-pstats b{font-size:clamp(22px,2.2vw,30px);line-height:1.1}
 @media (max-width:760px){.bd-pstats{grid-template-columns:1fr 1fr}}
+.bd-h3{font-size:14px;font-weight:600;margin:6px 0 2px}
+.bd-tview{margin:8px 0 12px;font-size:13px}.bd-tview summary{cursor:pointer;color:var(--dim);font-weight:600}
+.bd-tscroll{max-height:240px;overflow:auto;margin-top:8px}
+.bd-tview table{width:100%;border-collapse:collapse}.bd-tview th,.bd-tview td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}.bd-tview th{color:var(--dim);font-weight:600;position:sticky;top:0;backdrop-filter:blur(8px)}
