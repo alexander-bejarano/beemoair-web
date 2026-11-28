@@ -575,10 +575,10 @@ on('POST', '/api/passes', async ({ body, ip, req }) => {
 });
 const passView = (p, withUrl) => ({ code: p.code, kind: p.kind, name: p.product_name || `${p.total} trayectos`, routes: p.routes ? JSON.parse(p.routes) : PASS_ROUTES, total: p.total, left: p.left_n, price: p.price, status: p.status, exp: p.exp, pay_url: withUrl && p.status === 'pending' ? p.stripe_url : null });
 // pass products (catalog)
-const CLASSIC_REF = 395;
+const CLASSIC_REF = famP().classic;   // precio vigente de un trayecto Classic con tasas: lo mismo que cubre cada trayecto del pase
 const productView = pr => { const routes = JSON.parse(pr.routes || '[]'); return { id: pr.id, name: pr.name, name_en: pr.name_en, description: pr.description, description_en: pr.description_en, badge: pr.badge, badge_en: pr.badge_en,
   segments: pr.segments, price: pr.price, routes, valid_months: pr.valid_months, status: pr.status, sort: pr.sort,
-  per_segment: pr.segments && pr.price ? r2(pr.price / pr.segments) : null, savings: pr.segments && pr.price ? Math.max(0, Math.round(CLASSIC_REF * pr.segments - pr.price)) : null } };
+  per_segment: pr.segments && pr.price ? r2(pr.price / pr.segments) : null, savings: pr.segments && pr.price ? Math.max(0, Math.floor(CLASSIC_REF * pr.segments - pr.price)) : null, classic_ref: CLASSIC_REF } };
 on('GET', '/api/pass-products', () => q("SELECT * FROM pass_products WHERE status IN ('active','soon') ORDER BY sort, id").map(productView));
 function productInput(body, cur = {}) {
   const v = k => body[k] !== undefined ? body[k] : cur[k];

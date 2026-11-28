@@ -32,7 +32,7 @@
 <div class="sky" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 <main id="main" class="pg glass">
 <section class="phero phero-navy"><div class="wrap"><p class="pill">Pase de temporada</p><h1 class="ph-t">Paga hoy tus próximos viajes a casa.</h1><p class="ph-l">Trayectos Miami–Armenia prepagados, válidos por 12 meses. Hasta 15 % menos que comprarlos uno a uno.</p><div class="ph-acts"><a class="btn btn-lime" href="#comprar">Elegir mi pase</a></div></div></section><nav class="crumbs" aria-label="Ruta de navegación"><div class="wrap"><a href="../">Inicio</a> <span aria-hidden="true">/</span> <span aria-current="page">Pase de temporada</span></div></nav><section class="block pass-sec" id="comprar"><div class="wrap">
-<div class="sec-head"><div><h2 class="h2">Elige tu pase.</h2></div><p class="sec-lead">Precios con impuestos y tasas incluidos, como un tiquete Classic.</p></div>
+<div class="sec-head"><div><h2 class="h2">Elige tu pase.</h2></div><p class="sec-lead">Cada trayecto del pase cubre un tiquete Classic con tasas e impuestos incluidos.</p></div>
 <div class="pass-grid" id="passGrid" data-noi18n aria-live="polite"><p class="muted">Cargando los pases…</p></div>
 <form class="pass-buy" id="passBuy" novalidate hidden>
  <h3>Comprar: <span id="pbKind" data-noi18n></span></h3>
@@ -125,7 +125,7 @@
       </footer>
     </div>
   </div>
-<script src="../assets/site.js?v=46"></script>
+<script src="../assets/site.js?v=47"></script>
 <script>
 (function(){
 const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -138,7 +138,7 @@ const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySele
  const RT={'MIA-AXM':['Miami → Armenia','Miami → Armenia'],'AXM-MIA':['Armenia → Miami','Armenia → Miami'],'MIA-BAQ':['Miami → Barranquilla','Miami → Barranquilla'],'BAQ-MIA':['Barranquilla → Miami','Barranquilla → Miami']};
  function drawCards(){ const en=BP.isEn(), g=$('#passGrid'), act=prods.filter(p=>p.status==='active'), soon=prods.filter(p=>p.status==='soon');
    g.innerHTML=act.length?act.map(p=>`<article class="pcard${p.badge?' pc-best':''}">${p.badge?`<p class="pc-tag">${BP.pick(p,'badge')}</p>`:''}<p class="pc-n">${BP.pick(p,'name')}</p><p class="pc-p">${BP.money(p.price)}</p><p class="pc-u">${BP.money(p.per_segment,1)} ${en?'per segment':'por trayecto'}</p>
-     <ul>${p.savings?`<li>${en?'You save':'Ahorras'} ${BP.money(p.savings)} ${en?`compared with ${p.segments} Classic tickets.`:`frente a ${p.segments} tiquetes Classic.`}</li>`:''}${BP.pick(p,'description')?`<li>${BP.pick(p,'description')}</li>`:''}<li>${p.segments} ${en?'segments':'trayectos'} · ${en?'valid':'válido'} ${p.valid_months} ${en?'months':'meses'}</li><li>${p.routes.map(r=>(RT[r]||[r,r])[en?1:0]).join(' · ')}</li></ul>
+     <ul>${p.savings?`<li>${en?'You save':'Ahorras'} ${BP.money(p.savings)} ${en?`compared with ${p.segments} Classic tickets at ${BP.money(p.classic_ref,1)} each, taxes included.`:`frente a ${p.segments} tiquetes Classic de ${BP.money(p.classic_ref,1)} cada uno, con tasas.`}</li>`:''}${BP.pick(p,'description')?`<li>${BP.pick(p,'description')}</li>`:''}<li>${p.segments} ${en?'segments':'trayectos'} · ${en?'valid':'válido'} ${p.valid_months} ${en?'months':'meses'}</li><li>${p.routes.map(r=>(RT[r]||[r,r])[en?1:0]).join(' · ')}</li></ul>
      <button type="button" class="btn btn-ghost" data-pass="${p.id}" aria-pressed="${kind===p.id}">${en?'Choose this pass':'Elegir este pase'}</button></article>`).join(''):`<p class="muted">${en?'No passes on sale right now.':'Por ahora no hay pases a la venta.'}</p>`;
    $('#passSoonSec').hidden=!soon.length; $('#passSoon').innerHTML=soon.map(p=>`<li><h3>${BP.pick(p,'name')}</h3><p>${BP.pick(p,'description')||''}</p></li>`).join('');
    $$('[data-pass]').forEach(b=>b.addEventListener('click',()=>{kind=+b.dataset.pass; const p=prods.find(x=>x.id===kind); $$('[data-pass]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
