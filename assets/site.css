@@ -1068,3 +1068,25 @@ main.glass{background:transparent;clip-path:inset(0)}
 @media (max-width:760px){.glass .exp>.wrap,.glass .club-band>.wrap,.glass .pass-band>.wrap,.glass .cta>.wrap{border-radius:26px;width:92vw}.glass .ruta{border-radius:24px}.glass .plane{border-radius:26px;width:92vw}.glass .exp-grid li,.glass .exp-grid li+li{padding:18px}}
 .glass #respaldo .bk-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:26em}
 .glass #respaldo .bk-stats div{max-width:none}
+/* ----- la misma piel en las páginas interiores (main.pg.glass); aquí el cielo va fuera de <main> ----- */
+main.pg.glass{clip-path:none}
+.glass.pg .crumbs,.glass.pg .phero-cloud,.glass.pg .help-page,.glass.pg .serv,.glass.pg .serv-detail,.glass.pg .partners,.glass.pg .clublinks,.glass.pg .carn-fl,.glass.pg .pass-sec,.glass.pg .pass-cond,.glass.pg .emp-sec.alt{background:transparent}
+/* secciones oscuras: paneles redondeados con brillo */
+.glass.pg .phero-navy,.glass.pg .carn,.glass.pg .club,.glass.pg .pts-search,.glass.pg .calc-sec,.glass.pg .tiers-sec,.glass.pg .emp-pts{width:min(1280px,95vw);margin-left:auto;margin-right:auto;border-radius:36px;border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 70px -40px rgba(16,27,54,.7);
+  background:radial-gradient(60% 80% at 100% 0%,rgba(185,244,77,.14),transparent 60%),radial-gradient(70% 90% at 0% 100%,rgba(63,110,214,.36),transparent 62%),linear-gradient(140deg,#101B36,#0B1430)}
+.glass.pg .phero-navy,.glass.pg .carn,.glass.pg .club{margin-top:8px}
+.glass.pg .emp-pts,.glass.pg .calc-sec{margin-top:clamp(20px,3vw,36px)}
+.glass.pg .emp-pts,.glass.pg .tiers-sec{margin-bottom:clamp(20px,3vw,36px)}
+.glass.pg .phero-navy:has(+ .pts-search){border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0;box-shadow:none}
+.glass.pg .pts-search{border-top-left-radius:0;border-top-right-radius:0;border-top:0;background:#0B1430}
+.glass.pg .calc-sec:has(+ .tiers-sec){border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0;box-shadow:none}
+.glass.pg .calc-sec + .tiers-sec{border-top-left-radius:0;border-top-right-radius:0;border-top:0;margin-top:0;background:#0B1430}
+/* tarjetas y barras de vidrio */
+.glass.pg .pt-grid li,.glass.pg .sd-grid>div,.glass.pg .pcard,.glass.pg .pass-buy,.glass.pg .pm-list li,.glass.pg .rt-wrap,.glass.pg .packs li,.glass.pg .earn-grid li,.glass.pg .help-nav,.glass.pg .help-doc,.glass.pg .lg-doc,.glass.pg .helpbox a{background:var(--gl-bg);border-color:var(--gl-br);box-shadow:var(--gl-sh);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+.glass.pg .help-doc,.glass.pg .lg-doc{border:1px solid var(--gl-br);border-radius:28px;padding:clamp(20px,3.4vw,44px);background:rgba(255,255,255,.74)}
+.glass.pg .help-nav{border:1px solid var(--gl-br)}
+.glass.pg .earn-grid li{border-top:3px solid var(--lime)}
+.glass.pg .subnav{background:rgba(255,255,255,.7);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);border-bottom-color:rgba(16,27,54,.08)}
+.glass.pg .helpbox a:hover{background:rgba(255,255,255,.9)}
+@media (max-width:760px){.glass.pg .phero-navy,.glass.pg .carn,.glass.pg .club,.glass.pg .pts-search,.glass.pg .calc-sec,.glass.pg .tiers-sec,.glass.pg .emp-pts{border-radius:26px;width:96vw}.glass.pg .help-doc,.glass.pg .lg-doc{border-radius:20px}}
+@media print{.sky{display:none!important}.glass.pg .help-doc,.glass.pg .lg-doc{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
