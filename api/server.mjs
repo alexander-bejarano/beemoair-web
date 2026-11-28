@@ -35,7 +35,9 @@ const SCHED = {
 };
 // Seis familias de tarifa (23 nov 2026). Precio ida y vuelta sin tasas; cada trayecto vale la mitad más las tasas.
 const FAMILIES = { light: { name: 'Light', rt: 699 }, basic: { name: 'Basic', rt: 799 }, classic: { name: 'Classic', rt: 850 }, plus: { name: 'Plus', rt: 980 }, flex: { name: 'Flex', rt: 1050 }, bc: { name: 'Flex BC', rt: 1550 } };
-const famP = () => Object.fromEntries(Object.entries(FAMILIES).map(([k, v]) => [k, Math.round((v.rt / 2 + (198 + 241) / 2) * 100) / 100]));
+// tasas e impuestos: US$219,50 por pasajero en ida y vuelta, la mitad por trayecto (corregido el 28 nov 2026; antes se cobraban US$219,50 por trayecto)
+const TAX_RT = 219.5, TAX_LEG = TAX_RT / 2;
+const famP = () => Object.fromEntries(Object.entries(FAMILIES).map(([k, v]) => [k, Math.round((v.rt / 2 + TAX_LEG) * 100) / 100]));
 const SEASONS = [
   { from: '2026-12-01', to: '2027-01-31', name: 'Temporada alta', p: famP() },
   { from: '2027-02-01', to: '2027-06-15', name: 'Temporada regular', p: famP() },
@@ -44,7 +46,6 @@ const SEASONS = [
 const FARE_NAME = Object.fromEntries(Object.entries(FAMILIES).map(([k, v]) => [k, v.name]));
 const SEAT_INC = new Set(['plus', 'flex', 'bc']);     // selección de asiento incluida
 const NO_BAG = new Set(['light', 'basic']);           // sin maleta de bodega incluida
-const TAX_LEG = (198 + 241) / 2;
 const ROWS = 26, BIZ = 3, COLS = ['A', 'B', 'C', 'D', 'E', 'F'], EXIT = [13, 14];
 const isSeat = (r, c) => r >= 1 && r <= ROWS && COLS.includes(c) && !(r <= BIZ && (c === 'B' || c === 'E'));
 const zoneOf = r => r <= BIZ ? 0 : r <= 6 ? 1 : EXIT.includes(r) ? 2 : r <= 12 ? 3 : r <= 22 ? 4 : 5;
@@ -2115,7 +2116,7 @@ function refundQuote(b, cause) {
   else if (cause === 'voluntaria') for (const l of d.legs) {
     const h = (depTime(l.route, l.date) - nowMs) / 36e5, name = `${l.route.replace('-', ' → ')} · ${l.date} · ${FARE_NAME[l.fare]}`;
     if (h <= 0) { lines.push({ label: `${name}: ya voló`, amount: 0 }); continue }
-    const i = h > P.days * 24 ? 0 : h > P.hours ? 1 : 2, pct = P.pct[l.fare]?.[i] ?? 0, net = Math.max(0, priceOf(l.date, l.fare) - TAX_LEG) * n, tax = r2(TAX_LEG * n), fare = r2(net * pct / 100);
+    const i = h > P.days * 24 ? 0 : h > P.hours ? 1 : 2, pct = P.pct[l.fare]?.[i] ?? 0, net = Math.max(0, priceOf(l.date, l.fare) - TAX_LEG) * n, tax = r2((d.breakdown?.taxes != null ? d.breakdown.taxes / (n * d.legs.length) : TAX_LEG) * n), fare = r2(net * pct / 100);
     const when = i === 0 ? `más de ${P.days} días antes` : i === 1 ? `entre ${P.days} días y ${P.hours} horas antes` : `menos de ${P.hours} horas antes`;
     lines.push({ label: `${name}: ${pct} % de la tarifa (${when})`, amount: fare }, { label: `${name}: tasas no usadas`, amount: tax }); sug += fare + tax }
   else lines.push({ label: 'Excepción: el monto lo fija Beemo Air', amount: 0 });

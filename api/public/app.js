@@ -18,7 +18,7 @@ const isSeat=(r,c)=>!(r<=BIZ&&(c==='B'||c==='E'));
 const zoneOf=r=>r<=BIZ?0:r<=6?1:EXIT.includes(r)?2:r<=12?3:r<=22?4:5;
 const seatPrice=(fare,id)=>{const z=zoneOf(parseInt(id));if(!z||(SEAT_INC(fare)&&z>2))return 0;return ZP[z]};
 // tabla oficial: la tarifa va sin tasas; las tasas por trayecto llegan del servidor
-const TAXL=f=>f&&f.tax!=null?f.tax:219.5;
+const TAXL=f=>f&&f.tax!=null?f.tax:109.75;
 const app=$('#app');
 let token=sessionStorage.getItem('beemo-agt')||'', me=null;
 // vista de agencia abierta desde el administrador: llega como #as=TOKEN
