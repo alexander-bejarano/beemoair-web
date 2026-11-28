@@ -1404,8 +1404,8 @@ async function mountChannelsBox(){
 }
 const channelsRefresh=()=>window.dispatchEvent(new Event('beemo-channels-refresh'));
 function loadDashLib(){ if(dashLib) return dashLib;
-  dashLib=new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/dash/dashboard.css?v=10';document.head.appendChild(l);
-    const sc=document.createElement('script');sc.src='/dash/dashboard.js?v=10';sc.onload=()=>window.BeemoDashboard?ok(window.BeemoDashboard):ko(new Error('bundle'));sc.onerror=ko;document.head.appendChild(sc)});
+  dashLib=new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/dash/dashboard.css?v=11';document.head.appendChild(l);
+    const sc=document.createElement('script');sc.src='/dash/dashboard.js?v=11';sc.onload=()=>window.BeemoDashboard?ok(window.BeemoDashboard):ko(new Error('bundle'));sc.onerror=ko;document.head.appendChild(sc)});
   return dashLib }
 async function viewDashboard(){
   clearInterval(DASH_T);
@@ -1644,15 +1644,16 @@ function agTrend(ws){const h=ws.length>>1,a=ws.slice(0,h).reduce((t,w)=>t+w.sale
   if(!a)return{k:'up',t:'Empezó a vender',s:'▲ Nueva'};
   const d=(b-a)/a; if(Math.abs(d)<.05)return{k:'flat',t:'Estable',s:'● Estable'};
   return d>0?{k:'up',t:'Sube',s:`▲ ${Math.round(d*100)} %`}:{k:'down',t:'Baja',s:`▼ ${Math.round(-d*100)} %`}}
-function agTable(list,tot){
+const AG_PER=[['','Todo'],['7d','7 días'],['30d','30 días'],['month','Este mes'],['90d','90 días']];
+function agTable(list,tot,per){const PV=a=>a.statement.period||a.statement;
   if(!list.length)return'';
-  const rows=[...list].sort((x,y)=>(y.active?1:0)-(x.active?1:0)||y.statement.sales-x.statement.sales||x.name.localeCompare(y.name,'es'));
-  return `<div class="agt-w"><table class="tbl agt"><caption class="sr">Comparación de agencias. La tendencia compara las últimas 4 semanas con las 4 anteriores.</caption><thead><tr><th>Agencia</th><th>Últimas 8 semanas</th><th class="r">Ventas</th><th>Peso</th><th class="r">Reservas</th><th class="r">Por consignar</th></tr></thead><tbody>${rows.map(a=>{
-    const st=a.statement,ws=st.weeks||[],tr=agTrend(ws),w=tot?st.sales/tot:0,l4=ws.slice(-4).reduce((t,x)=>t+x.sales,0);
+  const rows=[...list].sort((x,y)=>(y.active?1:0)-(x.active?1:0)||PV(y).sales-PV(x).sales||x.name.localeCompare(y.name,'es'));
+  return `<div class="agt-w"><table class="tbl agt"><caption class="sr">Comparación de agencias. La tendencia compara las últimas 4 semanas con las 4 anteriores.</caption><thead><tr><th>Agencia</th><th>Últimas 8 semanas</th><th class="r">Ventas${per?' del periodo':''}</th><th>Peso</th><th class="r">Reservas</th><th class="r">Por consignar</th></tr></thead><tbody>${rows.map(a=>{
+    const st=a.statement,pv=PV(a),ws=st.weeks||[],tr=agTrend(ws),w=tot?pv.sales/tot:0,l4=ws.slice(-4).reduce((t,x)=>t+x.sales,0);
     return `<tr class="${a.active?'':'off'}"><td><button type="button" class="agt-n" data-go="${a.id}">${esc(a.name)}</button>${a.active?'':'<small class="muted"> · inactiva</small>'}</td>
      <td><span class="agt-t" title="${esc(`Últimas 4 semanas: ${usd0(l4)}`)}">${ws.length&&tr.k!=='none'?agSpark(ws):''}<span class="agt-d ${tr.k}">${tr.t?`<span class="sr">${tr.t}: </span>`:''}${tr.s}</span></span></td>
-     <td class="r">${usd0(st.sales)}</td><td><span class="agt-p"><span class="bar"><i style="width:${(w*100).toFixed(1)}%"></i></span>${tot?Math.round(w*100)+' %':'—'}</span></td>
-     <td class="r">${st.bookings}</td><td class="r${st.cash_due>0?' due':''}">${usd0(st.cash_due)}</td></tr>`}).join('')}</tbody></table></div><p class="fine">La tendencia compara las ventas emitidas de las últimas 4 semanas con las 4 anteriores. Toca el nombre de una agencia para ir a su tarjeta.</p>`}
+     <td class="r">${usd0(pv.sales)}</td><td><span class="agt-p"><span class="bar"><i style="width:${(w*100).toFixed(1)}%"></i></span>${tot?Math.round(w*100)+' %':'—'}</span></td>
+     <td class="r">${pv.bookings}</td><td class="r${st.cash_due>0?' due':''}">${usd0(st.cash_due)}</td></tr>`}).join('')}</tbody></table></div><p class="fine">La tendencia compara las ventas emitidas de las últimas 4 semanas con las 4 anteriores. Toca el nombre de una agencia para ir a su tarjeta.</p>`}
 function agGo(id){const el=$('#ag-'+id);if(!el)return;el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');const h=$('h2',el);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 async function viewAgencies(){
   shell(adminTabs,'agencias',`<section class="card"><div class="ag-top"><div><h1>Agencias</h1><p class="muted">Simula el convenio, mira cómo vende cada canal y gestiona las agencias y quién entra al portal.</p></div><button type="button" class="btn lime" id="agNewBtn" aria-expanded="false" aria-controls="newAgBox">Nueva agencia</button></div>
@@ -1671,11 +1672,14 @@ async function viewAgencies(){
 }
 // resumen y tarjetas de agencias: se redibujan solas después de cada cambio, sin recargar la pestaña ni perder el punto de lectura
 async function drawAgencies(){
-  const list=await api('/admin/agencies'); if(!$('#agl')) return;
-  const tot=list.reduce((t,a)=>t+a.statement.sales,0);
-  const bySales=[...list].sort((x,y)=>y.statement.sales-x.statement.sales);
-  $('#agfx').innerHTML=`<div class="fx-grid ag2"><div class="fx-cell">${fxDonut(bySales.map((a,i)=>({v:a.statement.sales,cls:'c'+(i%3+1),label:a.name,txt:usd0(a.statement.sales)})),fxCount(tot,'usd'),'ventas de agencias')}</div>
-   <ul class="fx-stats"><li>${fxCount(list.filter(a=>a.active).length)}<span>agencias activas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.bookings,0))}<span>reservas emitidas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.commission,0),'money')}<span>comisiones causadas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.cash_due,0),'money')}<span>efectivo por consignar</span></li></ul></div>${agTable(list,tot)}`;
+  let per=''; try{per=sessionStorage.getItem('beemo-period')||''}catch(e){}
+  const list=await api('/admin/agencies'+(per?'?period='+per:'')); if(!$('#agl')) return;
+  const PV=a=>a.statement.period||a.statement, pName=AG_PER.find(x=>x[0]===per)?.[1]||'';
+  const tot=list.reduce((t,a)=>t+PV(a).sales,0), prevTot=per?list.reduce((t,a)=>t+a.statement.period.prev_sales,0):0;
+  const bySales=[...list].sort((x,y)=>PV(y).sales-PV(x).sales);
+  $('#agfx').innerHTML=`<div class="ag-per"><div class="seg" role="group" aria-label="Periodo de ventas">${AG_PER.map(([v,l])=>`<button type="button" data-per="${v}" aria-pressed="${per===v}">${l}</button>`).join('')}</div>${per?`<p class="muted">${prevTot?`${tot>=prevTot?'▲':'▼'} ${Math.round(Math.abs(tot-prevTot)/prevTot*100)} % frente al periodo anterior (${usd0(prevTot)}).`:'Sin ventas en el periodo anterior para comparar.'} Las tarjetas de abajo muestran el total histórico.</p>`:''}</div><div class="fx-grid ag2"><div class="fx-cell">${fxDonut(bySales.map((a,i)=>({v:PV(a).sales,cls:'c'+(i%3+1),label:a.name,txt:usd0(PV(a).sales)})),fxCount(tot,'usd'),per?'ventas · '+pName.toLowerCase():'ventas de agencias')}</div>
+   <ul class="fx-stats"><li>${fxCount(list.filter(a=>a.active).length)}<span>agencias activas</span></li><li>${fxCount(list.reduce((t,a)=>t+PV(a).bookings,0))}<span>reservas emitidas${per?' en el periodo':''}</span></li><li>${fxCount(list.reduce((t,a)=>t+PV(a).commission,0),'money')}<span>comisiones causadas${per?' en el periodo':''}</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.cash_due,0),'money')}<span>efectivo por consignar${per?' (total, no depende del periodo)':''}</span></li></ul></div>${agTable(list,tot,per)}`;
+  $$('#agfx [data-per]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('beemo-period',b.dataset.per)}catch(e){}drawAgencies()});
   $$('#agfx [data-go]').forEach(b=>b.onclick=()=>agGo(b.dataset.go));
   $$('#agfx .fx-lg li').forEach((li,i)=>{const a=bySales[i];if(a){li.classList.add('go');li.onclick=()=>agGo(a.id)}});
   const FLAG=c=>c==='Colombia'?'🇨🇴':c==='Estados Unidos'?'🇺🇸':'🌐';

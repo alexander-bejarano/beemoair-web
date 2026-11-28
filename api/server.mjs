@@ -915,10 +915,11 @@ on('POST', '/api/admin/changes/:id/:action', ({ req, params }) => {
   log(a.user.email, `change ${c.id} ${params.action}`); return { ok: true };
 });
 on('GET', '/api/agency/statement', ({ req }) => { const a = need(req, 'agent'); return statement(a.agency.id) });
-function statement(agencyId) {
+function statement(agencyId, per = null) {
   const rows = q("SELECT * FROM bookings WHERE agency_id=? AND status='confirmed'", agencyId);
   const sum = f => r2(rows.reduce((s, b) => s + f(b), 0));
-  return { bookings: rows.length, sales: sum(b => b.total), net: sum(b => b.fare_net), commission: sum(b => b.commission),
+  const pr = per ? rows.filter(b => inPeriod(per, b.created) === 1) : null, pv = per ? rows.filter(b => inPeriod(per, b.created) === -1) : null, tot = (a, k) => r2(a.reduce((t, b) => t + b[k], 0));
+  return { period: per ? { bookings: pr.length, sales: tot(pr, 'total'), commission: tot(pr, 'commission'), prev_sales: tot(pv, 'total'), prev_bookings: pv.length } : null, bookings: rows.length, sales: sum(b => b.total), net: sum(b => b.fare_net), commission: sum(b => b.commission),
     cash_due: r2(sum(b => b.pay_method === 'cash' && !b.settled ? b.total : 0) + chgCash(agencyId).reduce((t, c) => t + c.total, 0) + refundAgencyDue(agencyId)), refund_retained_due: refundAgencyDue(agencyId), cash_settled: sum(b => b.pay_method === 'cash' && b.settled ? b.total : 0),
     pending: q("SELECT COUNT(*) n FROM bookings WHERE agency_id=? AND status='pending'", agencyId)[0].n, months: agencyMonths(rows), weeks: agencyWeeks(rows), cash_weeks: cashWeeks(rows.concat(chgCash(agencyId))), changes_paid: r2(q("SELECT COALESCE(SUM(c.amount),0) n FROM changes c JOIN bookings b ON b.id=c.booking_id WHERE b.agency_id=? AND c.status='paid'", agencyId)[0].n) };
 }
@@ -930,6 +931,14 @@ function agencyWeeks(rows, n = 8) { const mon = day => { const d = new Date(day 
   const ix = Object.fromEntries(out.map((w, i) => [w.week, i]));
   for (const b of rows) { const i = ix[mon(nyDay(b.created)).toISOString().slice(0, 10)]; if (i != null) { out[i].sales = r2(out[i].sales + b.total); out[i].bookings++ } }
   return out }
+// periodo de ventas (por fecha de la reserva, hora de Miami) y el periodo anterior de igual duración para comparar
+const PERIOD_NAME = { '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', '90d': 'Últimos 90 días', month: 'Este mes' };
+function periodOf(key) { const today = nyDay(new Date().toISOString()), D = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) };
+  if (key === 'month') { const from = today.slice(0, 8) + '01', pm = new Date(from + 'T12:00:00Z'); pm.setUTCMonth(pm.getUTCMonth() - 1); const pf = pm.toISOString().slice(0, 10);
+    let pt = D(pf, +today.slice(8) - 1); if (pt >= from) pt = D(from, -1); return { key, name: PERIOD_NAME[key], from, to: today, prev_from: pf, prev_to: pt } }
+  const n = { '7d': 7, '30d': 30, '90d': 90 }[key]; if (!n) return null;
+  const from = D(today, -(n - 1)); return { key, name: PERIOD_NAME[key], from, to: today, prev_from: D(from, -n), prev_to: D(from, -1) } }
+const inPeriod = (per, isoTs) => { if (!per) return 0; const d = nyDay(isoTs); return d >= per.from && d <= per.to ? 1 : d >= per.prev_from && d <= per.prev_to ? -1 : 0 };
 function agencyMonths(rows) { const m = {};
   for (const b of rows) { const k = nyDay(b.created).slice(0, 7), d = JSON.parse(b.data); m[k] = m[k] || { month: k, bookings: 0, segs: 0, sales: 0, commission: 0 };
     m[k].bookings++; m[k].segs += d.pax.length * d.legs.length; m[k].sales = r2(m[k].sales + b.total); m[k].commission = r2(m[k].commission + b.commission) }
@@ -1187,6 +1196,7 @@ applyFin(getFin());
 on('GET', '/api/admin/dashboard', ({ req, url }) => {
   need(req, 'admin');
   const nowMs = Date.now(), today = todayISO(), chF = url.searchParams.get('channel') || '', scope = url.searchParams.get('scope') || '';
+  const per = periodOf(url.searchParams.get('period') || ''), P0 = () => ({ emitted: 0, pending: 0, bookings: 0, pax_legs: 0 }), pc = P0(), pp = P0(), mixP = { fares: 0, seats: 0, extras: 0, infants: 0, addons: 0 }, channelsP = {};
   const inScope = route => !scope || (scope === 'seasonal' ? !!SCHED[route]?.dates : !SCHED[route]?.dates);
   const chOk = b => !chF || (chF === 'web' ? !b.agency_id : b.agency_id === +chF);
   const books = q("SELECT * FROM bookings WHERE status IN ('confirmed','pending')").filter(chOk).filter(b => JSON.parse(b.data).legs.some(l => inScope(l.route)));
@@ -1196,6 +1206,9 @@ on('GET', '/api/admin/dashboard', ({ req, url }) => {
   for (const b of books) {
     const d = JSON.parse(b.data), bd = d.breakdown || {}, conf = b.status === 'confirmed';
     const fares = d.legs.reduce((t, l) => t + priceOf(l.date, l.fare) * d.pax.length, 0) || 1;
+    const w = inPeriod(per, b.created), P = w === 1 ? pc : w === -1 ? pp : null;
+    if (P) { if (conf) { P.emitted += b.total; P.bookings++; P.pax_legs += d.pax.length * d.legs.length } else P.pending += b.total }
+    if (w === 1 && conf) { mixP.fares += (bd.fares || 0) - (bd.pass || 0); mixP.seats += bd.seats || 0; mixP.extras += bd.extras || 0; mixP.infants += bd.infants || 0; const ch = chName(names, b); channelsP[ch] = (channelsP[ch] || 0) + b.total }
     if (conf) { emitted += b.total; paxLegs += d.pax.length * d.legs.length; commission += b.commission; if (b.pay_method === 'cash' && !b.settled) cashDue += b.total;
       mix.fares += (bd.fares || 0) - (bd.pass || 0); mix.seats += bd.seats || 0; mix.extras += bd.extras || 0; mix.infants += bd.infants || 0;
       const ch = chName(names, b); channels[ch] = (channels[ch] || 0) + b.total }
@@ -1207,8 +1220,9 @@ on('GET', '/api/admin/dashboard', ({ req, url }) => {
       legStats[k][conf ? 'sold' : 'held'] += d.pax.length; if (l.fare !== 'bc') legStats[k].eco += d.pax.length; legStats[k][conf ? 'rev' : 'revp'] += share;
     }
   }
-  const paidAdds = q("SELECT a.qty*a.unit v, b.agency_id FROM addons a JOIN bookings b ON b.id=a.booking_id WHERE a.status='paid'").filter(chOk).reduce((t, r) => t + r.v, 0);
+  const addRows = q("SELECT a.qty*a.unit v, a.created, b.agency_id FROM addons a JOIN bookings b ON b.id=a.booking_id WHERE a.status='paid'").filter(chOk), paidAdds = addRows.reduce((t, r) => t + r.v, 0);
   mix.addons = paidAdds; emitted += paidAdds;
+  for (const r of addRows) { const w = inPeriod(per, r.created); if (w === 1) { mixP.addons += r.v; pc.emitted += r.v } else if (w === -1) pp.emitted += r.v }
   const passes = q("SELECT * FROM passes WHERE status='paid'"), passRev = passes.reduce((t, p) => t + p.price, 0), passLeft = passes.reduce((t, p) => t + p.left_n, 0);
   // operations: an outbound day + its return (same day for the regular route; Carnaval pairs 6 and 10 Feb)
   const ops = [];
@@ -1250,9 +1264,10 @@ on('GET', '/api/admin/dashboard', ({ req, url }) => {
       committed_year1: r2(months.reduce((t, m) => t + m.emitted, 0)), bookings_7d: daily.slice(-7).reduce((t, d) => t + d.bookings, 0), revenue_7d: r2(daily.slice(-7).reduce((t, d) => t + d.revenue, 0)), revenue_prev7d: r2(prev7) },
     recent: q('SELECT * FROM bookings ORDER BY id DESC LIMIT 60').filter(chOk).filter(b => JSON.parse(b.data).legs.some(l => inScope(l.route))).slice(0, 8).map(b => { const d = JSON.parse(b.data);
       return { pnr: b.pnr, channel: chName(names, b), total: b.total, status: b.status, created: b.created, pax: d.pax.length, route: d.legs.map(l => l.route).join(' · '), date: d.legs[0].date, pay: b.pay_method } }),
+    period: per ? { ...per, emitted: r2(pc.emitted), pending: r2(pc.pending), bookings: pc.bookings, pax_legs: pc.pax_legs, prev_emitted: r2(pp.emitted), prev_bookings: pp.bookings, prev_pax_legs: pp.pax_legs } : null,
     filtered: !!(chF || scope), months, upcoming: upcoming.slice(0, 16), daily: daily.slice(-30).map(d => ({ ...d, revenue: r2(d.revenue) })),
-    channel_options: [{ id: 'web', name: 'beemoair.com' }, ...q('SELECT id,name FROM agencies WHERE active=1 ORDER BY name')], mix: Object.fromEntries(Object.entries(mix).map(([k, v]) => [k, r2(v)])),
-    channels: Object.entries(channels).map(([name, v]) => ({ name, revenue: r2(v) })).sort((a, b) => b.revenue - a.revenue), milestones };
+    channel_options: [{ id: 'web', name: 'beemoair.com' }, ...q('SELECT id,name FROM agencies WHERE active=1 ORDER BY name')], mix: Object.fromEntries(Object.entries(per ? mixP : mix).map(([k, v]) => [k, r2(v)])),
+    channels: Object.entries(per ? channelsP : channels).map(([name, v]) => ({ name, revenue: r2(v) })).sort((a, b) => b.revenue - a.revenue), milestones };
 });
 
 // seasonal flights: occupancy, sales by channel and the 90-seats-at-45-days go/no-go rule
@@ -1583,9 +1598,9 @@ on('POST', '/api/admin/bookings/:pnr/:action', ({ req, params }) => {
   else bad('Acción no válida.');
   return bookingView(q1('SELECT * FROM bookings WHERE id=?', b.id), { private: true });
 });
-on('GET', '/api/admin/agencies', ({ req }) => {
-  need(req, 'admin');
-  return q('SELECT * FROM agencies ORDER BY name').map(ag => ({ ...ag, active: !!ag.active, users: q('SELECT id,email,username,name,active,must_change FROM users WHERE agency_id=?', ag.id).map(u => ({ ...u, email: u.email.endsWith(NOMAIL) ? null : u.email })), statement: statement(ag.id) }));
+on('GET', '/api/admin/agencies', ({ req, url }) => {
+  need(req, 'admin'); const per = periodOf(url.searchParams.get('period') || '');
+  return q('SELECT * FROM agencies ORDER BY name').map(ag => ({ ...ag, active: !!ag.active, users: q('SELECT id,email,username,name,active,must_change FROM users WHERE agency_id=?', ag.id).map(u => ({ ...u, email: u.email.endsWith(NOMAIL) ? null : u.email })), statement: statement(ag.id, per) }));
 });
 on('POST', '/api/admin/agencies', ({ req, body }) => {
   const a = need(req, 'admin'); const name = clean(body.name, 80); if (!name) bad('Escribe el nombre de la agencia.');

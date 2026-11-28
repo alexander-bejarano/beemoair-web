@@ -16,7 +16,9 @@ export type Op = {
 };
 export type Day = { date: string; revenue: number; bookings: number };
 export type Milestone = { date: string | null; title: string; kind: 'manual' | 'metric' | 'progress' | 'flag'; value?: number; target?: number; detail: string };
+export type Period = { key: string; name: string; from: string; to: string; prev_from: string; prev_to: string; emitted: number; pending: number; bookings: number; pax_legs: number; prev_emitted: number; prev_bookings: number; prev_pax_legs: number };
 export type Dash = {
+  period: Period | null;
   at: string; stripe: boolean; plan: Plan; kpis: Kpis; filtered: boolean; months: Month[]; upcoming: Op[]; daily: Day[];
   mix: { fares: number; seats: number; extras: number; infants: number; addons: number };
   channels: { name: string; revenue: number }[];

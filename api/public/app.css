@@ -1271,3 +1271,5 @@ body.bd-dark .manops textarea{background:rgba(255,255,255,.06);border-color:rgba
 .ag.hl{animation:aghl 1.6s ease-out}
 @keyframes aghl{0%{box-shadow:0 0 0 3px #B9F44D}100%{box-shadow:0 0 0 3px rgba(185,244,77,0)}}
 @media (prefers-reduced-motion:reduce){.ag.hl{animation:none;outline:3px solid #B9F44D}}
+.ag-per{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.ag-per .seg{margin:0;flex-wrap:wrap}.ag-per p{margin:0;font-size:13.5px}
