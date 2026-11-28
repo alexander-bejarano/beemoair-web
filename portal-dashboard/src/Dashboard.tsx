@@ -1,11 +1,12 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Dash, Fetcher, Milestone } from './types';
+import type { Dash, Fetcher, Milestone, Period } from './types';
 import { dayLabel, int, pct, usd, usdShort } from './format';
 import { CountUp, Progress, Status, type Tone } from './ui';
 import { MonthsChart, OpsPills, Spark, type Theme } from './charts';
 
 const SCOPES: [string, string][] = [['', 'Todo'], ['regular', 'Ruta Armenia'], ['seasonal', 'Temporadas']];
+const PERIODS: [string, string][] = [['', 'Todo'], ['7d', '7 días'], ['30d', '30 días'], ['month', 'Este mes'], ['90d', '90 días']];
 const REFRESH_MS = 60_000;
 const ST: Record<string, string> = { pending: 'Pendiente', confirmed: 'Emitida', cancelled: 'Anulada', expired: 'Vencida' };
 
@@ -14,6 +15,8 @@ export default function Dashboard({ fetchJson }: { fetchJson: Fetcher }) {
   const [error, setError] = useState('');
   const [channel, setChannel] = useState('');
   const [scope, setScope] = useState('');
+  const [period, setPeriod] = useState(() => { try { return sessionStorage.getItem('beemo-period') || '' } catch { return '' } });
+  useEffect(() => { try { sessionStorage.setItem('beemo-period', period) } catch { /* private mode */ } }, [period]);
   const [busy, setBusy] = useState(false);
   const [theme, setTheme] = useState<Theme>(() => {
     try { const t = localStorage.getItem('beemo-theme'); if (t === 'dark' || t === 'light') return t } catch { /* private mode */ }
@@ -25,19 +28,20 @@ export default function Dashboard({ fetchJson }: { fetchJson: Fetcher }) {
 
   const load = useCallback(async () => {
     setBusy(true);
-    const qs = new URLSearchParams(Object.entries({ channel, scope }).filter(([, v]) => v)).toString();
+    const qs = new URLSearchParams(Object.entries({ channel, scope, period }).filter(([, v]) => v)).toString();
     try { setData(await fetchJson('/admin/dashboard' + (qs ? '?' + qs : '')) as Dash); setError('') }
     catch (e) { setError(e instanceof Error ? e.message : 'No pudimos cargar el tablero.') }
     finally { setBusy(false) }
-  }, [fetchJson, channel, scope]);
+  }, [fetchJson, channel, scope, period]);
   useEffect(() => { load(); const t = setInterval(load, REFRESH_MS); return () => clearInterval(t) }, [load]);
 
   return (
     <div className={`bd theme-${theme}`}>
       {!data ? <div className="g bd-loading">{error || 'Cargando el tablero…'}</div> : <>
-        <Header data={data} channel={channel} scope={scope} setChannel={setChannel} setScope={setScope} busy={busy} onRefresh={load} />
+        <Header data={data} channel={channel} scope={scope} period={period} setChannel={setChannel} setScope={setScope} setPeriod={setPeriod} busy={busy} onRefresh={load} />
         {error && <p className="bd-error" role="alert">{error}</p>}
         <div className="bd-bento">
+          {data.period && <PeriodCard p={data.period} />}
           <Glass className="c5" title="Ingresos por mes de vuelo" i={0} aside={<Legend showPlan={!data.filtered} />}>
             <MonthStats data={data} />
             <MonthsChart data={data.months} showPlan={!data.filtered} theme={theme} />
@@ -91,8 +95,8 @@ function Glass({ title, sub, aside, children, className = '', i = 0 }: { title?:
   );
 }
 
-function Header({ data, channel, scope, setChannel, setScope, busy, onRefresh }:
-  { data: Dash; channel: string; scope: string; setChannel: (v: string) => void; setScope: (v: string) => void; busy: boolean; onRefresh: () => void }) {
+function Header({ data, channel, scope, period, setChannel, setScope, setPeriod, busy, onRefresh }:
+  { data: Dash; channel: string; scope: string; period: string; setChannel: (v: string) => void; setScope: (v: string) => void; setPeriod: (v: string) => void; busy: boolean; onRefresh: () => void }) {
   return (
     <header className="bd-head">
       <div>
@@ -100,6 +104,9 @@ function Header({ data, channel, scope, setChannel, setScope, busy, onRefresh }:
         <p className="bd-sub"><i className={`bd-dot-live${busy ? ' busy' : ''}`} aria-hidden="true" />En vivo · actualizado {new Date(data.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</p>
       </div>
       <div className="bd-tools">
+        <div className="gp bd-seg" role="group" aria-label="Periodo de ventas">
+          {PERIODS.map(([v, l]) => <button key={v} type="button" aria-pressed={period === v} onClick={() => setPeriod(v)}>{l}</button>)}
+        </div>
         <div className="gp bd-seg" role="group" aria-label="Alcance">
           {SCOPES.map(([v, l]) => <button key={v} type="button" aria-pressed={scope === v} onClick={() => setScope(v)}>{l}</button>)}
         </div>
@@ -111,6 +118,24 @@ function Header({ data, channel, scope, setChannel, setScope, busy, onRefresh }:
         <div className="gp bd-total"><span className="bd-bee" aria-hidden="true">B</span><span className="mono">{usd(data.kpis.emitted)}</span></div>
       </div>
     </header>
+  );
+}
+
+function PeriodCard({ p }: { p: Period }) {
+  const d = (a: number, b: number) => b ? (a - b) / b : null, rng = (a: string, b: string) => `${dayLabel(a, { day: 'numeric', month: 'short' })} – ${dayLabel(b, { day: 'numeric', month: 'short' })}`;
+  const stats: { l: string; v: number; f: (n: number) => string; dv: number | null }[] = [
+    { l: 'Ingreso emitido', v: p.emitted, f: usd, dv: d(p.emitted, p.prev_emitted) },
+    { l: 'Reservas emitidas', v: p.bookings, f: int, dv: d(p.bookings, p.prev_bookings) },
+    { l: 'Pasajeros (trayectos)', v: p.pax_legs, f: int, dv: d(p.pax_legs, p.prev_pax_legs) },
+    { l: 'Apartado sin pago', v: p.pending, f: usd, dv: null },
+  ];
+  return (
+    <Glass className="c12 bd-period" title={`Ventas · ${p.name}`} sub={`${rng(p.from, p.to)}, por fecha de la reserva`} i={0}>
+      <div className="bd-pstats">{stats.map(s => (
+        <div key={s.l}><span className="bd-dim">{s.l}</span><b className="mono"><CountUp value={s.v} format={s.f} /></b>{s.dv !== null ? <Delta v={s.dv} /> : null}</div>))}
+      </div>
+      <p className="bd-dim small">Las flechas comparan con el periodo anterior ({rng(p.prev_from, p.prev_to)}). El periodo también aplica a Canales y a Mezcla de ingresos; el plan, la ocupación y los hitos no cambian.</p>
+    </Glass>
   );
 }
 
@@ -176,13 +201,13 @@ function Goals({ data }: { data: Dash }) {
 function Channels({ data }: { data: Dash }) {
   const list = data.channels.slice(0, 4), total = data.channels.reduce((t, c) => t + c.revenue, 0);
   return (
-    <Glass className="c3" title="Canales" sub="Ventas emitidas por canal" i={6}>
+    <Glass className="c3" title="Canales" sub={data.period ? `Ventas emitidas · ${data.period.name.toLowerCase()}` : 'Ventas emitidas por canal'} i={6}>
       {list.length ? <div className="bd-stack">{list.map((c, i) => (
         <motion.div key={c.name} className={`bd-acc${i === list.length - 1 ? ' lead' : ''}`} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.08 * i + 0.2 }}>
           <span className="bd-acc-n">{c.name}</span><span className="mono">{pct(c.revenue / total)}</span>
           {i === list.length - 1 && <b className="mono">{usd(c.revenue)}</b>}
         </motion.div>))}
-      </div> : <p className="bd-empty">Aún no hay ventas emitidas.</p>}
+      </div> : <p className="bd-empty">{data.period ? 'Sin ventas emitidas en este periodo.' : 'Aún no hay ventas emitidas.'}</p>}
     </Glass>
   );
 }
@@ -254,7 +279,7 @@ function Mix({ data }: { data: Dash }) {
   const rows: [string, number][] = ([['Tarifas', data.mix.fares], ['Asientos', data.mix.seats], ['Equipaje y prioridad', data.mix.extras], ['Bebés en brazos', data.mix.infants], ['Extras posteriores', data.mix.addons]] as [string, number][]).filter(r => r[1] > 0);
   const total = rows.reduce((t, r) => t + r[1], 0), max = Math.max(1, ...rows.map(r => r[1]));
   return (
-    <Glass className="c3" title="Mezcla de ingresos" sub={`No tarifario ${pct(data.kpis.nontariff, 1)} · plan ${pct(data.plan.nontariff_share)}`} i={14}>
+    <Glass className="c3" title={data.period ? `Mezcla de ingresos · ${data.period.name.toLowerCase()}` : 'Mezcla de ingresos'} sub={`No tarifario del total ${pct(data.kpis.nontariff, 1)} · plan ${pct(data.plan.nontariff_share)}`} i={14}>
       {rows.length ? <ul className="bd-bars">{rows.map(([n, v], i) => (
         <li key={n}><div className="bd-bars-t"><span>{n}</span><b className="mono">{usdShort(v)} <small>{pct(v / total)}</small></b></div>
           <span className="bd-bar"><motion.i initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ delay: 0.06 * i, duration: 0.9 }} /></span></li>))}

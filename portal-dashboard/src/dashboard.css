@@ -51,7 +51,7 @@ body.bd-dark .top{background:rgba(10,12,24,.5);backdrop-filter:blur(22px) satura
 .bd-bee{width:34px;height:34px;border-radius:50%;background:var(--lime);color:#101B36;display:grid;place-items:center;font-family:var(--display);font-weight:800}
 /* bento */
 .bd-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-.bd .c2{grid-column:span 2}.bd .c3{grid-column:span 3}.bd .c4{grid-column:span 4}.bd .c5{grid-column:span 5}.bd .c6{grid-column:span 6}
+.bd .c12{grid-column:1/-1}.bd .c2{grid-column:span 2}.bd .c3{grid-column:span 3}.bd .c4{grid-column:span 4}.bd .c5{grid-column:span 5}.bd .c6{grid-column:span 6}
 @media (max-width:1280px){.bd .c5,.bd .c4{grid-column:span 6}.bd .c3{grid-column:span 6}.bd .c2{grid-column:span 4}.bd .c6{grid-column:span 12}}
 @media (max-width:760px){.bd .c2,.bd .c3,.bd .c4,.bd .c5,.bd .c6{grid-column:span 12}}
 /* legend + chips */
@@ -210,3 +210,9 @@ body.bd-light .top{background:rgba(16,27,54,.86);backdrop-filter:blur(18px) satu
 /* responsive: pills sin desbordar en teléfonos */
 .bd-pill{min-width:0}
 @media (max-width:900px){.bd-pills{gap:4px}.bd-pill-x{font-size:10px;max-width:100%;overflow:hidden;white-space:nowrap}}
+
+/* ventas del periodo elegido */
+.bd-pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:4px 0 14px}
+.bd-pstats>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.bd-pstats b{font-size:clamp(22px,2.2vw,30px);line-height:1.1}
+@media (max-width:760px){.bd-pstats{grid-template-columns:1fr 1fr}}
