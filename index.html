@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=48">
+<link rel="stylesheet" href="assets/site.css?v=49">
 </head>
 <body>
 
@@ -95,7 +95,8 @@
   </div>
 </section>
 
-<main id="main">
+<main id="main" class="glass">
+  <div class="sky" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
   <section class="know" aria-labelledby="knowT">
     <div class="wrap">
       <h2 id="knowT">Lo que conviene saber antes de volar.</h2>
@@ -109,12 +110,12 @@
           <h2 class="h2">Sin escalas. Sin vueltas. Directo a casa.</h2>
           <p>Sales del Aeropuerto Internacional de Miami y aterrizas en el aeropuerto El Edén de Armenia, a minutos del Quindío, Pereira y el Paisaje Cultural Cafetero.</p>
         </div>
-        <div class="route">
+        <div class="route" data-fx>
           <svg viewBox="0 0 640 230" role="img" aria-label="Ruta directa de Miami a Armenia">
-            <path d="M60 170 Q320 30 580 170" fill="none" stroke="#101B36" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
+            <path class="rt-line" d="M60 170 Q320 30 580 170" fill="none" stroke="#101B36" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
             <circle cx="60" cy="170" r="7" fill="#101B36"/>
             <circle cx="580" cy="170" r="14" fill="#B9F44D"/><circle cx="580" cy="170" r="5" fill="#101B36"/>
-            <g transform="translate(320 100)"><circle r="20" fill="#E9EEF5"/><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="translate(-14 -14) scale(1.17) rotate(90 12 12)" fill="#101B36"/></g>
+            <g class="rt-plane" transform="translate(320 100)"><circle r="20" fill="#fff"/><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="translate(-14 -14) scale(1.17) rotate(90 12 12)" fill="#101B36"/></g>
             <text class="code" x="0" y="60" font-size="54">MIA</text><text class="city" x="2" y="90">Miami</text>
             <text class="code" x="640" y="60" font-size="54" text-anchor="end">AXM</text><text class="city" x="638" y="90" text-anchor="end">Armenia</text>
           </svg>
@@ -327,7 +328,7 @@
         <p class="pill">Nos respaldan</p>
         <h2 class="h2">El Quindío vuela con nosotros.</h2>
         <p>La Gobernación del Quindío, la Alcaldía de Armenia, ProColombia, FONTUR y los gremios del turismo y el comercio respaldan la ruta directa entre Miami y el Eje Cafetero.</p>
-        <dl class="bk-stats"><div><dt>12</dt><dd>instituciones y gremios aliados</dd></div><div><dt>3</dt><dd>sectores: gobierno, turismo y comercio</dd></div></dl>
+        <dl class="bk-stats" data-fx><div><dt data-count="12">12</dt><dd>instituciones y gremios aliados</dd></div><div><dt data-count="3">3</dt><dd>sectores: gobierno, turismo y comercio</dd></div></dl>
         <p class="bk-join">¿Tu empresa o gremio quiere sumarse? <a href="mailto:management@beemoair.com?subject=Quiero%20ser%20aliado%20de%20Beemo%20Air">Escríbenos</a></p>
       </div>
       <div class="bk-groups" id="backers"></div>
@@ -628,6 +629,13 @@ cf.addEventListener('submit',async e=>{
   }
 });
 
+// piel de vidrio: las piezas con data-fx se animan al entrar en pantalla (ruta y cifras)
+(function(){ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches, els=document.querySelectorAll('main.glass [data-fx]');
+  const run=el=>{ el.classList.add('in'); el.querySelectorAll('[data-count]').forEach(n=>{ const to=+n.dataset.count; if(RM||!to){n.textContent=to;return}
+      const t0=performance.now(), d=900; (function f(t){ const k=Math.min(1,(t-t0)/d); n.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f) })(t0) }) };
+  if(RM||!('IntersectionObserver' in window)){ els.forEach(run); return }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ run(e.target); io.unobserve(e.target) } }),{threshold:.35});
+  els.forEach(el=>io.observe(el)) })();
 // dialogs live inside <main>; move them to <body> so they sit above the fixed nav and logo
 ['clubModal','loginModal','acct'].forEach(id=>document.body.appendChild(document.getElementById(id)));
 
