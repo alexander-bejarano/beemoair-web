@@ -379,6 +379,7 @@ function createBooking(body, ctx) {
     if (Q.pass) run('UPDATE passes SET left_n=left_n-? WHERE code=?', Q.passN, Q.pass.code);
     crmLinkBooking(bid);
     log(ctx.user?.email || ctx.channel, `booking ${pnr} ${status} ${Q.total}`);
+    setTimeout(() => { emit('booking.created', bookingEvent(bid)); if (status === 'confirmed') emit('booking.paid', bookingEvent(bid)) }, 0);
     return bid;
   });
 }
@@ -390,6 +391,7 @@ function releaseBooking(b, newStatus, who) {
     run("UPDATE addons SET status='cancelled' WHERE booking_id=? AND status='pending'", b.id);
   });
   log(who, `booking ${b.pnr} -> ${newStatus}`);
+  emit('booking.released', bookingEvent(b.id));
   try { promoteStandby() } catch (e) { console.error('standby', e.message) }
   try { ucpBookingReleased(b, newStatus) } catch (e) { console.error('ucp released', e.message) }
 }
@@ -407,6 +409,7 @@ function confirmPaid(b, who) {
     run("UPDATE addons SET status='paid' WHERE booking_id=? AND status='pending'", b.id);
   });
   log(who, `booking ${b.pnr} paid`);
+  emit('booking.paid', bookingEvent(b.id));
   try { ucpBookingPaid(b) } catch (e) { console.error('ucp paid', e.message) }
 }
 // expire unpaid holds
@@ -2080,10 +2083,10 @@ on('POST', '/api/admin/flight/:action', ({ req, params, body }) => {
   if (act === 'cancel') {
     if (cur?.status === 'cancelled') bad('Ese vuelo ya está cancelado.'); const note = clean(body.note, 200); if (note.length < 3) bad('Escribe el motivo de la cancelación.');
     setFlightOp(route, date, { status: 'cancelled', note }, who); flightNotice(route, date, 'operacion', `Vuelo ${flightName(route, date)} cancelado. ${note}. Beemo Air reacomoda sin costo a los pasajeros o devuelve el 100 % de lo pagado.`, who);
-    log(who, `vuelo cancelado ${route} ${date}: ${note}`);
+    log(who, `vuelo cancelado ${route} ${date}: ${note}`); emit('flight.cancelled', { route, date, flight: SCHED[route].no, note, bookings: flightBookings(route, date).map(x => x.view.pnr) });
   } else if (act === 'reopen') {
     if (cur?.status !== 'cancelled') bad('Ese vuelo no está cancelado.'); setFlightOp(route, date, { status: inPattern(route, date) ? null : 'extra', note: null }, who);
-    flightNotice(route, date, 'operacion', `El vuelo ${flightName(route, date)} vuelve a operar y está de nuevo a la venta.`, who); log(who, `vuelo reabierto ${route} ${date}`);
+    flightNotice(route, date, 'operacion', `El vuelo ${flightName(route, date)} vuelve a operar y está de nuevo a la venta.`, who); log(who, `vuelo reabierto ${route} ${date}`); emit('flight.reopened', { route, date, flight: SCHED[route].no });
   } else if (act === 'retime') {
     if (!okHM(body.dep) || !okHM(body.arr)) bad('Las horas van en formato 24 horas, por ejemplo 09:40.'); const s = SCHED[route], old = flightTimes(route, date);
     if (old.dep === body.dep && old.arr === body.arr) bad('El vuelo ya tiene ese horario.');
@@ -2091,7 +2094,7 @@ on('POST', '/api/admin/flight/:action', ({ req, params, body }) => {
       // el horario va copiado en cada reserva: se actualiza para que el tiquete y el portal muestren la hora nueva
       for (const { b, d, li } of flightBookings(route, date)) { d.legs[li] = { ...d.legs[li], dep: body.dep, arr: body.arr, retimed: { from: old.dep, at: now() } }; run('UPDATE bookings SET data=?, updated=? WHERE id=?', JSON.stringify(d), now(), b.id) } });
     flightNotice(route, date, 'horario', `Cambio de horario del vuelo ${flightName(route, date)}: sale a las ${body.dep} y llega a las ${body.arr} (antes ${old.dep} → ${old.arr}).${body.note ? ' ' + clean(body.note, 200) : ''}`, who);
-    log(who, `cambio de hora ${route} ${date}: ${old.dep} -> ${body.dep}`);
+    log(who, `cambio de hora ${route} ${date}: ${old.dep} -> ${body.dep}`); emit('flight.retimed', { route, date, flight: SCHED[route].no, dep: body.dep, arr: body.arr, before: old, bookings: flightBookings(route, date).map(x => x.view.pnr) });
   } else if (act === 'move') {
     // una reserva (pnr) o todas las del vuelo, hacia otra fecha de la misma ruta
     const to = String(body.to || ''); if (!okDay(to)) bad('Elige el vuelo de destino.');
@@ -2187,13 +2190,13 @@ on('POST', '/api/admin/refunds/:id/:action', ({ req, params, body }) => {
     const payer = b.pay_method === 'cash' && !b.settled && b.agency_id ? 'agencia' : 'beemo', retained = cancel ? r2(Q.basis - amount) : 0;
     run("UPDATE refunds SET status='approved', cause=?, cancel=?, basis=?, suggested=?, amount=?, retained=?, payer=?, reason=?, detail=?, decided=?, decided_by=? WHERE id=?", cause, cancel ? 1 : 0, Q.basis, Q.suggested, amount, retained, payer, reason || null, JSON.stringify(Q.lines), now(), who, r.id);
     if (cancel) releaseBooking(b, 'cancelled', who);
-    log(who, `reembolso aprobado ${b.pnr}: ${amount} de ${Q.basis} (${cause})${cancel ? ', reserva anulada' : ''}`);
+    log(who, `reembolso aprobado ${b.pnr}: ${amount} de ${Q.basis} (${cause})${cancel ? ', reserva anulada' : ''}`); emit('refund.approved', { pnr: b.pnr, cause, amount, retained, payer, booking: bookingEvent(b.id) });
   } else if (params.action === 'reject') {
     if (r.status !== 'requested') bad('Esta solicitud ya fue resuelta.'); const reason = clean(body.reason, 300); if (reason.length < 5) bad('Escribe el motivo del rechazo: la agencia lo verá.');
     run("UPDATE refunds SET status='rejected', reason=?, decided=?, decided_by=? WHERE id=?", reason, now(), who, r.id); log(who, `reembolso rechazado ${b.pnr}`);
   } else if (params.action === 'paid') {
     if (r.status !== 'approved') bad('Solo se marca como pagado un reembolso aprobado.'); const method = ['tarjeta', 'transferencia', 'efectivo', 'agencia'].includes(body.method) ? body.method : null; if (!method) bad('Elige por dónde se devolvió el dinero.');
-    run("UPDATE refunds SET status='paid', method=?, ref=?, paid_at=?, paid_by=? WHERE id=?", method, clean(body.ref, 80) || null, now(), who, r.id); log(who, `reembolso pagado ${b.pnr}: ${r.amount} por ${method}`);
+    run("UPDATE refunds SET status='paid', method=?, ref=?, paid_at=?, paid_by=? WHERE id=?", method, clean(body.ref, 80) || null, now(), who, r.id); log(who, `reembolso pagado ${b.pnr}: ${r.amount} por ${method}`); emit('refund.paid', { pnr: b.pnr, amount: r.amount, method });
   } else bad('Acción no válida.');
   return refundView(q1('SELECT * FROM refunds WHERE id=?', r.id), agencyNames());
 });
@@ -2388,6 +2391,147 @@ on('GET', '/api/admin/crm', ({ req, url }) => {
 });
 on('GET', '/api/admin/crm/:id', ({ req, params }) => { need(req, 'admin'); return crmDetail(params.id, {}, 'admin') });
 on('POST', '/api/admin/crm/:id/notes', ({ req, params, body }) => { const a = need(req, 'admin'); return crmNote(params.id, {}, 'admin', a, body) });
+
+/* ============ mensajes: WhatsApp oficial (Meta Cloud API), bandeja por agencia y avisos para automatizaciones ============ */
+// Un número de WhatsApp de Beemo Air. Cada conversación se une a la ficha del pasajero por su teléfono y queda en la agencia de su
+// última reserva (o en Beemo Air si compró directo); el administrador las ve todas y puede reasignarlas.
+// Sin las llaves de Meta el canal queda en «modo de prueba»: todo funciona, pero los mensajes no salen.
+// Avisos salientes firmados (webhooks) y llaves de API para conectar un motor de automatización como n8n.
+db.exec(`CREATE TABLE IF NOT EXISTS wa_convs(id INTEGER PRIMARY KEY, phone TEXT NOT NULL UNIQUE, name TEXT, customer_id INTEGER, agency_id INTEGER, status TEXT NOT NULL DEFAULT 'open', unread_admin INTEGER NOT NULL DEFAULT 0, unread_agency INTEGER NOT NULL DEFAULT 0, last_at TEXT, last_in TEXT, last_text TEXT, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wa_msgs(id INTEGER PRIMARY KEY, conv_id INTEGER NOT NULL REFERENCES wa_convs(id), dir TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'text', body TEXT NOT NULL, wa_id TEXT, status TEXT NOT NULL, error TEXT, by TEXT, created TEXT NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_wa_msgs_wa ON wa_msgs(wa_id) WHERE wa_id IS NOT NULL; CREATE INDEX IF NOT EXISTS ix_wa_msgs_c ON wa_msgs(conv_id);
+CREATE TABLE IF NOT EXISTS hooks(id INTEGER PRIMARY KEY, name TEXT, url TEXT NOT NULL, secret TEXT NOT NULL, events TEXT NOT NULL DEFAULT '*', active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL, by TEXT);
+CREATE TABLE IF NOT EXISTS hook_out(id INTEGER PRIMARY KEY, hook_id INTEGER NOT NULL, event TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', tries INTEGER NOT NULL DEFAULT 0, error TEXT, created TEXT NOT NULL, sent TEXT);
+CREATE TABLE IF NOT EXISTS api_keys(id INTEGER PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, hint TEXT, active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL, last_used TEXT, by TEXT);`);
+const WA = { token: process.env.WA_TOKEN || '', phone_id: process.env.WA_PHONE_ID || '', secret: process.env.WA_APP_SECRET || '', verify: process.env.WA_VERIFY_TOKEN || '', api: (process.env.WA_API_BASE || `https://graph.facebook.com/${process.env.WA_API_VERSION || 'v21.0'}`).replace(/\/$/, '') };
+const WA_ON = !!(WA.token && WA.phone_id && WA.secret), WA_WINDOW_H = 24;
+const waPhone = v => { const d = String(v ?? '').replace(/\D/g, ''); return d.length >= 8 && d.length <= 15 ? d : '' };
+const EVENTS = { 'booking.created': 'Reserva creada', 'booking.paid': 'Reserva pagada o emitida', 'booking.released': 'Reserva anulada o vencida', 'flight.cancelled': 'Vuelo cancelado', 'flight.reopened': 'Vuelo reabierto', 'flight.retimed': 'Cambio de hora de un vuelo', 'refund.approved': 'Reembolso aprobado', 'refund.paid': 'Reembolso pagado', 'message.received': 'Mensaje de WhatsApp recibido' };
+
+/* ---------- avisos salientes (webhooks) ---------- */
+// emit() nunca frena ni rompe la operación que lo llama: solo encola. La entrega va aparte, firmada y con reintentos.
+function emit(event, data) { try { const hs = q('SELECT * FROM hooks WHERE active=1'); if (!hs.length) return;
+  const body = JSON.stringify({ event, at: now(), data }); for (const h of hs) { if (h.events !== '*' && !h.events.split(',').includes(event)) continue; run('INSERT INTO hook_out(hook_id,event,body,created) VALUES(?,?,?,?)', h.id, event, body, now()) }
+  setTimeout(() => hookFlush().catch(() => {}), 50).unref?.() } catch (e) { console.error('emit', event, e.message) } }
+const bookingEvent = id => { const b = q1('SELECT * FROM bookings WHERE id=?', id); if (!b) return null; const d = JSON.parse(b.data), ag = b.agency_id ? q1('SELECT name FROM agencies WHERE id=?', b.agency_id)?.name : null;
+  return { pnr: b.pnr, status: b.status, channel: ag || (b.channel === 'ucp' ? 'Agentes de IA (UCP)' : 'beemoair.com'), agency_id: b.agency_id, total: b.total, pay_method: b.pay_method, expires: b.expires ? new Date(b.expires).toISOString() : null,
+    contact: { email: d.contact?.email || '', phone: d.contact?.phone || '' }, passengers: d.pax.map(p => ({ first: p.first, last: p.last })), legs: d.legs.map(l => ({ route: l.route, date: l.date, flight: l.no, dep: l.dep, arr: l.arr, fare: FARE_NAME[l.fare] })) } };
+let HOOK_BUSY = false;
+async function hookFlush() { if (HOOK_BUSY) return; HOOK_BUSY = true;
+  try { for (const o of q("SELECT * FROM hook_out WHERE status='pending' AND tries<5 ORDER BY id LIMIT 40")) { const h = q1('SELECT * FROM hooks WHERE id=? AND active=1', o.hook_id); if (!h) { run("UPDATE hook_out SET status='dropped' WHERE id=?", o.id); continue }
+    const ts = Math.floor(Date.now() / 1000), sig = crypto.createHmac('sha256', h.secret).update(`${ts}.${o.body}`).digest('hex');
+    try { const r = await fetch(h.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'BeemoAir-Webhooks/1', 'X-Beemo-Event': o.event, 'X-Beemo-Delivery': String(o.id), 'X-Beemo-Signature': `t=${ts},v1=${sig}` }, body: o.body, signal: AbortSignal.timeout(10e3), redirect: 'manual' });
+      if (r.status >= 200 && r.status < 300) run("UPDATE hook_out SET status='sent', tries=tries+1, error=NULL, sent=? WHERE id=?", now(), o.id); else throw new Error(`respondió ${r.status}`) }
+    catch (e) { const t = o.tries + 1; run('UPDATE hook_out SET tries=?, status=?, error=? WHERE id=?', t, t >= 5 ? 'failed' : 'pending', String(e.message || e).slice(0, 200), o.id) } } }
+  finally { HOOK_BUSY = false } }
+setInterval(() => hookFlush().catch(e => console.error('hooks', e.message)), 60e3).unref();
+const hookView = h => ({ id: h.id, name: h.name, url: h.url, events: h.events === '*' ? ['*'] : h.events.split(','), active: !!h.active, created: h.created, secret_hint: h.secret.slice(0, 6) + '…', sent: q1("SELECT COUNT(*) n FROM hook_out WHERE hook_id=? AND status='sent'", h.id).n, failed: q1("SELECT COUNT(*) n FROM hook_out WHERE hook_id=? AND status='failed'", h.id).n, last_error: q1("SELECT error FROM hook_out WHERE hook_id=? AND error IS NOT NULL ORDER BY id DESC LIMIT 1", h.id)?.error || null });
+on('GET', '/api/admin/hooks', ({ req }) => { need(req, 'admin'); return { hooks: q('SELECT * FROM hooks ORDER BY id').map(hookView), events: EVENTS, keys: q('SELECT id,name,hint,active,created,last_used FROM api_keys ORDER BY id') } });
+on('POST', '/api/admin/hooks', ({ req, body }) => { const a = need(req, 'admin'); let u; try { u = new URL(String(body.url || '')) } catch (e) { bad('Escribe la dirección completa, empezando por https://') } if (!['https:', 'http:'].includes(u.protocol)) bad('La dirección debe empezar por https:// o http://');
+  const ev = (Array.isArray(body.events) ? body.events : []).filter(e => EVENTS[e]), secret = 'whsec_' + crypto.randomBytes(24).toString('hex');
+  const id = Number(run('INSERT INTO hooks(name,url,secret,events,created,by) VALUES(?,?,?,?,?,?)', clean(body.name, 60) || u.host, u.href, secret, ev.length ? ev.join(',') : '*', now(), a.user.email).lastInsertRowid);
+  log(a.user.email, `aviso saliente creado hacia ${u.host}`); return { ...hookView(q1('SELECT * FROM hooks WHERE id=?', id)), secret } });   // el secreto completo solo se muestra al crearlo
+on('POST', '/api/admin/hooks/:id/:action', async ({ req, params }) => { const a = need(req, 'admin'), h = q1('SELECT * FROM hooks WHERE id=?', +params.id); if (!h) throw new HttpErr(404, 'Aviso no encontrado.');
+  if (params.action === 'toggle') run('UPDATE hooks SET active=1-active WHERE id=?', h.id);
+  else if (params.action === 'delete') { run('DELETE FROM hook_out WHERE hook_id=?', h.id); run('DELETE FROM hooks WHERE id=?', h.id); log(a.user.email, `aviso saliente eliminado (${h.url})`); return { ok: true } }
+  else if (params.action === 'test') { run('INSERT INTO hook_out(hook_id,event,body,created) VALUES(?,?,?,?)', h.id, 'test', JSON.stringify({ event: 'test', at: now(), data: { message: 'Prueba de conexión desde el portal de Beemo Air' } }), now()); await hookFlush(); const o = q1('SELECT status, error FROM hook_out WHERE hook_id=? ORDER BY id DESC LIMIT 1', h.id); return { ...hookView(h), test: o } }
+  else bad('Acción no válida.'); return hookView(q1('SELECT * FROM hooks WHERE id=?', h.id)) });
+// llaves para que la automatización consulte el portal y envíe mensajes
+on('POST', '/api/admin/api-keys', ({ req, body }) => { const a = need(req, 'admin'), name = clean(body.name, 60); if (!name) bad('Ponle un nombre a la llave, por ejemplo «n8n».'); const key = 'bm_' + crypto.randomBytes(24).toString('hex');
+  run('INSERT INTO api_keys(name,hash,hint,created,by) VALUES(?,?,?,?,?)', name, sha(key), key.slice(0, 7) + '…' + key.slice(-4), now(), a.user.email); log(a.user.email, `llave de API creada: ${name}`); return { name, key } });
+on('DELETE', '/api/admin/api-keys/:id', ({ req, params }) => { const a = need(req, 'admin'); run('DELETE FROM api_keys WHERE id=?', +params.id); log(a.user.email, 'llave de API eliminada'); return { ok: true } });
+function needKey(req) { const k = String(req.headers['x-api-key'] || '').trim() || String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''); const r = k.startsWith('bm_') ? q1('SELECT * FROM api_keys WHERE hash=? AND active=1', sha(k)) : null;
+  if (!r) throw new HttpErr(401, 'Llave de API no válida.'); run('UPDATE api_keys SET last_used=? WHERE id=?', now(), r.id); return r }
+on('GET', '/api/int/booking/:pnr', ({ req, params }) => { needKey(req); const b = q1('SELECT id FROM bookings WHERE pnr=?', String(params.pnr || '').toUpperCase()); if (!b) throw new HttpErr(404, 'Reserva no encontrada.'); return bookingEvent(b.id) });
+on('GET', '/api/int/flights', ({ req, url }) => { needKey(req); const route = String(url.searchParams.get('route') || ''); if (!SCHED[route]) bad('Ruta no válida.');
+  return opDates(route, todayISO(), 20).map(date => ({ route, date, flight: SCHED[route].no, ...flightTimes(route, date), left: fareLeft(route, date), prices: seasonOf(date).p })) });
+on('POST', '/api/int/whatsapp', async ({ req, body }) => { const k = needKey(req), phone = waPhone(body.phone); if (!phone) bad('Teléfono no válido: va con indicativo de país, solo números.');
+  const c = waConv(phone, clean(body.name, 80)); return waView(c.id, await waSend(c, body, 'api:' + k.name)) });
+
+/* ---------- canal de WhatsApp ---------- */
+// a qué ficha y a qué agencia pertenece un teléfono: la reserva más reciente donde aparece, como contacto o como pasajero
+function waOwner(phone) { const n = phoneN(phone); if (n.length < 8) return { customer_id: null, agency_id: null };
+  for (const r of q("SELECT cp.customer_id, cp.pax, cp.phone, b.agency_id, b.data FROM crm_pax cp JOIN bookings b ON b.id=cp.booking_id ORDER BY b.id DESC, cp.pax LIMIT 30000")) { if (r.phone ? phoneN(r.phone) === n : r.pax === 0 && phoneN(JSON.parse(r.data).contact?.phone) === n) return { customer_id: r.customer_id, agency_id: r.agency_id } }
+  return { customer_id: null, agency_id: null } }
+function waConv(phone, name) { let c = q1('SELECT * FROM wa_convs WHERE phone=?', phone);
+  if (!c) { const o = waOwner(phone), cn = o.customer_id ? q1('SELECT first, last FROM crm_customers WHERE id=?', o.customer_id) : null;
+    run('INSERT INTO wa_convs(phone,name,customer_id,agency_id,created) VALUES(?,?,?,?,?)', phone, cn ? `${cn.first} ${cn.last}` : name || null, o.customer_id, o.agency_id, now()); c = q1('SELECT * FROM wa_convs WHERE phone=?', phone) }
+  else if (!c.customer_id) { const o = waOwner(phone); if (o.customer_id) { run('UPDATE wa_convs SET customer_id=?, agency_id=COALESCE(agency_id, ?) WHERE id=?', o.customer_id, o.agency_id, c.id); c = q1('SELECT * FROM wa_convs WHERE id=?', c.id) } }
+  return c }
+function waInbound({ phone, name, text, wa_id, kind }) { const p = waPhone(phone); if (!p) return null; if (wa_id && q1('SELECT 1 FROM wa_msgs WHERE wa_id=?', wa_id)) return null;   // Meta reintenta: el mismo mensaje no entra dos veces
+  const c = waConv(p, clean(name, 80)), body = clean(text, 4000) || '[mensaje sin texto]', ts = now();
+  run('INSERT INTO wa_msgs(conv_id,dir,kind,body,wa_id,status,created) VALUES(?,?,?,?,?,?,?)', c.id, 'in', kind || 'text', body, wa_id || null, 'received', ts);
+  run("UPDATE wa_convs SET status='open', unread_admin=unread_admin+1, unread_agency=unread_agency+1, last_at=?, last_in=?, last_text=?, name=COALESCE(name, ?) WHERE id=?", ts, ts, body.slice(0, 140), clean(name, 80) || null, c.id);
+  emit('message.received', { phone: p, name: c.name || name || null, text: body, conversation_id: c.id, customer_id: c.customer_id, agency_id: c.agency_id }); return c.id }
+const waOpen = c => !!c.last_in && Date.now() - Date.parse(c.last_in) < WA_WINDOW_H * 3600e3;
+const getTemplates = () => { const r = q1("SELECT value FROM settings WHERE key='wa_templates'"); try { const t = r ? JSON.parse(r.value) : []; return Array.isArray(t) ? t : [] } catch (e) { return [] } };
+async function waSend(c, body, who) {
+  let payload, text, kind = 'text';
+  if (body.template) { const t = getTemplates().find(x => x.name === String(body.template)); if (!t) bad('Esa plantilla no está registrada en el portal.'); const ps = (Array.isArray(body.params) ? body.params : []).map(x => clean(x, 200)); if (ps.length !== t.params) bad(`La plantilla «${t.name}» lleva ${t.params} ${t.params === 1 ? 'dato' : 'datos'}.`);
+    kind = 'template'; text = t.body.replace(/\{\{(\d+)\}\}/g, (_, i) => ps[i - 1] ?? ''); payload = { messaging_product: 'whatsapp', to: c.phone, type: 'template', template: { name: t.name, language: { code: t.lang }, ...(ps.length ? { components: [{ type: 'body', parameters: ps.map(x => ({ type: 'text', text: x })) }] } : {}) } } }
+  else { text = clean(body.text, 4000); if (!text) bad('Escribe el mensaje.');
+    if (!waOpen(c)) throw new HttpErr(409, 'Han pasado más de 24 horas desde el último mensaje del cliente. WhatsApp solo permite reabrir la conversación con una plantilla aprobada.', { code: 'window_closed' });
+    payload = { messaging_product: 'whatsapp', to: c.phone, type: 'text', text: { body: text } } }
+  let wa_id = null, status = 'simulado', error = null;
+  if (WA_ON) { try { const r = await fetch(`${WA.api}/${WA.phone_id}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + WA.token }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15e3) }), j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j?.error?.message || `WhatsApp respondió ${r.status}`); wa_id = j?.messages?.[0]?.id || null; status = 'sent' } catch (e) { status = 'failed'; error = String(e.message || e).slice(0, 300) } }
+  const ts = now(), id = Number(run('INSERT INTO wa_msgs(conv_id,dir,kind,body,wa_id,status,error,by,created) VALUES(?,?,?,?,?,?,?,?,?)', c.id, 'out', kind, text, wa_id, status, error, who, ts).lastInsertRowid);
+  run("UPDATE wa_convs SET last_at=?, last_text=?, unread_admin=0, unread_agency=0 WHERE id=?", ts, text.slice(0, 140), c.id);
+  if (status === 'failed') throw new HttpErr(502, `WhatsApp no aceptó el mensaje: ${error}`);
+  return id }
+// entrada desde Meta: verificación del webhook, mensajes y estados de entrega
+on('GET', '/api/wa/webhook', ({ url }) => { const p = url.searchParams; if (WA.verify && p.get('hub.mode') === 'subscribe' && p.get('hub.verify_token') === WA.verify) return new Raw(200, String(p.get('hub.challenge') || ''), {}, 'text/plain'); throw new HttpErr(403, 'Verificación no válida.') });
+on('POST', '/api/wa/webhook', ({ req, body, rawBuf }) => {
+  if (!WA.secret) throw new HttpErr(503, 'Canal de WhatsApp sin configurar.');
+  const sig = String(req.headers['x-hub-signature-256'] || ''), exp = 'sha256=' + crypto.createHmac('sha256', WA.secret).update(rawBuf).digest('hex');
+  if (sig.length !== exp.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(exp))) throw new HttpErr(401, 'Firma no válida.');
+  for (const e of body.entry || []) for (const ch of e.changes || []) { const v = ch.value || {}; if (v.metadata?.phone_number_id && WA.phone_id && v.metadata.phone_number_id !== WA.phone_id) continue;
+    const names = Object.fromEntries((v.contacts || []).map(x => [x.wa_id, x.profile?.name]));
+    for (const m of v.messages || []) { const text = m.text?.body || m.button?.text || m.interactive?.button_reply?.title || m.interactive?.list_reply?.title || m.image?.caption || m.document?.caption || (m.type && m.type !== 'text' ? `[${{ image: 'imagen', audio: 'audio', video: 'video', document: 'documento', location: 'ubicación', sticker: 'sticker', contacts: 'contacto' }[m.type] || m.type}]` : '');
+      waInbound({ phone: m.from, name: names[m.from], text, wa_id: m.id, kind: m.type === 'text' ? 'text' : 'media' }) }
+    for (const s of v.statuses || []) if (s.id && ['sent', 'delivered', 'read', 'failed'].includes(s.status)) run("UPDATE wa_msgs SET status=?, error=? WHERE wa_id=? AND dir='out' AND status<>'read'", s.status, s.errors?.[0]?.title || null, s.id) }
+  return { ok: true } });
+
+/* ---------- bandeja ---------- */
+const convRow = (c, names, side) => ({ id: c.id, phone: c.phone, name: c.name || '+' + c.phone, customer_id: c.customer_id, agency_id: c.agency_id, agency: c.agency_id ? names[c.agency_id] || 'Agencia' : 'Beemo Air', status: c.status, unread: side === 'admin' ? c.unread_admin : c.unread_agency, last_at: c.last_at, last_text: c.last_text, window_open: waOpen(c) });
+function waView(id, sentId) { const c = q1('SELECT * FROM wa_convs WHERE id=?', id), names = agencyNames(); return { conversation: convRow(c, names, 'admin'), sent: sentId || null } }
+function inboxList(scope, sp) { const names = agencyNames(), st = sp.get('status'), term = norm(sp.get('q') || '');
+  let L = scope.agency ? q('SELECT * FROM wa_convs WHERE agency_id=? ORDER BY last_at DESC LIMIT 500', scope.agency) : q('SELECT * FROM wa_convs ORDER BY last_at DESC LIMIT 1000');
+  if (!scope.agency) { const ag = sp.get('agency'); if (ag === 'beemo') L = L.filter(c => !c.agency_id); else if (+ag) L = L.filter(c => c.agency_id === +ag) }
+  if (st === 'open' || st === 'closed') L = L.filter(c => c.status === st); if (st === 'unread') L = L.filter(c => (scope.agency ? c.unread_agency : c.unread_admin) > 0);
+  if (term) L = L.filter(c => norm(c.name).includes(term) || c.phone.includes(term.replace(/\D/g, '') || '~') || norm(c.last_text).includes(term));
+  const side = scope.agency ? 'agency' : 'admin';
+  return { conversations: L.slice(0, 200).map(c => convRow(c, names, side)), count: L.length, unread: L.reduce((n, c) => n + ((scope.agency ? c.unread_agency : c.unread_admin) > 0 ? 1 : 0), 0), channel: { live: WA_ON, window_hours: WA_WINDOW_H }, templates: getTemplates() } }
+function inboxConv(id, scope) { const c = q1('SELECT * FROM wa_convs WHERE id=?', +id); if (!c || (scope.agency && c.agency_id !== scope.agency)) throw new HttpErr(404, 'Conversación no encontrada.'); return c }
+function inboxOpen(id, scope) { const c = inboxConv(id, scope), side = scope.agency ? 'agency' : 'admin'; run(`UPDATE wa_convs SET ${side === 'admin' ? 'unread_admin' : 'unread_agency'}=0 WHERE id=?`, c.id);
+  return { conversation: convRow({ ...c, unread_admin: 0, unread_agency: 0 }, agencyNames(), side), messages: q('SELECT id, dir, kind, body, status, error, by, created FROM wa_msgs WHERE conv_id=? ORDER BY id DESC LIMIT 300', c.id).reverse(), templates: getTemplates(), channel: { live: WA_ON, window_hours: WA_WINDOW_H } } }
+const inboxSend = async (id, scope, body, who) => { const c = inboxConv(id, scope); await waSend(c, body, who); return inboxOpen(id, scope) };
+function inboxStart(scope, body, who) { const phone = waPhone(body.phone); if (!phone) bad('Teléfono no válido: escríbelo con el indicativo del país, por ejemplo +57 300 000 0000.');
+  const o = waOwner(phone); if (scope.agency && o.agency_id !== scope.agency) bad('Solo puedes escribirle a un cliente que tenga reservas con tu agencia, con el teléfono de su reserva.');
+  const c = waConv(phone, clean(body.name, 80)); if (scope.agency && c.agency_id !== scope.agency) bad('Esa conversación la atiende otro canal.'); return c }
+on('GET', '/api/admin/inbox', ({ req, url }) => { need(req, 'admin'); return { ...inboxList({}, url.searchParams), agencies: q('SELECT id,name FROM agencies WHERE active=1 ORDER BY name') } });
+on('GET', '/api/admin/inbox/:id', ({ req, params }) => { need(req, 'admin'); return inboxOpen(params.id, {}) });
+on('POST', '/api/admin/inbox', async ({ req, body }) => { const a = need(req, 'admin'), c = inboxStart({}, body, a.user.email); if (body.text || body.template) await waSend(c, body, a.user.email); return inboxOpen(c.id, {}) });
+// probar la bandeja sin Meta: simula un mensaje entrante. Solo mientras el canal real no esté conectado.
+on('POST', '/api/admin/inbox/simulate', ({ req, body }) => { const a = need(req, 'admin'); if (WA_ON) bad('El canal real ya está conectado: los mensajes de prueba están desactivados.'); const id = waInbound({ phone: body.phone, name: body.name, text: body.text }); if (!id) bad('Teléfono no válido: escríbelo con el indicativo del país.'); log(a.user.email, 'mensaje de prueba en la bandeja'); return inboxOpen(id, {}) });
+on('POST', '/api/admin/inbox/:id/:action', async ({ req, params, body }) => { const a = need(req, 'admin'), c = inboxConv(params.id, {});
+  if (params.action === 'send') return inboxSend(c.id, {}, body, a.user.email);
+  if (params.action === 'assign') { const ag = body.agency_id ? q1('SELECT id FROM agencies WHERE id=?', +body.agency_id) : null; if (body.agency_id && !ag) bad('Agencia no encontrada.'); run('UPDATE wa_convs SET agency_id=?, unread_agency=? WHERE id=?', ag ? ag.id : null, ag ? 1 : 0, c.id); log(a.user.email, `conversación ${c.phone} asignada a ${ag ? 'agencia ' + ag.id : 'Beemo Air'}`) }
+  else if (params.action === 'status') run('UPDATE wa_convs SET status=? WHERE id=?', body.status === 'closed' ? 'closed' : 'open', c.id);
+  else bad('Acción no válida.'); return inboxOpen(c.id, {}) });
+on('PUT', '/api/admin/wa-templates', ({ req, body }) => { const a = need(req, 'admin'), L = (Array.isArray(body.templates) ? body.templates : []).slice(0, 40).map(t => { const name = String(t?.name || '').trim().toLowerCase(), tb = clean(t?.body, 1000), lang = String(t?.lang || 'es').trim();
+    if (!/^[a-z0-9_]{1,60}$/.test(name)) bad('El nombre de la plantilla es el mismo de Meta: minúsculas, números y guion bajo.'); if (!tb) bad(`Escribe el texto de la plantilla «${name}», igual al aprobado en Meta.`); if (!/^[a-z]{2}(_[A-Z]{2})?$/.test(lang)) bad('El idioma va como es, es_CO o en_US.');
+    return { name, lang, body: tb, params: new Set([...tb.matchAll(/\{\{(\d+)\}\}/g)].map(m => m[1])).size } });
+  if (new Set(L.map(t => t.name)).size !== L.length) bad('Hay dos plantillas con el mismo nombre.');
+  run("INSERT INTO settings(key,value) VALUES('wa_templates',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", JSON.stringify(L)); log(a.user.email, `plantillas de WhatsApp: ${L.length}`); return { templates: L } });
+const agScope = a => ({ agency: a.agency.id });
+on('GET', '/api/agency/inbox', ({ req, url }) => { const a = need(req, 'agent'); return inboxList(agScope(a), url.searchParams) });
+on('GET', '/api/agency/inbox/:id', ({ req, params }) => { const a = need(req, 'agent'); return inboxOpen(params.id, agScope(a)) });
+on('POST', '/api/agency/inbox', async ({ req, body }) => { const a = need(req, 'agent'), c = inboxStart(agScope(a), body, a.user.email); if (body.text || body.template) await waSend(c, body, a.user.email); return inboxOpen(c.id, agScope(a)) });
+on('POST', '/api/agency/inbox/:id/:action', async ({ req, params, body }) => { const a = need(req, 'agent'), c = inboxConv(params.id, agScope(a));
+  if (params.action === 'send') return inboxSend(c.id, agScope(a), body, a.user.email);
+  if (params.action === 'status') { run('UPDATE wa_convs SET status=? WHERE id=?', body.status === 'closed' ? 'closed' : 'open', c.id); return inboxOpen(c.id, agScope(a)) }
+  bad('Acción no válida.') });
 
 /* ============ UCP · Universal Commerce Protocol: venta de tiquetes a través de agentes de IA ============ */
 // Perfil en /.well-known/ucp, catálogo de vuelos, checkout nativo (sesiones), pedidos y eventos firmados.

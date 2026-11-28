@@ -64,6 +64,7 @@ const ICO={club:'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M9 10.5h
  finanzas:'<path d="M4 20V4M4 20h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6.5"/><path d="M15.5 7H19v3.5"/>',
  material:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
  soporte:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+ mensajes:'<path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.9L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
  inicio:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z"/>',
  nueva:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
  clientes:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.6A6.5 6.5 0 0 1 21.5 20"/>',
@@ -511,6 +512,78 @@ async function adminChange(b){
       try{await api(`/admin/bookings/${b.pnr}/change`,{method:'PUT',body:{leg:li,date,force,free,pay:f.pay?f.pay.value:undefined,note:f.note?f.note.value:''}});box.innerHTML='';await loadBookings(true);drawAdminChanges();const m=$('#rfMsg');if(m)note(m,`Reserva ${b.pnr} cambiada al ${fmtD(date,{day:'numeric',month:'long'})}.`,'ok')}catch(err){note($('.note',f),err.message,'err')}};
     box.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})};
   draw();
+}
+/* ---------- Mensajes: bandeja de WhatsApp por agencia y vista central ---------- */
+const WA_ST={received:'',simulado:'modo de prueba: no salió',sent:'enviado',delivered:'entregado',read:'leído',failed:'no se pudo enviar'};
+let IBX={q:'',status:'',agency:'',open:null}, IBT=null;
+const ibSide=()=>me.role==='admin'?'admin':'agency';
+async function viewInbox(){
+  const adm=me.role==='admin';
+  shell(adm?adminTabs:agentTabs,'mensajes',`<section class="card"><div class="hd"><div><h1>Mensajes</h1><p class="muted">${adm?'Conversaciones de WhatsApp de todos los canales. Cada una queda en la agencia de la última reserva del cliente; las demás las atiende Beemo Air.':'Conversaciones de WhatsApp con tus clientes, desde el número de Beemo Air. Solo tu agencia y Beemo Air las ven.'}</p></div></div>
+    <div id="ibCh"></div>
+    <form id="ibF" class="srch filt"><label>Buscar<input name="q" value="${esc(IBX.q)}" placeholder="Nombre, teléfono o texto" autocomplete="off"></label><label>Estado<select name="status"><option value="">Todas</option><option value="unread"${IBX.status==='unread'?' selected':''}>Sin leer</option><option value="open"${IBX.status==='open'?' selected':''}>Abiertas</option><option value="closed"${IBX.status==='closed'?' selected':''}>Cerradas</option></select></label>${adm?'<label>Canal<select name="agency"><option value="">Todos</option><option value="beemo">Beemo Air</option></select></label>':''}</form>
+    <div class="ibx"><div class="ibl" id="ibL"><p class="muted">Cargando…</p></div><div class="supt" id="ibT"><p class="muted sup-empty">Elige una conversación.</p></div></div>
+    <form id="ibN" class="srch" style="margin-top:16px"><label>Empezar una conversación: teléfono con indicativo<input name="phone" type="tel" placeholder="+57 300 000 0000" autocomplete="off" required></label>${adm?'<label>Nombre (opcional)<input name="name" maxlength="80" autocomplete="off"></label>':''}<button class="btn ghost"${me.readonly?' disabled':''}>Abrir</button></form><p class="note" id="ibNN" hidden></p>
+    ${adm?'':'<p class="fine">Solo puedes abrir una conversación con el teléfono que un cliente tuyo dejó en su reserva.</p>'}</section>
+   ${adm?'<section class="card" id="ibSim"></section>':''}`);
+  const f=$('#ibF'); let tm; const go=()=>{IBX.q=f.q.value.trim();IBX.status=f.status.value;if(f.agency)IBX.agency=f.agency.value;drawInbox()}; f.onchange=go; f.q.oninput=()=>{clearTimeout(tm);tm=setTimeout(go,300)}; f.onsubmit=e=>{e.preventDefault();go()};
+  const nf=$('#ibN'); nf.onsubmit=async e=>{e.preventDefault();try{const r=await api(`/${ibSide()}/inbox`,{body:{phone:nf.phone.value,name:nf.name?nf.name.value:''}});nf.reset();IBX.open=r.conversation.id;await drawInbox();drawThread(r)}catch(err){note($('#ibNN'),err.message,'err')}};
+  if(IBT)clearInterval(IBT); IBT=setInterval(()=>{if(location.hash!=='#mensajes'){clearInterval(IBT);IBT=null;return}if(document.hidden)return;drawInbox(true)},20000);
+  await drawInbox();
+}
+async function drawInbox(quiet){
+  const box=$('#ibL'); if(!box) return; const adm=me.role==='admin', qs=new URLSearchParams(Object.entries({q:IBX.q,status:IBX.status,agency:adm?IBX.agency:''}).filter(([k,v])=>v)).toString();
+  let d; try{d=await api(`/${ibSide()}/inbox${qs?'?'+qs:''}`)}catch(e){if(!quiet)box.innerHTML=`<p class="note err" style="display:block">${esc(e.message)}</p>`;return}
+  const ch=$('#ibCh'); if(ch) ch.innerHTML=d.channel.live?'':`<p class="ckline"><b>Canal en modo de prueba.</b> El número de WhatsApp de Beemo Air aún no está conectado: puedes ver y probar la bandeja, pero los mensajes no salen.${adm?' Abajo puedes simular un mensaje entrante.':''}</p>`;
+  if(adm){const sel=$('#ibF').agency; if(sel&&sel.options.length<3) sel.insertAdjacentHTML('beforeend',(d.agencies||[]).map(a=>`<option value="${a.id}"${IBX.agency===String(a.id)?' selected':''}>${esc(a.name)}</option>`).join('')); if(sel&&IBX.agency==='beemo')sel.value='beemo'}
+  box.innerHTML=d.conversations.length?d.conversations.map(c=>`<button type="button" class="ibc${IBX.open===c.id?' on':''}${c.unread?' un':''}" data-ib="${c.id}"><span class="ibc-h"><b>${esc(c.name)}</b><small>${c.last_at?ago(c.last_at):''}</small></span><span class="ibc-t">${esc(c.last_text||'Sin mensajes todavía')}</span><span class="ibc-f">${adm?`<small>${esc(c.agency)}</small>`:''}${c.unread?`<span class="st pending">${c.unread} sin leer</span>`:''}${c.status==='closed'?'<span class="st cancelled">Cerrada</span>':''}</span></button>`).join(''):`<p class="muted">${IBX.q||IBX.status||IBX.agency?'Ninguna conversación con esos filtros.':'Todavía no hay conversaciones. Aparecen cuando un cliente escribe al WhatsApp de Beemo Air.'}</p>`;
+  $$('[data-ib]',box).forEach(b=>b.onclick=async()=>{IBX.open=+b.dataset.ib;$$('[data-ib]',box).forEach(x=>x.classList.toggle('on',x===b));b.classList.remove('un');try{drawThread(await api(`/${ibSide()}/inbox/${IBX.open}`))}catch(e){}});
+  if(adm&&!d.channel.live&&$('#ibSim')&&!$('#ibSF')) drawInboxSim(); if(adm&&d.channel.live&&$('#ibSim')) $('#ibSim').remove();
+  if(quiet&&IBX.open&&!$('#ibR textarea:focus')&&!($('#ibR textarea')||{}).value){try{drawThread(await api(`/${ibSide()}/inbox/${IBX.open}`),true)}catch(e){}}
+}
+function drawThread(r,keepScroll){
+  const box=$('#ibT'); if(!box) return; const c=r.conversation, adm=me.role==='admin', ro=me.readonly?' disabled':'', T=r.templates||[], old=$('#ibMs'), y=old?old.scrollTop:null, n0=old?old.children.length:0;
+  box.innerHTML=`<div class="sth"><div class="sth-h"><div><p class="kick">+${esc(c.phone)}${adm?` · ${esc(c.agency)}`:''}</p><h2>${esc(c.name)}</h2></div>
+    <span class="u-act">${c.customer_id?`<button class="btn ghost sm" id="ibCu">Ver ficha</button>`:''}<button class="btn ghost sm" id="ibSt"${ro}>${c.status==='open'?'Cerrar':'Reabrir'}</button></span></div>
+   ${adm?`<form id="ibAs" class="srch ibas"><label>Atiende<select name="agency"><option value="">Beemo Air</option>${($('#ibF').agency?[...$('#ibF').agency.options].filter(o=>+o.value):[]).map(o=>`<option value="${o.value}"${c.agency_id===+o.value?' selected':''}>${esc(o.textContent)}</option>`).join('')}</select></label></form>`:''}
+   <div class="msgs" id="ibMs">${r.messages.map(m=>`<div class="msg ${m.dir==='out'?'me':'them'}"><div class="bub">${esc(m.body).replace(/\n/g,'<br>')}</div><small>${m.dir==='out'?`${esc(m.by||'')}${m.kind==='template'?' · plantilla':''} · `:''}${ago(m.created)}${WA_ST[m.status]?` · ${m.status==='failed'?`<span class="rfail">${WA_ST[m.status]}${m.error?': '+esc(m.error):''}</span>`:WA_ST[m.status]}`:''}</small></div>`).join('')||'<p class="muted sup-empty">Sin mensajes todavía.</p>'}</div>
+   ${c.window_open?`<form id="ibR" class="supr"><textarea name="text" rows="2" maxlength="4000" placeholder="Escribe tu mensaje…" required></textarea><button class="btn lime"${ro}>Enviar</button></form>`
+    :`<p class="ckline"><b>Ventana de 24 horas cerrada.</b> WhatsApp solo deja escribir texto libre durante las 24 horas siguientes al último mensaje del cliente. Para reabrir la conversación se usa una plantilla aprobada.</p>`}
+   ${T.length?`<form id="ibTp" class="srch ibas"><label>Enviar una plantilla<select name="template"><option value="">Elige</option>${T.map(t=>`<option value="${esc(t.name)}" data-n="${t.params}" data-b="${esc(t.body)}">${esc(t.name)}</option>`).join('')}</select></label><span id="ibTpP" class="ibtp"></span><button class="btn ghost sm"${ro}>Enviar plantilla</button></form><p class="fine" id="ibTpB"></p>`:c.window_open?'':`<p class="fine">${adm?'Aún no hay plantillas registradas. Se agregan en Actividad → Conexiones, con el mismo nombre y texto aprobados en Meta.':'Beemo Air aún no ha registrado plantillas.'}</p>`}
+   <p class="note" id="ibMsg" hidden></p></div>`;
+  const ms=$('#ibMs'); ms.scrollTop=keepScroll&&y!=null&&ms.children.length===n0?y:ms.scrollHeight;
+  const fail=e=>note($('#ibMsg'),e.message,'err'), act=async(a,body)=>{try{const x=await api(`/${ibSide()}/inbox/${c.id}/${a}`,{body});drawThread(x);drawInbox(true)}catch(e){fail(e)}};
+  $('#ibSt').onclick=()=>act('status',{status:c.status==='open'?'closed':'open'});
+  const cu=$('#ibCu'); if(cu) cu.onclick=()=>{CRO=c.customer_id;CRQ='';CRA='';location.hash='clientes'};
+  const as=$('#ibAs'); if(as) as.agency.onchange=()=>act('assign',{agency_id:as.agency.value||null});
+  const rf=$('#ibR'); if(rf){rf.onsubmit=e=>{e.preventDefault();const t=rf.text.value.trim();if(!t)return;rf.text.value='';act('send',{text:t})};rf.text.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))rf.requestSubmit()}}
+  const tp=$('#ibTp'); if(tp){tp.template.onchange=()=>{const o=tp.template.selectedOptions[0],n=+(o.dataset.n||0);$('#ibTpP').innerHTML=Array.from({length:n},(_,i)=>`<input name="p${i}" placeholder="Dato ${i+1}" maxlength="200" required>`).join('');$('#ibTpB').textContent=o.dataset.b?`Texto: ${o.dataset.b}`:''};
+    tp.onsubmit=e=>{e.preventDefault();if(!tp.template.value)return;const n=+(tp.template.selectedOptions[0].dataset.n||0);act('send',{template:tp.template.value,params:Array.from({length:n},(_,i)=>tp['p'+i].value)})}}
+}
+function drawInboxSim(){
+  const box=$('#ibSim'); if(!box) return;
+  box.innerHTML=`<h2>Probar la bandeja</h2><p class="muted">Mientras el número real no esté conectado, simula aquí un mensaje de un cliente para ver cómo llega y a qué agencia queda. Usa el teléfono de una reserva para que se una a su ficha.</p>
+   <form id="ibSF" class="ag-form"><label>Teléfono con indicativo<input name="phone" type="tel" placeholder="+57 300 000 0000" required></label><label>Nombre en WhatsApp<input name="name" maxlength="80" autocomplete="off"></label><label class="wide2">Mensaje<input name="text" maxlength="500" autocomplete="off" required placeholder="Ej.: Hola, ¿a qué hora sale mi vuelo?"></label><div class="acts wide2"><button class="btn ghost"${me.readonly?' disabled':''}>Simular mensaje entrante</button></div><p class="note wide2" hidden></p></form>`;
+  const f=$('#ibSF'); f.onsubmit=async e=>{e.preventDefault();try{const r=await api('/admin/inbox/simulate',{body:{phone:f.phone.value,name:f.name.value,text:f.text.value}});f.text.value='';IBX.open=r.conversation.id;await drawInbox();drawThread(r)}catch(err){note($('.note',f),err.message,'err')}};
+}
+// Actividad → Conexiones: avisos para automatizaciones (n8n), llaves de API y plantillas de WhatsApp
+async function drawConnections(msg,once){
+  const box=$('#cnx'); if(!box) return; let d,ib; try{[d,ib]=await Promise.all([api('/admin/hooks'),api('/admin/inbox')])}catch(e){return} const ro=me.readonly?' disabled':'', T=ib.templates||[];
+  box.innerHTML=`<h2>Conexiones</h2><p class="muted">Para conectar un motor de automatización como n8n: el portal le avisa cada evento, y la automatización consulta y envía mensajes con una llave.</p>
+   <p class="ckline ${ib.channel.live?'open':''}"><b>WhatsApp:</b> ${ib.channel.live?'número conectado por el canal oficial de Meta.':'en modo de prueba. Falta conectar el número oficial (variables WA_TOKEN, WA_PHONE_ID, WA_APP_SECRET y WA_VERIFY_TOKEN en el servidor).'} Dirección para Meta: <code>https://agencias.beemoair.com/api/wa/webhook</code></p>
+   ${msg?`<p class="note ${/no llegó/.test(msg)?'err':'ok'}" style="display:block">${esc(msg)}</p>`:''}${once?`<p class="ckline open onceK"><b>Cópialo ahora: no se vuelve a mostrar.</b> <code>${esc(once)}</code></p>`:''}
+   <h3 class="fx-sub">Avisos salientes</h3>${d.hooks.length?`<div class="tw"><table class="tbl"><thead><tr><th>Destino</th><th>Eventos</th><th>Entregados</th><th>Fallidos</th><th></th></tr></thead><tbody>${d.hooks.map(h=>`<tr class="${h.active?'':'off'}"><td><b>${esc(h.name||'')}</b><br><small class="muted">${esc(h.url)}</small>${h.last_error?`<br><small class="rfail">Último error: ${esc(h.last_error)}</small>`:''}</td><td>${h.events[0]==='*'?'Todos':h.events.map(e=>esc(d.events[e]||e)).join('<br>')}</td><td>${h.sent}</td><td>${h.failed}</td><td class="acts"><button class="btn ghost sm" data-hk="test|${h.id}"${ro}>Probar</button><button class="btn ghost sm" data-hk="toggle|${h.id}"${ro}>${h.active?'Pausar':'Activar'}</button><button class="btn ghost sm danger" data-hk="delete|${h.id}"${ro}>Quitar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aún no hay avisos configurados.</p>'}
+   <form id="hkF" class="ag-form"><label class="wide2">Dirección que recibe los avisos (el «Webhook» de n8n)<input name="url" type="url" placeholder="https://…" required></label><label>Nombre<input name="name" maxlength="60" placeholder="n8n"></label><div class="wide2 ssrs">${Object.entries(d.events).map(([k,v])=>`<label class="chk"><input type="checkbox" name="ev" value="${k}" checked> ${esc(v)}</label>`).join('')}</div><div class="acts wide2"><button class="btn ghost"${ro}>Agregar aviso</button></div><p class="fine wide2">Cada aviso va firmado: la cabecera <code>X-Beemo-Signature</code> trae la hora y la firma, que se comprueba con el secreto que se muestra al crearlo.</p><p class="note wide2" hidden></p></form>
+   <h3 class="fx-sub">Llaves de API</h3>${d.keys.length?`<div class="tw"><table class="tbl"><thead><tr><th>Nombre</th><th>Llave</th><th>Último uso</th><th></th></tr></thead><tbody>${d.keys.map(k=>`<tr><td><b>${esc(k.name)}</b></td><td><code>${esc(k.hint||'')}</code></td><td>${k.last_used?fmtDT(k.last_used):'Sin usar'}</td><td class="acts"><button class="btn ghost sm danger" data-kd="${k.id}"${ro}>Quitar</button></td></tr>`).join('')}</tbody></table></div>`:''}
+   <form id="akF" class="srch"><label>Crear una llave: nombre<input name="name" maxlength="60" placeholder="n8n" required></label><button class="btn ghost"${ro}>Crear llave</button></form><p class="fine">Con la llave (cabecera <code>X-API-Key</code>) la automatización puede consultar una reserva (<code>/api/int/booking/CÓDIGO</code>), ver vuelos (<code>/api/int/flights?route=MIA-AXM</code>) y enviar un WhatsApp (<code>POST /api/int/whatsapp</code>). No da acceso a documentos de viaje ni a pagos.</p>
+   <h3 class="fx-sub">Plantillas de WhatsApp</h3><p class="muted">Las mismas que Meta aprobó: una por línea, con <code>nombre | idioma | texto</code>. Los datos variables van como {{1}}, {{2}}…</p>
+   <form id="tpF"><textarea name="t" rows="${Math.max(3,T.length+1)}" spellcheck="false" placeholder="recordatorio_vuelo | es | Hola {{1}}, tu vuelo {{2}} sale mañana.">${esc(T.map(t=>`${t.name} | ${t.lang} | ${t.body}`).join('\n'))}</textarea><div class="acts" style="margin-top:8px"><button class="btn ghost"${ro}>Guardar plantillas</button></div><p class="note" hidden></p></form>`;
+  $$('[data-hk]',box).forEach(b=>b.onclick=async()=>{const [a,id]=b.dataset.hk.split('|');if(a==='delete'&&!confirm('¿Quitar este aviso? La automatización dejará de recibir eventos.'))return;try{const r=await api(`/admin/hooks/${id}/${a}`,{body:{}});drawConnections(a==='test'?(r.test&&r.test.status==='sent'?'Prueba entregada: el destino respondió bien.':`La prueba no llegó: ${(r.test&&r.test.error)||'sin respuesta'}.`):'')}catch(e){alert(e.message)}});
+  const hf=$('#hkF'); hf.onsubmit=async e=>{e.preventDefault();try{const r=await api('/admin/hooks',{body:{url:hf.url.value,name:hf.name.value,events:$$('[name=ev]:checked',hf).map(x=>x.value)}});drawConnections('Aviso creado. Este es su secreto para comprobar la firma:',r.secret)}catch(err){note($('.note',hf),err.message,'err')}};
+  $$('[data-kd]',box).forEach(b=>b.onclick=async()=>{if(!confirm('¿Quitar esta llave? Lo que la use dejará de funcionar.'))return;await api(`/admin/api-keys/${b.dataset.kd}`,{method:'DELETE'});drawConnections()});
+  const af=$('#akF'); af.onsubmit=async e=>{e.preventDefault();try{const r=await api('/admin/api-keys',{body:{name:af.name.value}});drawConnections(`Llave «${r.name}» creada:`,r.key)}catch(err){alert(err.message)}};
+  const tf=$('#tpF'); tf.onsubmit=async e=>{e.preventDefault();const L=tf.t.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const a=l.split('|');return {name:(a[0]||'').trim(),lang:(a[1]||'es').trim(),body:a.slice(2).join('|').trim()}});
+    try{await api('/admin/wa-templates',{method:'PUT',body:{templates:L}});drawConnections('Plantillas guardadas.')}catch(err){note($('.note',tf),err.message,'err')}};
 }
 /* ---------- agent: new booking ---------- */
 let NB=null;
@@ -1045,7 +1118,7 @@ function hoUpcoming(){
     :`<p class="muted">Ninguno de tus pasajeros vuela en los próximos 60 días.</p><p class="ho-cta1"><a class="btn lime sm" href="#nueva">Crear una reserva</a></p>`);
   $$('[data-man]',box).forEach(b=>b.onclick=()=>{AGF=b.dataset.man;location.hash='#vuelos'});
 }
-const agentTabs=[['inicio','Inicio'],['nueva','Nueva reserva'],['vuelos','Vuelos'],['reservas','Mis reservas'],['clientes','Clientes'],['cuenta','Estado de cuenta'],['club','BEE CLUB'],['material','Material'],['soporte','Soporte']];
+const agentTabs=[['inicio','Inicio'],['nueva','Nueva reserva'],['vuelos','Vuelos'],['reservas','Mis reservas'],['clientes','Clientes'],['mensajes','Mensajes'],['cuenta','Estado de cuenta'],['club','BEE CLUB'],['material','Material'],['soporte','Soporte']];
 
 /* ---------- FX: indicadores animados (medidor, píldoras, anillo, conteo) ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1332,7 +1405,7 @@ async function drawTeam(){
     try{const x=await api(`/admin/admins/${u.id}/${act}`,{body:{}});await drawTeam();if(x.password)showPw($('#tmF .note'),u.name||u.email,x.password)}catch(err){alert(err.message)}});
 }
 /* ---------- admin ---------- */
-const adminTabs=[['tablero','Tablero'],['finanzas','Finanzas'],['vuelos','Vuelos'],['temporadas','Temporadas'],['reservas','Reservas'],['clientes','Clientes'],['agencias','Agencias'],['embajadores','Embajadores'],['club','BEE CLUB'],['pases','Pases'],['soporte','Soporte'],['actividad','Actividad']];
+const adminTabs=[['tablero','Tablero'],['finanzas','Finanzas'],['vuelos','Vuelos'],['temporadas','Temporadas'],['reservas','Reservas'],['clientes','Clientes'],['mensajes','Mensajes'],['agencias','Agencias'],['embajadores','Embajadores'],['club','BEE CLUB'],['pases','Pases'],['soporte','Soporte'],['actividad','Actividad']];
 async function viewFlights(){
   shell(adminTabs,'vuelos',`<section class="card"><h1>Vuelos e inventario</h1><div id="fxv"></div></section><section class="card actcard"><div id="actf"><p class="muted">Cargando…</p></div></section><section class="card"><h2>Todos los vuelos</h2><div id="ov"><p class="muted">Cargando…</p></div></section><div id="man"></div><section class="card manops" id="capsG"></section>`);
   setTimeout(drawCaps,0);
@@ -1959,8 +2032,8 @@ function bipList(){
 
 async function viewLog(){
   const full=!me.readonly;   // las direcciones IP no se muestran a los accesos de solo lectura
-  shell(adminTabs,'actividad',`${full?'<section class="card" id="vz"></section><section class="card" id="bip"></section><section class="card" id="cns"></section>':''}<section class="card">${full?'<h2>Movimientos en el portal</h2>':'<h1>Actividad</h1>'}<div id="lg"></div></section><section class="card" id="bkp"></section><section class="card" id="team"></section>`);
-  drawTeam(); drawBackups(); if(full){drawVisits();drawBookingIps();drawConsents()}
+  shell(adminTabs,'actividad',`${full?'<section class="card" id="vz"></section><section class="card" id="bip"></section><section class="card" id="cns"></section>':''}<section class="card">${full?'<h2>Movimientos en el portal</h2>':'<h1>Actividad</h1>'}<div id="lg"></div></section><section class="card" id="bkp"></section><section class="card manops" id="cnx"></section><section class="card" id="team"></section>`);
+  drawTeam(); drawBackups(); drawConnections(); if(full){drawVisits();drawBookingIps();drawConsents()}
   const [l,flt]=await Promise.all([api('/admin/log'),api('/admin/booking-filters').catch(()=>({agencies:[]}))]), days=lastDays(14), per=days.map(d=>l.filter(x=>dayKey(x.at)===d).length), mx=Math.max(1,...per), who=new Set(l.map(x=>x.who).filter(Boolean));
   LOG_AG=Object.fromEntries((flt.agencies||[]).map(a=>[a.id,String(a.name).replace(/\.$/,'')]));
   LOGL=l.map(x=>({...x,txt:logText(x.what||'')})); LOGN=40;
@@ -2205,9 +2278,9 @@ async function boot(){
   if(me.must_change) return viewPassword();
   const h=location.hash.slice(1);
   try{
-    if(me.role==='admin'){({tablero:viewDashboard,vuelos:viewFlights,temporadas:viewSeasons,reservas:viewAdminBookings,clientes:viewCrm,finanzas:viewFinance,agencias:viewAgencies,embajadores:viewAmbassadors,club:viewClubAdmin,pases:viewPasses,soporte:viewSupport,actividad:viewLog}[h]||viewDashboard)()}
+    if(me.role==='admin'){({tablero:viewDashboard,vuelos:viewFlights,temporadas:viewSeasons,reservas:viewAdminBookings,clientes:viewCrm,mensajes:viewInbox,finanzas:viewFinance,agencias:viewAgencies,embajadores:viewAmbassadors,club:viewClubAdmin,pases:viewPasses,soporte:viewSupport,actividad:viewLog}[h]||viewDashboard)()}
     else if(me.role==='ambassador'){({ventas:viewAmbSales,enlaces:viewAmbLinks}[h]||viewAmbSales)()}
-    else{({inicio:viewHome,nueva:viewNew,vuelos:viewAgentFlights,reservas:viewBookings,clientes:viewCrm,cuenta:viewStatement,club:viewClubAgent,material:viewMaterial,soporte:viewSupport}[h]||viewHome)()}
+    else{({inicio:viewHome,nueva:viewNew,vuelos:viewAgentFlights,reservas:viewBookings,clientes:viewCrm,mensajes:viewInbox,cuenta:viewStatement,club:viewClubAgent,material:viewMaterial,soporte:viewSupport}[h]||viewHome)()}
   }catch(e){console.error(e)}
 }
 window.addEventListener('hashchange',boot);
