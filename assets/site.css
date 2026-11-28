@@ -1021,3 +1021,50 @@ html[lang^="en"] [data-l="es"],html:not([lang^="en"]) [data-l="en"]{display:none
 .lchk label{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;font-weight:400;cursor:pointer;text-align:left}
 .lchk input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#101B36;cursor:pointer}
 .lchk a{font-weight:600;text-decoration:underline;text-underline-offset:2px;color:inherit}
+/* ===== Piel de vidrio: el look del portal de agencias en la portada, debajo del hero ===== */
+main.glass{background:transparent;clip-path:inset(0)}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 90% at 50% 0%,#F7F9FC 0%,#E6ECF5 70%)}
+.sky i{position:absolute;border-radius:50%;filter:blur(100px);opacity:.55}
+.sky .b1{width:520px;height:520px;left:-120px;top:80px;background:#9CC0FF}
+.sky .b2{width:420px;height:420px;right:6%;top:-60px;background:#D9F59F;opacity:.7}
+.sky .b3{width:560px;height:560px;right:-160px;bottom:-120px;background:#D8C3F2;opacity:.6}
+.sky .b4{width:380px;height:380px;left:38%;bottom:10%;background:#B9F44D;opacity:.25}
+@keyframes skyfloat{to{transform:translate(60px,-40px) scale(1.08)}}
+@media (prefers-reduced-motion:no-preference){.sky .b1{animation:skyfloat 26s ease-in-out infinite alternate}.sky .b3{animation:skyfloat 32s ease-in-out infinite alternate-reverse}}
+.glass{--gl-bg:rgba(255,255,255,.62);--gl-br:rgba(255,255,255,.8);--gl-sh:0 1px 0 rgba(255,255,255,.7) inset,0 26px 50px -34px rgba(16,27,54,.38);--gl-blur:blur(18px) saturate(1.3)}
+/* las secciones claras dejan ver el cielo */
+.glass .know,.glass .deals,.glass .trust,.glass .backers,.glass .app{background:transparent;border:0}
+/* tarjetas de vidrio */
+.glass .know-grid a,.glass .deal-btn,.glass .nr,.glass .trust-grid li,.glass .ruta,.glass #respaldo .bk-logos{background:var(--gl-bg);border:1px solid var(--gl-br);box-shadow:var(--gl-sh);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+.glass .know-grid a{transition:background-color .2s,transform .2s}
+.glass .know-grid a:hover{background:rgba(255,255,255,.85);transform:translateY(-2px)}
+.glass .k-ico{background:var(--navy);color:var(--lime)}
+.glass .ruta{border-radius:32px;padding:clamp(24px,4vw,56px)}
+.glass .facts{border-top-color:rgba(16,27,54,.12)}
+.glass .stops b{background:rgba(16,27,54,.07)}
+.glass .nr .st{background:rgba(16,27,54,.07)}
+.glass #respaldo .bk-logos{border-radius:18px;overflow:hidden;border-left:1px solid var(--gl-br);border-top:1px solid var(--gl-br)}
+.glass #respaldo .bk{background:transparent;border-color:rgba(16,27,54,.08);opacity:.85}
+.glass #respaldo .bk:hover{background:rgba(255,255,255,.7);opacity:1}
+.glass #respaldo .bk-stats div{border-left:0;padding:14px 18px;border-radius:16px;background:var(--gl-bg);border:1px solid var(--gl-br);box-shadow:var(--gl-sh)}
+/* bandas oscuras: paneles redondeados con brillo, como las tarjetas del portal en modo oscuro */
+.glass .exp,.glass .club-band,.glass .pass-band,.glass .cta{background:transparent;padding-top:clamp(20px,3vw,36px);padding-bottom:clamp(20px,3vw,36px)}
+.glass .exp>.wrap,.glass .club-band>.wrap,.glass .pass-band>.wrap,.glass .cta>.wrap{position:relative;overflow:hidden;border-radius:36px;padding:clamp(28px,5vw,72px);color:var(--white);
+  background:radial-gradient(60% 80% at 100% 0%,rgba(185,244,77,.16),transparent 60%),radial-gradient(70% 90% at 0% 100%,rgba(63,110,214,.38),transparent 62%),linear-gradient(140deg,#101B36,#0B1430);
+  border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 70px -40px rgba(16,27,54,.7)}
+.glass .exp-grid{border-top:0;gap:14px}
+.glass .exp-grid li,.glass .exp-grid li+li{padding:22px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(255,255,255,.06)}
+.glass .pb-offers a{background:rgba(255,255,255,.06)}
+.glass .plane{width:min(1180px,88vw);margin:clamp(20px,3vw,36px) auto;border-radius:36px;overflow:hidden;box-shadow:0 40px 70px -40px rgba(16,27,54,.7)}
+/* la ruta se dibuja y el avión la recorre al entrar en pantalla */
+@media (prefers-reduced-motion:no-preference){
+  .glass .route .rt-plane{offset-path:path("M60 170 Q320 30 580 170");offset-rotate:0deg;transform:none;offset-distance:0%;opacity:0}
+  .glass .route.in .rt-plane{animation:rtfly 1.8s cubic-bezier(.4,0,.2,1) .15s forwards}
+  .glass .route .rt-line{clip-path:inset(0 100% 0 0)}
+  .glass .route.in .rt-line{animation:rtdraw 1.8s cubic-bezier(.4,0,.2,1) .15s forwards}
+}
+@keyframes rtfly{from{offset-distance:0%;opacity:1}to{offset-distance:50%;opacity:1}}
+@keyframes rtdraw{to{clip-path:inset(0 0 0 0)}}
+@media (max-width:760px){.glass .exp>.wrap,.glass .club-band>.wrap,.glass .pass-band>.wrap,.glass .cta>.wrap{border-radius:26px;width:92vw}.glass .ruta{border-radius:24px}.glass .plane{border-radius:26px;width:92vw}.glass .exp-grid li,.glass .exp-grid li+li{padding:18px}}
+.glass #respaldo .bk-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:26em}
+.glass #respaldo .bk-stats div{max-width:none}
