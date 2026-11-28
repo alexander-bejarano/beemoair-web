@@ -109,6 +109,8 @@ function signReq(method, pathname, search, headers, body, { key = PKEY.privateKe
   const sig = ed ? crypto.sign(null, Buffer.from(base), key) : crypto.sign('sha256', Buffer.from(base), { key, dsaEncoding: 'ieee-p1363' });
   return { 'signature-input': 'sig1=' + params, signature: 'sig1=:' + sig.toString('base64') + ':' };
 }
+// las casillas legales son obligatorias desde el 27 nov 2026: las pruebas las marcan como hace el formulario
+const OKC = { terms: true, privacy: true };
 async function call(method, p, body, o = {}) {
   const u = new URL(BASE + '/api/ucp/v1' + p), buf = body === undefined ? Buffer.alloc(0) : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
   const h = { ...(o.profile === null ? {} : { 'ucp-agent': `profile="${prof(o.profile || 'full-2026-08-25')}"` }), ...(buf.length ? { 'content-type': 'application/json', 'content-digest': digest(buf) } : {}), ...(o.idem ? { 'idempotency-key': o.idem } : {}), 'x-forwarded-for': ip(), ...(o.headers || {}) };
@@ -229,8 +231,8 @@ async function suiteBase() {
   });
   let pnr = '';
   await t('terminar en la web: crea la reserva real, aparta 3 sillas por trayecto y la compra queda esperando el pago', async () => {
-    let r = await fetch(BASE + '/api/ucp/continue/' + chk.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: [{ first_name: 'Ana', last_name: 'Gómez' }], email: 'ana@example.com' }) }); assert.equal(r.status, 400);
-    r = await fetch(BASE + '/api/ucp/continue/' + chk.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: [{ first_name: 'Ana', last_name: 'Gómez' }, { first_name: 'Luis <img src=x>', last_name: 'Gómez' }, { first_name: 'Sara', last_name: 'Gómez' }], email: 'ana@example.com', phone: '+13055550100' }) });
+    let r = await fetch(BASE + '/api/ucp/continue/' + chk.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: [{ first_name: 'Ana', last_name: 'Gómez' }], email: 'ana@example.com' }) }); assert.equal(r.status, 400);
+    r = await fetch(BASE + '/api/ucp/continue/' + chk.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: [{ first_name: 'Ana', last_name: 'Gómez' }, { first_name: 'Luis <img src=x>', last_name: 'Gómez' }, { first_name: 'Sara', last_name: 'Gómez' }], email: 'ana@example.com', phone: '+13055550100' }) });
     const j = await r.json(); assert.equal(r.status, 200, JSON.stringify(j)); pnr = j.pnr; assert.match(pnr, /^[A-Z0-9]{6}$/); assert.equal(j.status, 'pending'); assert.equal(j.pay_url, null);
     assert.equal((await free('MIA-AXM', D1)).eco, F[0].avail.eco - 3); assert.equal((await free('AXM-MIA', D2)).eco, R.find(x => x.date === D2).avail.eco - 3);
     const again = await (await fetch(BASE + '/api/ucp/continue/' + chk.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: '{}' })).json(); assert.equal(again.pnr, pnr, 'un segundo envío no crea otra reserva');
@@ -273,7 +275,7 @@ async function suiteBase() {
   });
   await t('cancelar una compra con reserva pendiente libera las sillas; una compra cancelada ya no se puede usar', async () => {
     const c = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', D1, 'classic') }, quantity: 2 }] })).json;
-    const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: [{ first_name: 'A', last_name: 'B' }, { first_name: 'C', last_name: 'D' }], email: 'a@example.com' }) })).json();
+    const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: [{ first_name: 'A', last_name: 'B' }, { first_name: 'C', last_name: 'D' }], email: 'a@example.com' }) })).json();
     assert.equal((await free('MIA-AXM', D1)).eco, F[0].avail.eco - 2);
     let r = await call('POST', '/checkout-sessions/' + c.id + '/cancel', {}, { idem: uuid() }); assert.equal(r.json.status, 'canceled'); valid('2026-08-25', 'shopping/checkout.json', r.json); assert.ok(!r.json.continue_url);
     assert.equal((await free('MIA-AXM', D1)).eco, F[0].avail.eco); assert.equal((await adm(tok, 'GET', '/admin/bookings?q=' + j.pnr)).json.bookings[0].status, 'cancelled');
@@ -282,18 +284,18 @@ async function suiteBase() {
     r = await call('POST', '/checkout-sessions/' + chk.id + '/cancel', {}, { idem: uuid() }); assert.equal(r.json.status, 'completed'); assert.equal(errs(r.json)[0].code, 'checkout_completed');
   });
   await t('Business se agota: la compra lo informa como out_of_stock y no deja sobrevender', async () => {
-    const mk = async n => { const c = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', D1, 'bc') }, quantity: n }] })).json; return [c, await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: Array.from({ length: n }, (_, i) => ({ first_name: 'P' + i, last_name: 'Q' })), email: 'g@example.com' }) })] };
+    const mk = async n => { const c = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', D1, 'bc') }, quantity: n }] })).json; return [c, await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: Array.from({ length: n }, (_, i) => ({ first_name: 'P' + i, last_name: 'Q' })), email: 'g@example.com' }) })] };
     const waiting = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', D1, 'bc') }, quantity: 4 }] })).json;
     let [, r1] = await mk(9); assert.equal(r1.status, 200); assert.equal((await free('MIA-AXM', D1)).biz, 3);
     const g = await call('GET', '/checkout-sessions/' + waiting.id); assert.equal(g.json.status, 'incomplete'); assert.equal(errs(g.json)[0].code, 'out_of_stock'); assert.equal(errs(g.json)[0].path, '$.line_items[0].quantity'); valid('2026-08-25', 'shopping/checkout.json', g.json);
-    assert.equal((await fetch(BASE + '/api/ucp/continue/' + waiting.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: Array.from({ length: 4 }, () => ({ first_name: 'X', last_name: 'Y' })), email: 'g@example.com' }) })).status, 409);
+    assert.equal((await fetch(BASE + '/api/ucp/continue/' + waiting.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: Array.from({ length: 4 }, () => ({ first_name: 'X', last_name: 'Y' })), email: 'g@example.com' }) })).status, 409);
     let [, r2] = await mk(3); assert.equal(r2.status, 200); assert.equal((await free('MIA-AXM', D1)).biz, 0);
     const r3 = await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', D1, 'bc') }, quantity: 1 }] }); assert.equal(r3.json.ucp.status, 'error'); assert.equal(r3.json.messages[0].code, 'out_of_stock');
     const s = await call('POST', '/catalog/product', { id: iid('BM701', D1, 'bc') }); assert.equal(s.json.product.variants[0].availability.available, false); assert.equal(s.json.product.options[0].values.find(x => x.label === 'Flex BC').available, false);
   });
   await t('eventos de pedido: si la plataforma falla se reintenta en orden; un rechazo definitivo deja el evento en error', async () => {
     const mk = async () => { const c = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', F[1].date, 'basic') }, quantity: 1 }] })).json;
-      const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: [{ first_name: 'Eva', last_name: 'Ríos' }], email: 'eva@example.com' }) })).json(); return [c, j.pnr] };
+      const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: [{ first_name: 'Eva', last_name: 'Ríos' }], email: 'eva@example.com' }) })).json(); return [c, j.pnr] };
     hooks.length = 0; hookStatus = 503; const [c1, p1] = await mk(); await adm(tok, 'POST', `/admin/bookings/${p1}/paid`); for (let i = 0; i < 40 && !hooks.length; i++) await sleep(100);
     let ev = sql("SELECT * FROM ucp_events WHERE status='pending'"); assert.equal(ev.length, 1); assert.equal(ev[0].tries, 1); assert.match(ev[0].error, /503/); assert.ok(ev[0].next_at > Date.now() + 60e3, 'espera antes de reintentar');
     await adm(tok, 'POST', `/admin/bookings/${p1}/cancel`); await sleep(300); assert.equal(hooks.length, 1, 'el segundo evento del mismo pedido espera al primero');
@@ -304,7 +306,7 @@ async function suiteBase() {
   });
   await t('después de volar el trayecto queda entregado y la plataforma recibe el pedido actualizado', async () => {
     const c = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', F[1].date, 'basic') }, quantity: 1 }] })).json;
-    const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: [{ first_name: 'Eva', last_name: 'Ríos' }], email: 'eva@example.com' }) })).json(); hooks.length = 0; await adm(tok, 'POST', `/admin/bookings/${j.pnr}/paid`);
+    const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: [{ first_name: 'Eva', last_name: 'Ríos' }], email: 'eva@example.com' }) })).json(); hooks.length = 0; await adm(tok, 'POST', `/admin/bookings/${j.pnr}/paid`);
     for (let i = 0; i < 40 && !hooks.length; i++) await sleep(100); assert.equal(hooks.length, 1); hooks.length = 0;
     const row = sql('SELECT data FROM ucp_sessions WHERE id=?', c.id)[0], d = JSON.parse(row.data); d.items[0].date = '2026-01-05'; sql('UPDATE ucp_sessions SET data=? WHERE id=?', JSON.stringify(d), c.id);   // como si el vuelo ya hubiera salido
     await adm(tok, 'POST', '/admin/ucp/retry'); assert.equal(hooks.length, 1); const o = JSON.parse(hooks[0].body); valid('2026-08-25', 'shopping/order.json', o); assert.equal(o.line_items[0].status, 'fulfilled'); assert.equal(o.line_items[0].quantity.fulfilled, 1); assert.equal(o.fulfillment.events[0].type, 'delivered');
@@ -312,7 +314,7 @@ async function suiteBase() {
   });
   await t('una compra abierta vence sola: queda cancelada, la página lo explica y no se puede terminar', async () => {
     const c = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', F[1].date, 'basic') }, quantity: 1 }] })).json; sql('UPDATE ucp_sessions SET expires=? WHERE id=?', Date.now() - 1000, c.id);
-    assert.match(await (await fetch(BASE + '/api/ucp/continue/' + c.id)).text(), /ya no está disponible/); assert.equal((await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: [{ first_name: 'Eva', last_name: 'Ríos' }], email: 'eva@example.com' }) })).status, 409);
+    assert.match(await (await fetch(BASE + '/api/ucp/continue/' + c.id)).text(), /ya no está disponible/); assert.equal((await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: [{ first_name: 'Eva', last_name: 'Ríos' }], email: 'eva@example.com' }) })).status, 409);
     const g = await call('GET', '/checkout-sessions/' + c.id); assert.equal(g.json.status, 'canceled'); assert.equal(errs(g.json)[0].code, 'checkout_expired'); valid('2026-08-25', 'shopping/checkout.json', g.json);
   });
   await t('límite por IP: la página de continuar comparte el tope de reservas de la web (8 por hora)', async () => {
@@ -322,13 +324,13 @@ async function suiteBase() {
   });
   await t('tablero y panel: las ventas de agentes aparecen como canal propio y /api/admin/ucp resume el estado', async () => {
     const c = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', F[1].date, 'classic') }, quantity: 1 }] })).json;
-    const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: [{ first_name: 'Eva', last_name: 'Ríos' }], email: 'eva@example.com' }) })).json(); await adm(tok, 'POST', `/admin/bookings/${j.pnr}/paid`);
+    const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: [{ first_name: 'Eva', last_name: 'Ríos' }], email: 'eva@example.com' }) })).json(); await adm(tok, 'POST', `/admin/bookings/${j.pnr}/paid`);
     const d = await adm(tok, 'GET', '/admin/dashboard'); assert.equal(d.status, 200); assert.ok(d.json.channels.some(x => x.name === 'Agentes de IA (UCP)'), JSON.stringify(d.json.channels));
     const u = await adm(tok, 'GET', '/admin/ucp'); assert.equal(u.status, 200); assert.equal(u.json.enabled, true); assert.equal(u.json.native_payment, false); assert.ok(u.json.orders.length >= 1); assert.equal((await fetch(BASE + '/api/admin/ucp')).status, 401);
     const m = await adm(tok, 'GET', `/admin/manifest?route=MIA-AXM&date=${F[1].date}`); assert.equal(m.json[0].channel, 'Agentes de IA (UCP)');
   });
   await t('la reserva pública de beemoair.com y el portal siguen funcionando igual', async () => {
-    const r = await fetch(BASE + '/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ legs: [{ route: 'MIA-AXM', date: F[2].date, fare: 'classic' }], pax: [{ first: 'José', last: 'Ñandú' }], contact: { email: 'jose@example.com' } }) }), j = await r.json();
+    const r = await fetch(BASE + '/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, legs: [{ route: 'MIA-AXM', date: F[2].date, fare: 'classic' }], pax: [{ first: 'José', last: 'Ñandú' }], contact: { email: 'jose@example.com' } }) }), j = await r.json();
     assert.equal(r.status, 200, JSON.stringify(j)); assert.equal(j.status, 'pending'); assert.equal(j.channel, 'web'); assert.equal((await fetch(`${BASE}/api/bookings/${j.pnr}?last=${encodeURIComponent('Ñandú')}`)).status, 200);
     assert.equal((await fetch(BASE + '/')).status, 200); assert.equal((await fetch(BASE + '/api/routes')).status, 200);
   });
@@ -406,7 +408,7 @@ async function suitePay() {
     const c = await mkReady('retail-2026-04-08', [{ item: { id: iid('BM701', D1, 'classic') }, quantity: 1 }], null); valid('2026-04-08', 'shopping/checkout.json', c); assert.equal(c.status, 'requires_escalation'); assert.equal(errs(c).length, 1); assert.equal(errs(c)[0].code, 'passenger_details_required'); assert.ok(c.continue_url);
     assert.ok(c.ucp.payment_handlers['com.google.pay'] && !c.ucp.payment_handlers['com.stripe.payments'], 'solo los medios de pago que la plataforma maneja'); assert.ok(!c.ucp.capabilities['com.beemoair.shopping.passengers']);
     const r = await call('POST', `/checkout-sessions/${c.id}/complete`, gp('{"id":"tok_ok"}'), { profile: 'retail-2026-04-08', idem: uuid() }); assert.equal(r.json.status, 'requires_escalation');
-    const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ passengers: [{ first_name: 'Mamá', last_name: 'Gómez' }], email: 'ana@example.com' }) })).json(); assert.match(j.pay_url, /^https:\/\/checkout\.stripe\.test\//, 'con Stripe activo la web lleva al pago seguro');
+    const j = await (await fetch(BASE + '/api/ucp/continue/' + c.id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip() }, body: JSON.stringify({ consents: OKC, passengers: [{ first_name: 'Mamá', last_name: 'Gómez' }], email: 'ana@example.com' }) })).json(); assert.match(j.pay_url, /^https:\/\/checkout\.stripe\.test\//, 'con Stripe activo la web lleva al pago seguro');
     const cs = stripe.calls.filter(x => x.path === '/v1/checkout/sessions').pop(); assert.equal(+cs.form['line_items[0][price_data][unit_amount]'], c.totals.find(x => x.type === 'total').amount); assert.ok(cs.form.success_url.includes('/api/ucp/continue/' + c.id));
   });
   await t('correo de confirmación: se encola al completar, en el idioma de la compra, con reserva, vuelos, pasajeros y total', async () => {
@@ -414,7 +416,7 @@ async function suitePay() {
     const F3 = await flights('MIA-AXM'), c = (await call('POST', '/checkout-sessions', { line_items: [{ item: { id: iid('BM701', F3[0].date, 'classic') }, quantity: 1 }], buyer: { first_name: 'Ann', last_name: 'Lee', email: 'ann@example.com' }, passengers: [{ first_name: 'Ann', last_name: 'O\'Lee & Co' }], context: { language: 'en' } })).json; assert.equal(c.status, 'ready_for_complete'); assert.match(c.line_items[0].item.title, /Dec/);
     const r = await call('POST', `/checkout-sessions/${c.id}/complete`, gp('{"id":"tok_ok"}'), { idem: uuid() }); assert.equal(r.json.status, 'completed');
     const m = sql("SELECT * FROM outbox WHERE ref LIKE 'ucp:%'"); assert.equal(m.length, 1); assert.deepEqual(JSON.parse(m[0].to_addrs), ['ann@example.com']); assert.match(m[0].subject, new RegExp('booking ' + r.json.order.label + ' is confirmed'));
-    assert.match(m[0].text, /BM 701/); assert.match(m[0].text, /Total paid: US\$644\.50/); assert.match(m[0].html, /O'Lee &amp; Co/); assert.equal(m[0].ref, 'ucp:' + r.json.order.id);
+    assert.match(m[0].text, /BM 701/); assert.match(m[0].text, /Total paid: US\$534\.75/); assert.match(m[0].html, /O'Lee &amp; Co/); assert.equal(m[0].ref, 'ucp:' + r.json.order.id);
   });
   await t('webhook de Stripe payment_intent.succeeded confirma una compra UCP que quedó en proceso', async () => {
     await boot({ STRIPE_SECRET_KEY: 'sk_test_abc', STRIPE_PUBLISHABLE_KEY: 'pk_test_abc', UCP_GPAY_MERCHANT_ID: 'BCR2DN4TEST', STRIPE_WEBHOOK_SECRET: 'whsec_test' });
