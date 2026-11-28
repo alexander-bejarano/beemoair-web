@@ -920,9 +920,16 @@ function statement(agencyId) {
   const sum = f => r2(rows.reduce((s, b) => s + f(b), 0));
   return { bookings: rows.length, sales: sum(b => b.total), net: sum(b => b.fare_net), commission: sum(b => b.commission),
     cash_due: r2(sum(b => b.pay_method === 'cash' && !b.settled ? b.total : 0) + chgCash(agencyId).reduce((t, c) => t + c.total, 0) + refundAgencyDue(agencyId)), refund_retained_due: refundAgencyDue(agencyId), cash_settled: sum(b => b.pay_method === 'cash' && b.settled ? b.total : 0),
-    pending: q("SELECT COUNT(*) n FROM bookings WHERE agency_id=? AND status='pending'", agencyId)[0].n, months: agencyMonths(rows), cash_weeks: cashWeeks(rows.concat(chgCash(agencyId))), changes_paid: r2(q("SELECT COALESCE(SUM(c.amount),0) n FROM changes c JOIN bookings b ON b.id=c.booking_id WHERE b.agency_id=? AND c.status='paid'", agencyId)[0].n) };
+    pending: q("SELECT COUNT(*) n FROM bookings WHERE agency_id=? AND status='pending'", agencyId)[0].n, months: agencyMonths(rows), weeks: agencyWeeks(rows), cash_weeks: cashWeeks(rows.concat(chgCash(agencyId))), changes_paid: r2(q("SELECT COALESCE(SUM(c.amount),0) n FROM changes c JOIN bookings b ON b.id=c.booking_id WHERE b.agency_id=? AND c.status='paid'", agencyId)[0].n) };
 }
 const nyDay = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+// ventas emitidas de las últimas 8 semanas (lunes a domingo, hora de Miami), de la más antigua a la actual: alimenta la mini tendencia de la tabla de agencias
+function agencyWeeks(rows, n = 8) { const mon = day => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d };
+  const cur = mon(nyDay(new Date().toISOString())), out = [];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(cur); d.setUTCDate(cur.getUTCDate() - i * 7); out.push({ week: d.toISOString().slice(0, 10), sales: 0, bookings: 0 }) }
+  const ix = Object.fromEntries(out.map((w, i) => [w.week, i]));
+  for (const b of rows) { const i = ix[mon(nyDay(b.created)).toISOString().slice(0, 10)]; if (i != null) { out[i].sales = r2(out[i].sales + b.total); out[i].bookings++ } }
+  return out }
 function agencyMonths(rows) { const m = {};
   for (const b of rows) { const k = nyDay(b.created).slice(0, 7), d = JSON.parse(b.data); m[k] = m[k] || { month: k, bookings: 0, segs: 0, sales: 0, commission: 0 };
     m[k].bookings++; m[k].segs += d.pax.length * d.legs.length; m[k].sales = r2(m[k].sales + b.total); m[k].commission = r2(m[k].commission + b.commission) }

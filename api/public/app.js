@@ -1635,6 +1635,25 @@ async function drawAgencyAdminExtras(){
   }
 }
 
+// tabla comparativa de agencias: mini tendencia de 8 semanas, peso sobre el total y acceso directo a la tarjeta
+function agSpark(ws){const W=96,H=28,p=3,max=Math.max(...ws.map(w=>w.sales),1),x=i=>p+i*(W-2*p)/Math.max(ws.length-1,1),y=v=>H-p-v/max*(H-2*p);
+  const pts=ws.map((w,i)=>`${x(i).toFixed(1)},${y(w.sales).toFixed(1)}`).join(' '),l=ws.length-1;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polygon points="${p},${H-p} ${pts} ${W-p},${H-p}"/><polyline points="${pts}"/><circle cx="${x(l).toFixed(1)}" cy="${y(ws[l].sales).toFixed(1)}" r="2.6"/></svg>`}
+function agTrend(ws){const h=ws.length>>1,a=ws.slice(0,h).reduce((t,w)=>t+w.sales,0),b=ws.slice(h).reduce((t,w)=>t+w.sales,0);
+  if(!a&&!b)return{k:'none',t:'',s:'Sin ventas en 8 semanas'};
+  if(!a)return{k:'up',t:'Empezó a vender',s:'▲ Nueva'};
+  const d=(b-a)/a; if(Math.abs(d)<.05)return{k:'flat',t:'Estable',s:'● Estable'};
+  return d>0?{k:'up',t:'Sube',s:`▲ ${Math.round(d*100)} %`}:{k:'down',t:'Baja',s:`▼ ${Math.round(-d*100)} %`}}
+function agTable(list,tot){
+  if(!list.length)return'';
+  const rows=[...list].sort((x,y)=>(y.active?1:0)-(x.active?1:0)||y.statement.sales-x.statement.sales||x.name.localeCompare(y.name,'es'));
+  return `<div class="agt-w"><table class="tbl agt"><caption class="sr">Comparación de agencias. La tendencia compara las últimas 4 semanas con las 4 anteriores.</caption><thead><tr><th>Agencia</th><th>Últimas 8 semanas</th><th class="r">Ventas</th><th>Peso</th><th class="r">Reservas</th><th class="r">Por consignar</th></tr></thead><tbody>${rows.map(a=>{
+    const st=a.statement,ws=st.weeks||[],tr=agTrend(ws),w=tot?st.sales/tot:0,l4=ws.slice(-4).reduce((t,x)=>t+x.sales,0);
+    return `<tr class="${a.active?'':'off'}"><td><button type="button" class="agt-n" data-go="${a.id}">${esc(a.name)}</button>${a.active?'':'<small class="muted"> · inactiva</small>'}</td>
+     <td><span class="agt-t" title="${esc(`Últimas 4 semanas: ${usd0(l4)}`)}">${ws.length&&tr.k!=='none'?agSpark(ws):''}<span class="agt-d ${tr.k}">${tr.t?`<span class="sr">${tr.t}: </span>`:''}${tr.s}</span></span></td>
+     <td class="r">${usd0(st.sales)}</td><td><span class="agt-p"><span class="bar"><i style="width:${(w*100).toFixed(1)}%"></i></span>${tot?Math.round(w*100)+' %':'—'}</span></td>
+     <td class="r">${st.bookings}</td><td class="r${st.cash_due>0?' due':''}">${usd0(st.cash_due)}</td></tr>`}).join('')}</tbody></table></div><p class="fine">La tendencia compara las ventas emitidas de las últimas 4 semanas con las 4 anteriores. Toca el nombre de una agencia para ir a su tarjeta.</p>`}
+function agGo(id){const el=$('#ag-'+id);if(!el)return;el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');const h=$('h2',el);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 async function viewAgencies(){
   shell(adminTabs,'agencias',`<section class="card"><div class="ag-top"><div><h1>Agencias</h1><p class="muted">Simula el convenio, mira cómo vende cada canal y gestiona las agencias y quién entra al portal.</p></div><button type="button" class="btn lime" id="agNewBtn" aria-expanded="false" aria-controls="newAgBox">Nueva agencia</button></div>
     <div id="newAgBox" hidden><h3 class="ag-new">Nueva agencia</h3><form id="newAg" class="ag-form"><label>Nombre de la agencia<input name="name" required></label><label>País<select name="country" required><option value="">Elige…</option><option>Colombia</option><option>Estados Unidos</option><option>Otro</option></select></label><label>Ciudad<input name="city"></label><label>NIT / EIN<input name="tax_id"></label><label>Contacto<input name="contact"></label><label>Correo<input name="email" type="email"></label><label>Teléfono<input name="phone"></label><label>Comisión %<input name="commission" type="number" step="0.5" min="0" max="30" value="3"></label><label>Incentivo %<input name="incentive" type="number" step="0.5" min="0" max="30" value="0"></label><button class="btn lime">Crear agencia</button></form></div><p class="note" id="agN" hidden></p></section>
@@ -1654,8 +1673,11 @@ async function viewAgencies(){
 async function drawAgencies(){
   const list=await api('/admin/agencies'); if(!$('#agl')) return;
   const tot=list.reduce((t,a)=>t+a.statement.sales,0);
-  $('#agfx').innerHTML=`<div class="fx-grid ag2"><div class="fx-cell">${fxDonut([...list].sort((x,y)=>y.statement.sales-x.statement.sales).map((a,i)=>({v:a.statement.sales,cls:'c'+(i%3+1),label:a.name,txt:usd0(a.statement.sales)})),fxCount(tot,'usd'),'ventas de agencias')}</div>
-   <ul class="fx-stats"><li>${fxCount(list.filter(a=>a.active).length)}<span>agencias activas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.bookings,0))}<span>reservas emitidas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.commission,0),'money')}<span>comisiones causadas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.cash_due,0),'money')}<span>efectivo por consignar</span></li></ul></div>`;
+  const bySales=[...list].sort((x,y)=>y.statement.sales-x.statement.sales);
+  $('#agfx').innerHTML=`<div class="fx-grid ag2"><div class="fx-cell">${fxDonut(bySales.map((a,i)=>({v:a.statement.sales,cls:'c'+(i%3+1),label:a.name,txt:usd0(a.statement.sales)})),fxCount(tot,'usd'),'ventas de agencias')}</div>
+   <ul class="fx-stats"><li>${fxCount(list.filter(a=>a.active).length)}<span>agencias activas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.bookings,0))}<span>reservas emitidas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.commission,0),'money')}<span>comisiones causadas</span></li><li>${fxCount(list.reduce((t,a)=>t+a.statement.cash_due,0),'money')}<span>efectivo por consignar</span></li></ul></div>${agTable(list,tot)}`;
+  $$('#agfx [data-go]').forEach(b=>b.onclick=()=>agGo(b.dataset.go));
+  $$('#agfx .fx-lg li').forEach((li,i)=>{const a=bySales[i];if(a){li.classList.add('go');li.onclick=()=>agGo(a.id)}});
   const FLAG=c=>c==='Colombia'?'🇨🇴':c==='Estados Unidos'?'🇺🇸':'🌐';
   const DET=[['city','Ciudad'],['tax_id','NIT / EIN'],['address','Dirección'],['contact','Contacto'],['email','Correo'],['phone','Teléfono']];
   // primero las activas y, entre ellas, la que más vende

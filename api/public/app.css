@@ -1248,3 +1248,26 @@ body.bd-dark .manops textarea{background:rgba(255,255,255,.06);border-color:rgba
 .cnsd{display:flex;flex-wrap:wrap;gap:6px}
 .cnst td{vertical-align:top}
 @media (max-width:640px){.cns-st{grid-template-columns:1fr}}
+/* tabla comparativa de agencias */
+.agt-w{overflow-x:auto;margin-top:22px}
+.agt{min-width:640px}
+.agt td{vertical-align:middle}
+.agt .r{text-align:right;font-variant-numeric:tabular-nums}
+.agt tr.off td{opacity:.6}
+.agt-n{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:rgba(127,140,170,.5);text-underline-offset:3px}
+.agt-n:hover{text-decoration-color:currentColor}
+.agt-t{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.agt-d{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.agt-d.none{font-weight:400;color:var(--ink-soft)}
+.agt-p{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.agt td.due{font-weight:700}
+.spark polyline{fill:none;stroke:var(--navy);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.spark polygon{fill:var(--navy);opacity:.1}
+.spark circle{fill:var(--navy)}
+.bd-dark .spark polyline{stroke:#B9F44D}.bd-dark .spark polygon,.bd-dark .spark circle{fill:#B9F44D}
+.fx-lg li.go{cursor:pointer}
+.fx-lg li.go:hover span{text-decoration:underline}
+.ag{scroll-margin-top:84px}
+.ag.hl{animation:aghl 1.6s ease-out}
+@keyframes aghl{0%{box-shadow:0 0 0 3px #B9F44D}100%{box-shadow:0 0 0 3px rgba(185,244,77,0)}}
+@media (prefers-reduced-motion:reduce){.ag.hl{animation:none;outline:3px solid #B9F44D}}
