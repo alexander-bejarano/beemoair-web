@@ -14,7 +14,9 @@ let errOut = ''; srv.stderr.on('data', d => { errOut += d });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let passed = 0, failed = 0;
 async function t(name, fn) { try { await fn(); passed++; console.log('  ✓ ' + name) } catch (e) { failed++; console.log('  ✗ ' + name + '\n      ' + String(e && e.message || e).split('\n').slice(0, 8).join('\n      ')) } }
-async function call(method, p, body, token) { const r = await fetch(BASE + p, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined }); let j = {}; try { j = await r.json() } catch (e) {} return { status: r.status, j } }
+// las casillas legales son obligatorias desde el 27 nov 2026: las pruebas las marcan en cada envío, como hace el formulario
+const withConsent = b => b && typeof b === 'object' && !Array.isArray(b) && !b.consents ? { ...b, consents: { terms: true, privacy: true }, sensitive_ok: b.sensitive_ok ?? true } : b;
+async function call(method, p, body, token) { const r = await fetch(BASE + p, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(withConsent(body)) : undefined }); let j = {}; try { j = await r.json() } catch (e) {} return { status: r.status, j } }
 const ok = async (...a) => { const r = await call(...a); assert.equal(r.status, 200, `${a[0]} ${a[1]} → ${r.status} ${JSON.stringify(r.j)}`); return r.j };
 for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE + '/health')).ok) break } catch (e) {} await sleep(100) }
 let admin, A, D, RD, one, two, rt, hold;
