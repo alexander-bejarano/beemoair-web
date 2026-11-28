@@ -1273,3 +1273,23 @@ body.bd-dark .manops textarea{background:rgba(255,255,255,.06);border-color:rgba
 @media (prefers-reduced-motion:reduce){.ag.hl{animation:none;outline:3px solid #B9F44D}}
 .ag-per{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
 .ag-per .seg{margin:0;flex-wrap:wrap}.ag-per p{margin:0;font-size:13.5px}
+/* ventas semanales por agencia (multi-serie). Paleta categórica validada en claro y oscuro; «Otras» va en gris neutro */
+.agm{margin-top:26px;--m1:#2a78d6;--m2:#eb6834;--m3:#1baf7a;--m4:#eda100;--m5:#e87ba4;--m0:#7C869C;--msurf:#F4F1F7}
+.bd-dark .agm{--m1:#3987e5;--m2:#d95926;--m3:#199e70;--m4:#c98500;--m5:#d55181;--m0:#8D97AE;--msurf:#141C36}
+.agm h3{margin:0 0 4px;font-size:16px}.agm>p{margin:0 0 10px;font-size:13.5px}
+.agm .ml{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.agm .md{stroke:var(--msurf);stroke-width:2}
+.agm .m1{stroke:var(--m1)}.agm .m2{stroke:var(--m2)}.agm .m3{stroke:var(--m3)}.agm .m4{stroke:var(--m4)}.agm .m5{stroke:var(--m5)}.agm .m0{stroke:var(--m0)}
+.agm .md.m1{fill:var(--m1)}.agm .md.m2{fill:var(--m2)}.agm .md.m3{fill:var(--m3)}.agm .md.m4{fill:var(--m4)}.agm .md.m5{fill:var(--m5)}.agm .md.m0{fill:var(--m0)}
+.agm .md{stroke:var(--msurf)}
+.agm .ml.m0{stroke-dasharray:5 4}
+.mk{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mk.m1{background:#2a78d6}.mk.m2{background:#eb6834}.mk.m3{background:#1baf7a}.mk.m4{background:#eda100}.mk.m5{background:#e87ba4}.mk.m0{background:#8D97AE}
+.bd-dark .agm .mk.m1{background:#3987e5}.bd-dark .agm .mk.m2{background:#d95926}.bd-dark .agm .mk.m3{background:#199e70}.bd-dark .agm .mk.m4{background:#c98500}.bd-dark .agm .mk.m5{background:#d55181}
+.agm-lg{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:0 0 4px;font-size:13px}
+.agm .cx{stroke:currentColor;stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.agm .hit:hover .cx,.agm .hit:focus .cx{opacity:.45}
+.agm .tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.bd-dark .agm .chart .grid{stroke:rgba(255,255,255,.1)}
+.bd-dark .agm .chart .ax{fill:rgba(235,241,250,.65)}.bd-dark .agm .chart .ax.strong{fill:#F4F7FB}
+.agm-sc{overflow-x:auto}.agm .chart{min-width:600px;max-width:940px}
