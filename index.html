@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=47">
+<link rel="stylesheet" href="assets/site.css?v=48">
 </head>
 <body>
 
@@ -64,10 +64,8 @@
   <div class="after" id="after">
     <div class="inner">
       <h1 class="h2-hero" style="font:inherit"><span class="sr">Beemo Air. </span></h1>
-      <p class="hero-kick">Vuelo directo · Tarifa por trayecto · Eliges tu asiento</p>
-      <h2><span>Miami–Armenia desde</span> <span class="from-row"><span class="from-price" data-from-fare>US$350</span> <span class="from-unit">+ tasas =</span> <span class="from-total" data-from-price>US$460</span></span></h2>
-      <p class="from-note">Total por persona y por trayecto: tarifa Light más <span data-from-tax>US$110</span> de tasas e impuestos. Ida y vuelta: US$699 de tarifa + US$219,50 de tasas = US$918,50.</p>
-      <p class="lead">Ponle fecha a ese «un día de estos voy».</p>
+      <p class="hero-kick">Miami–Armenia directo · 3 h 35 min · Eliges tu asiento</p>
+      <h2 class="hero-cta">Ponle fecha a ese <span class="from-price">«un día de estos voy».</span></h2>
       <p class="search-q">¿Cuándo vuelves a casa?</p>
       <form class="search" id="search" novalidate>
         <div class="seg" role="group" aria-label="Tipo de viaje">
@@ -1346,7 +1344,7 @@ const RX=[
  [/^Falta (.+) del pasajero (\d+)\.$/,(m,f,n)=>`Missing ${FIELDS[lc(f)]||f} for passenger ${n}.`],
  [/^Tarifa (.+?) · filas (\d+) a (\d+) · (.+)$/,'$1 fare · rows $2–$3 · $4'],
 ];
-Object.assign(EN,{"+ tasas =": "+ taxes =", "Total por persona y por trayecto: tarifa Light más": "Total per person, each way: Light fare plus", "de tasas e impuestos. Ida y vuelta: US$699 de tarifa + US$219,50 de tasas = US$918,50.": "in taxes and fees. Round trip: US$699 fare + US$219.50 taxes = US$918.50.", "más tasas:": "plus taxes:", "en total, por trayecto": "total, each way", "por trayecto, más tasas e impuestos:": "each way, plus taxes and fees:", "en total. Eliges horario, tarifa y asiento antes de pagar.": "total. Pick your time, fare and seat before you pay.", "Tarifa Light por persona y por trayecto. Ida y vuelta: US$699 de tarifa más US$219,50 de tasas e impuestos, US$918,50 en total.": "Light fare per person, each way. Round trip: US$699 fare plus US$219.50 in taxes and fees, US$918.50 total.", "Tarifa Light por persona y por trayecto. El total incluye US$109,75 de tasas e impuestos por trayecto. Sujeta a disponibilidad y vigente al momento de publicarse.": "Light fare per person, each way. The total includes US$109.75 in taxes and fees each way. Subject to availability and valid at the time of publication.", "Precio total de la tarifa Light por persona y por trayecto, con tasas e impuestos incluidos. Sujeta a disponibilidad y vigente al momento de publicarse.": "Total Light fare price per person, each way, taxes and fees included. Subject to availability and valid at the time of publication.", "Tarifa no reembolsable": "Non-refundable fare", "Reembolso parcial de la tarifa": "Partial fare refund", "Teléfono con indicativo, para WhatsApp (opcional)": "Phone with country code, for WhatsApp (optional)", "Escribe el teléfono con indicativo o déjalo vacío.": "Enter the phone with country code or leave it empty.", "Privacidad y datos personales": "Privacy and personal data", "Reembolsos": "Refunds", "Preferencias de cookies": "Cookie preferences", "Cambios y reembolsos": "Changes and refunds"});
+Object.assign(EN,{"Miami–Armenia directo · 3 h 35 min · Eliges tu asiento": "Nonstop Miami–Armenia · 3 h 35 min · Pick your seat", "Ponle fecha a ese": "Put a date on that", "«un día de estos voy».": "“I’ll go one of these days.”", "+ tasas =": "+ taxes =", "Total por persona y por trayecto: tarifa Light más": "Total per person, each way: Light fare plus", "de tasas e impuestos. Ida y vuelta: US$699 de tarifa + US$219,50 de tasas = US$918,50.": "in taxes and fees. Round trip: US$699 fare + US$219.50 taxes = US$918.50.", "más tasas:": "plus taxes:", "en total, por trayecto": "total, each way", "por trayecto, más tasas e impuestos:": "each way, plus taxes and fees:", "en total. Eliges horario, tarifa y asiento antes de pagar.": "total. Pick your time, fare and seat before you pay.", "Tarifa Light por persona y por trayecto. Ida y vuelta: US$699 de tarifa más US$219,50 de tasas e impuestos, US$918,50 en total.": "Light fare per person, each way. Round trip: US$699 fare plus US$219.50 in taxes and fees, US$918.50 total.", "Tarifa Light por persona y por trayecto. El total incluye US$109,75 de tasas e impuestos por trayecto. Sujeta a disponibilidad y vigente al momento de publicarse.": "Light fare per person, each way. The total includes US$109.75 in taxes and fees each way. Subject to availability and valid at the time of publication.", "Precio total de la tarifa Light por persona y por trayecto, con tasas e impuestos incluidos. Sujeta a disponibilidad y vigente al momento de publicarse.": "Total Light fare price per person, each way, taxes and fees included. Subject to availability and valid at the time of publication.", "Tarifa no reembolsable": "Non-refundable fare", "Reembolso parcial de la tarifa": "Partial fare refund", "Teléfono con indicativo, para WhatsApp (opcional)": "Phone with country code, for WhatsApp (optional)", "Escribe el teléfono con indicativo o déjalo vacío.": "Enter the phone with country code or leave it empty.", "Privacidad y datos personales": "Privacy and personal data", "Reembolsos": "Refunds", "Preferencias de cookies": "Cookie preferences", "Cambios y reembolsos": "Changes and refunds"});
 function trCore(s){
   if(EN[s]!=null) return EN[s];
   let out=null;
