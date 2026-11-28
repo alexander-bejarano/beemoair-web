@@ -1196,7 +1196,7 @@ applyFin(getFin());
 on('GET', '/api/admin/dashboard', ({ req, url }) => {
   need(req, 'admin');
   const nowMs = Date.now(), today = todayISO(), chF = url.searchParams.get('channel') || '', scope = url.searchParams.get('scope') || '';
-  const per = periodOf(url.searchParams.get('period') || ''), P0 = () => ({ emitted: 0, pending: 0, bookings: 0, pax_legs: 0 }), pc = P0(), pp = P0(), mixP = { fares: 0, seats: 0, extras: 0, infants: 0, addons: 0 }, channelsP = {};
+  const per = periodOf(url.searchParams.get('period') || ''), P0 = () => ({ emitted: 0, pending: 0, bookings: 0, pax_legs: 0 }), pc = P0(), pp = P0(), mixP = { fares: 0, seats: 0, extras: 0, infants: 0, addons: 0 }, channelsP = {}, dayP = {};
   const inScope = route => !scope || (scope === 'seasonal' ? !!SCHED[route]?.dates : !SCHED[route]?.dates);
   const chOk = b => !chF || (chF === 'web' ? !b.agency_id : b.agency_id === +chF);
   const books = q("SELECT * FROM bookings WHERE status IN ('confirmed','pending')").filter(chOk).filter(b => JSON.parse(b.data).legs.some(l => inScope(l.route)));
@@ -1207,7 +1207,7 @@ on('GET', '/api/admin/dashboard', ({ req, url }) => {
     const d = JSON.parse(b.data), bd = d.breakdown || {}, conf = b.status === 'confirmed';
     const fares = d.legs.reduce((t, l) => t + priceOf(l.date, l.fare) * d.pax.length, 0) || 1;
     const w = inPeriod(per, b.created), P = w === 1 ? pc : w === -1 ? pp : null;
-    if (P) { if (conf) { P.emitted += b.total; P.bookings++; P.pax_legs += d.pax.length * d.legs.length } else P.pending += b.total }
+    if (P) { if (conf) { const dk = nyDay(b.created); dayP[dk] = (dayP[dk] || 0) + b.total; P.emitted += b.total; P.bookings++; P.pax_legs += d.pax.length * d.legs.length } else P.pending += b.total }
     if (w === 1 && conf) { mixP.fares += (bd.fares || 0) - (bd.pass || 0); mixP.seats += bd.seats || 0; mixP.extras += bd.extras || 0; mixP.infants += bd.infants || 0; const ch = chName(names, b); channelsP[ch] = (channelsP[ch] || 0) + b.total }
     if (conf) { emitted += b.total; paxLegs += d.pax.length * d.legs.length; commission += b.commission; if (b.pay_method === 'cash' && !b.settled) cashDue += b.total;
       mix.fares += (bd.fares || 0) - (bd.pass || 0); mix.seats += bd.seats || 0; mix.extras += bd.extras || 0; mix.infants += bd.infants || 0;
@@ -1222,7 +1222,12 @@ on('GET', '/api/admin/dashboard', ({ req, url }) => {
   }
   const addRows = q("SELECT a.qty*a.unit v, a.created, b.agency_id FROM addons a JOIN bookings b ON b.id=a.booking_id WHERE a.status='paid'").filter(chOk), paidAdds = addRows.reduce((t, r) => t + r.v, 0);
   mix.addons = paidAdds; emitted += paidAdds;
-  for (const r of addRows) { const w = inPeriod(per, r.created); if (w === 1) { mixP.addons += r.v; pc.emitted += r.v } else if (w === -1) pp.emitted += r.v }
+  for (const r of addRows) { const w = inPeriod(per, r.created); if (w) { const dk = nyDay(r.created); dayP[dk] = (dayP[dk] || 0) + r.v } if (w === 1) { mixP.addons += r.v; pc.emitted += r.v } else if (w === -1) pp.emitted += r.v }
+  // acumulado día a día del periodo y del anterior, alineados por número de día
+  const perSeries = []; if (per) { const D = (s0, n) => { const d = new Date(s0 + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }, len = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400e3) + 1;
+    const nc = len(per.from, per.to), np = len(per.prev_from, per.prev_to); let c = 0, v = 0;
+    for (let i = 0; i < Math.max(nc, np); i++) { const dc = i < nc ? D(per.from, i) : null, dp = i < np ? D(per.prev_from, i) : null; if (dc) c += dayP[dc] || 0; if (dp) v += dayP[dp] || 0;
+      perSeries.push({ n: i + 1, date: dc, prev_date: dp, cur: dc ? r2(c) : null, prev: dp ? r2(v) : null }) } }
   const passes = q("SELECT * FROM passes WHERE status='paid'"), passRev = passes.reduce((t, p) => t + p.price, 0), passLeft = passes.reduce((t, p) => t + p.left_n, 0);
   // operations: an outbound day + its return (same day for the regular route; Carnaval pairs 6 and 10 Feb)
   const ops = [];
@@ -1264,7 +1269,7 @@ on('GET', '/api/admin/dashboard', ({ req, url }) => {
       committed_year1: r2(months.reduce((t, m) => t + m.emitted, 0)), bookings_7d: daily.slice(-7).reduce((t, d) => t + d.bookings, 0), revenue_7d: r2(daily.slice(-7).reduce((t, d) => t + d.revenue, 0)), revenue_prev7d: r2(prev7) },
     recent: q('SELECT * FROM bookings ORDER BY id DESC LIMIT 60').filter(chOk).filter(b => JSON.parse(b.data).legs.some(l => inScope(l.route))).slice(0, 8).map(b => { const d = JSON.parse(b.data);
       return { pnr: b.pnr, channel: chName(names, b), total: b.total, status: b.status, created: b.created, pax: d.pax.length, route: d.legs.map(l => l.route).join(' · '), date: d.legs[0].date, pay: b.pay_method } }),
-    period: per ? { ...per, emitted: r2(pc.emitted), pending: r2(pc.pending), bookings: pc.bookings, pax_legs: pc.pax_legs, prev_emitted: r2(pp.emitted), prev_bookings: pp.bookings, prev_pax_legs: pp.pax_legs } : null,
+    period: per ? { ...per, emitted: r2(pc.emitted), pending: r2(pc.pending), bookings: pc.bookings, pax_legs: pc.pax_legs, prev_emitted: r2(pp.emitted), prev_bookings: pp.bookings, prev_pax_legs: pp.pax_legs, series: perSeries } : null,
     filtered: !!(chF || scope), months, upcoming: upcoming.slice(0, 16), daily: daily.slice(-30).map(d => ({ ...d, revenue: r2(d.revenue) })),
     channel_options: [{ id: 'web', name: 'beemoair.com' }, ...q('SELECT id,name FROM agencies WHERE active=1 ORDER BY name')], mix: Object.fromEntries(Object.entries(per ? mixP : mix).map(([k, v]) => [k, r2(v)])),
     channels: Object.entries(per ? channelsP : channels).map(([name, v]) => ({ name, revenue: r2(v) })).sort((a, b) => b.revenue - a.revenue), milestones };

@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import type { Day, Month, Op, Plan } from './types';
+import type { Day, Month, Op, Period, PeriodDay, Plan } from './types';
 import { dayLabel, int, monthLabel, monthShort, pct, usd, usdAxis } from './format';
 import { ChartTip } from './ui';
 
@@ -78,6 +78,31 @@ export function Spark({ data, height = 70, theme }: { data: Day[]; height?: numb
           <b>{dayLabel(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}</b><span>{d.bookings} {d.bookings === 1 ? 'reserva' : 'reservas'} · {usd(d.revenue)}</span></>} />} />
         <Area type="monotone" dataKey="revenue" stroke={C.line} strokeWidth={2} fill="url(#bdSpark)" activeDot={{ r: 4, fill: C.lime, stroke: C.dotRing, strokeWidth: 2 }} {...anim} />
       </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+/** Acumulado día a día: el periodo elegido (línea sólida) contra el anterior (línea punteada), alineados por número de día. */
+export function CumulativeChart({ p, theme }: { p: Period; theme: Theme }) {
+  const C = PAL[theme], axis = { fontSize: 11, fill: C.axis }, rows = p.series, last = [...rows].reverse().find(r => r.cur !== null);
+  if (!rows.length) return null;
+  return (
+    <ResponsiveContainer width="100%" height={230}>
+      <ComposedChart data={rows} margin={{ top: 14, right: 0, left: 0, bottom: 0 }}>
+        <defs><linearGradient id="bdCum" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={C.lime} stopOpacity={0.4} /><stop offset="100%" stopColor={C.lime} stopOpacity={0.02} /></linearGradient></defs>
+        <CartesianGrid vertical={false} stroke={C.grid} />
+        <XAxis dataKey="n" tick={axis} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} tickFormatter={(n: number) => `día ${n}`} padding={{ left: 14, right: 8 }} />
+        <YAxis orientation="right" tick={axis} tickLine={false} axisLine={false} tickFormatter={usdAxis} width={58} />
+        <Tooltip cursor={{ stroke: C.cursor, strokeDasharray: '3 3' }} content={t => <ChartTip {...t} render={(r: PeriodDay) => <>
+          <b>Día {r.n}</b>
+          {r.cur !== null && r.date && <span>Este periodo ({dayLabel(r.date)}): {usd(r.cur)}</span>}
+          {r.prev !== null && r.prev_date && <span>Anterior ({dayLabel(r.prev_date)}): {usd(r.prev)}</span>}
+          {r.cur !== null && r.prev !== null && r.prev > 0 && <span>{r.cur >= r.prev ? '↑' : '↓'} {pct(Math.abs(r.cur - r.prev) / r.prev, 1)}</span>}</>} />} />
+        <Line type="monotone" dataKey="prev" stroke={C.ink} strokeOpacity={0.7} strokeWidth={1.5} strokeDasharray="5 5" dot={false} name="Periodo anterior" connectNulls={false} {...anim} />
+        <Area type="monotone" dataKey="cur" stroke={C.line} strokeWidth={2.5} fill="url(#bdCum)" name="Este periodo" connectNulls={false}
+          dot={(d: { cx?: number; cy?: number; payload?: PeriodDay }) => d.payload && last && d.payload.n === last.n && d.cx != null && d.cy != null ? <circle key="end" cx={d.cx} cy={d.cy} r={4.5} fill={C.lime} stroke={C.dotRing} strokeWidth={2} /> : <g key={`d${d.payload?.n}`} />}
+          activeDot={{ r: 5, fill: C.lime, stroke: C.dotRing, strokeWidth: 2 }} {...anim} />
+      </ComposedChart>
     </ResponsiveContainer>
   );
 }
