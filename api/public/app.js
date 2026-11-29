@@ -111,6 +111,33 @@ function shell(tabs,cur,body){
 // la barra secundaria se compacta y gana fondo cuando la página se desplaza
 addEventListener('scroll',()=>{const k=$('.stick');if(k)k.classList.toggle('stuck',scrollY>6)},{passive:true});
 
+/* ---------- acciones por fila: una visible y el resto en un menú «Más» ----------
+   Se aplica solo a las celdas de acciones con tres botones o más, sin tocar cada pantalla: los botones se mueven tal cual
+   (con sus manejadores) a un menú flotante. Si el navegador no admite menús flotantes nativos, la fila queda como antes. */
+const AM_OK=typeof HTMLElement!=='undefined'&&'popover' in HTMLElement.prototype; let AM_N=0, AM_OPEN=null;
+function tidyActs(root){
+  if(!AM_OK) return;
+  $$('td.acts:not([data-am]),td.bact:not([data-am])',root||document).forEach(td=>{
+    const items=[...td.children].filter(e=>e.matches('button,a')); td.dataset.am='1';
+    if(items.length<3||td.children.length!==items.length) return;
+    const id='am'+(++AM_N), pop=document.createElement('div'), more=document.createElement('button');
+    pop.id=id; pop.className='am-pop'; pop.setAttribute('popover','auto'); pop.setAttribute('role','menu');
+    items.slice(1).forEach(b=>{b.setAttribute('role','menuitem');pop.appendChild(b)});
+    more.type='button'; more.className='btn ghost sm am-more'; more.setAttribute('aria-haspopup','menu'); more.setAttribute('aria-expanded','false'); more.innerHTML='Más <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    const place=()=>{const r=more.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,up=r.bottom+h+12>innerHeight&&r.top-h-8>0;
+      pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'; pop.style.top=(up?r.top-h-6:r.bottom+6)+'px'; pop.classList.toggle('up',up)};
+    more.onclick=e=>{e.stopPropagation();if(pop.matches(':popover-open'))return pop.hidePopover();pop.showPopover();place()};
+    pop.addEventListener('toggle',e=>{const o=e.newState==='open';more.setAttribute('aria-expanded',o);AM_OPEN=o?{pop,place,more}:(AM_OPEN&&AM_OPEN.pop===pop?null:AM_OPEN);if(o){const f=pop.querySelector('button:not([disabled]),a');if(f)f.focus({preventScroll:true})}});
+    pop.addEventListener('click',e=>{if(e.target.closest('button,a'))try{pop.hidePopover()}catch(x){}});
+    pop.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const L=[...pop.querySelectorAll('button:not([disabled]),a')],i=L.indexOf(document.activeElement);(L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length]||L[0]).focus()});
+    td.append(more,pop);
+  });
+}
+if(AM_OK){new MutationObserver(()=>tidyActs(app)).observe(document.getElementById('app'),{childList:true,subtree:true});
+  // el menú abierto acompaña a su botón al desplazar; se cierra solo si el botón sale de la pantalla
+  const follow=()=>{if(!AM_OPEN)return;const r=AM_OPEN.more.getBoundingClientRect();if(!AM_OPEN.more.isConnected||r.bottom<60||r.top>innerHeight){try{AM_OPEN.pop.hidePopover()}catch(e){}}else AM_OPEN.place()};
+  addEventListener('scroll',follow,{passive:true,capture:true}); addEventListener('resize',follow)}
+
 /* ---------- login / setup / password ---------- */
 async function viewLogin(){
   let setup=false; try{setup=(await api('/admin/setup')).needed}catch(e){}
@@ -1682,7 +1709,7 @@ function drawBookRows(){
    <td class="c-pnr"><b>${b.pnr}</b><br><small class="muted">${fmtDT(b.created)}</small></td><td class="c-ch">${esc(b.agency||'beemoair.com')}${b.amb?`<br><small class="muted">Embajador ${esc(b.amb.code)} · ${esc(AMB_SRC[b.amb.src]||b.amb.src||'')}</small>`:''}</td><td class="c-fl">${b.legs.map(l=>`${l.route.replace('-','→')} ${fmtD(l.date)}<br><small class="muted">${l.no} · ${FARE[l.fare]} · ${l.seats.map(seatTxt).join(', ')}</small>`).join('<br>')}${legNote(b)}</td>
    <td class="c-px">${b.pax.map(p=>esc(p.first+' '+p.last)+(p.inf?' + bebé':'')).join('<br>')}<br><small class="muted">${esc(b.contact.email)}</small></td><td class="c-tot" data-l="Total">${money(b.total)}${b.due&&b.status!=='pending'?`<br><small class="muted">extras por cobrar ${money(b.due)}</small>`:''}</td>
    <td class="c-pay">${payTxt(b)}</td><td class="c-st"><span class="st ${b.status}">${ST[b.status]}</span>${b.status==='pending'&&b.expires?`<br><small class="muted">hasta ${fmtDT(b.expires)}</small>`:''}${rfChip(b)}</td>
-   <td class="acts c-act">${b.status==='confirmed'&&!b.pass_code?`<button class="btn ghost sm" data-acg="${b.pnr}">Cambiar fecha</button>`:''}${b.status==='confirmed'&&!(b.refunds||[]).some(r=>r.status==='requested')?`<button class="btn ghost sm" data-rfb="${b.pnr}">Reembolsar</button>`:''}${b.status==='pending'||b.due?`<button class="btn ghost sm" data-a="paid" data-p="${b.pnr}">Marcar pagada</button>`:''}${b.pay_method==='cash'&&b.status==='confirmed'&&!b.settled?`<button class="btn ghost sm" data-a="settle" data-p="${b.pnr}">Consignado</button><button class="btn ghost sm" data-a="hold" data-p="${b.pnr}">Pasar a apartada</button>`:''}${['pending','confirmed'].includes(b.status)?`<button class="btn ghost sm danger" data-a="cancel" data-p="${b.pnr}">Anular</button>`:''}</td></tr>`).join('')}</tbody></table></div>${moreRow(shown.length,list.length,'bkMore')}`:'<p class="muted">No hay reservas con esos filtros.</p>';
+   <td class="acts c-act">${b.status==='pending'||b.due?`<button class="btn ghost sm" data-a="paid" data-p="${b.pnr}">Marcar pagada</button>`:''}${b.pay_method==='cash'&&b.status==='confirmed'&&!b.settled?`<button class="btn ghost sm" data-a="settle" data-p="${b.pnr}">Consignado</button>`:''}${b.status==='confirmed'&&!b.pass_code?`<button class="btn ghost sm" data-acg="${b.pnr}">Cambiar fecha</button>`:''}${b.status==='confirmed'&&!(b.refunds||[]).some(r=>r.status==='requested')?`<button class="btn ghost sm" data-rfb="${b.pnr}">Reembolsar</button>`:''}${b.pay_method==='cash'&&b.status==='confirmed'&&!b.settled?`<button class="btn ghost sm" data-a="hold" data-p="${b.pnr}">Pasar a apartada</button>`:''}${['pending','confirmed'].includes(b.status)?`<button class="btn ghost sm danger" data-a="cancel" data-p="${b.pnr}">Anular</button>`:''}</td></tr>`).join('')}</tbody></table></div>${moreRow(shown.length,list.length,'bkMore')}`:'<p class="muted">No hay reservas con esos filtros.</p>';
   const m=$('#bkMore'); if(m) m.onclick=()=>{BKN+=25;keep(drawBookRows)};
   $$('[data-acg]',box).forEach(b=>b.onclick=()=>adminChange(BKL.find(x=>x.pnr===b.dataset.acg)));
   $$('[data-rfb]',box).forEach(b=>b.onclick=()=>{const f=$('#rfNew');if(!f)return;f.pnr.value=b.dataset.rfb;f.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});f.note.focus({preventScroll:true})});
