@@ -129,3 +129,7 @@ Reservas → «Cambiar fecha» en cualquier reserva emitida, de cualquier canal 
 - **Avisos salientes**: Ajustes → Conexiones. Eventos: reserva creada, pagada, anulada; vuelo cancelado, reabierto, cambio de hora; reembolso aprobado, pagado; mensaje recibido. Cada aviso lleva `X-Beemo-Event` y `X-Beemo-Signature: t=<hora>,v1=<HMAC-SHA256 de "hora.cuerpo" con el secreto>`. Hasta 5 reintentos.
 - **Llaves de API** (cabecera `X-API-Key`): `GET /api/int/booking/:pnr`, `GET /api/int/flights?route=MIA-AXM`, `POST /api/int/whatsapp` (`{phone, text}` o `{phone, template, params}`). No exponen documentos de viaje ni pagos.
 - Pruebas: `node --no-warnings api/test/msg.test.mjs`.
+
+## Inicio: pendientes del día
+
+`GET /api/admin/todo` reúne lo que pide atención (reservas apartadas por vencer, reembolsos por decidir o pagar, mensajes sin leer, manifiestos por enviar, pasajeros sin datos de viaje, efectivo por consignar), ordenado por urgencia. Pruebas: `node --no-warnings api/test/todo.test.mjs`.
