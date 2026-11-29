@@ -64,30 +64,52 @@ const ICO={club:'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M9 10.5h
  finanzas:'<path d="M4 20V4M4 20h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6.5"/><path d="M15.5 7H19v3.5"/>',
  material:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
  soporte:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+ ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
  mensajes:'<path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.9L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
  inicio:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z"/>',
  nueva:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
  clientes:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.6A6.5 6.5 0 0 1 21.5 20"/>',
  cuenta:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v4"/><rect x="4" y="7.5" width="16" height="12" rx="2.5"/><path d="M16 13.5h.5"/>'};
-let RAIL_PREV=null;
+let RAIL_PREV=null, PAGE_PREV=null, SUB_PREV=null; const LASTP={};
+// Navegación en dos niveles: la barra principal lleva las secciones y la barra secundaria, las pantallas de la sección abierta.
+// Las direcciones (#reservas, #clientes…) no cambian: cada pantalla solo queda agrupada dentro de su sección.
+const NAV={
+  admin:[['inicio','Inicio','inicio',['tablero']],['operacion','Operación','vuelos',['vuelos','reservas','temporadas','pases']],['clientes','Clientes','clientes',['clientes','mensajes','club']],['canales','Canales','agencias',['agencias','embajadores','soporte']],['finanzas','Finanzas','finanzas',['finanzas']],['ajustes','Ajustes','ajustes',['actividad','equipo','conexiones','copias']]],
+  agent:[['inicio','Inicio','inicio',['inicio']],['vender','Vender','nueva',['nueva','vuelos']],['reservas','Reservas','reservas',['reservas']],['clientes','Clientes','clientes',['clientes','mensajes']],['cuenta','Mi cuenta','cuenta',['cuenta','club','material','soporte']]]};
 function shell(tabs,cur,body){
   if(cur!=='soporte'&&typeof supStop==='function')supStop();
-  const ci=Math.max(0,tabs.findIndex(([k])=>k===cur)), from=RAIL_PREV==null?ci:RAIL_PREV;
+  const G=tabs===adminTabs?NAV.admin:tabs===agentTabs?NAV.agent:tabs.map(([k,t])=>[k,t,k,[k]]), lbl=Object.fromEntries(tabs);
+  const ci=Math.max(0,G.findIndex(g=>g[3].includes(cur))), from=RAIL_PREV==null?ci:RAIL_PREV, grp=G[ci], pages=grp[3], pi=Math.max(0,pages.indexOf(cur));
+  LASTP[grp[0]]=cur;
+  // cómo entra la pantalla: de lado si se cambia dentro de la misma sección, desde abajo si se cambia de sección
+  const moved=PAGE_PREV!==null&&PAGE_PREV!==cur, same=moved&&SUB_PREV&&SUB_PREV.g===grp[0], dir=same?(pi>SUB_PREV.i?1:-1):0;
+  const vbar=`${me.readonly&&!me.viewer?`<div class="viewbar ro" role="status"><span><b>Acceso de solo lectura${me.expires?` hasta el ${fmtD(me.expires.slice(0,10),{day:'numeric',month:'long'})}`:''}.</b> Puedes recorrer todo el portal; los botones que hacen cambios no tendrán efecto.</span></div>`:''}
+   ${me.viewer&&me.ambassador?`<div class="viewbar" role="status"><span><b>Vista de embajador:</b> estás viendo el portal como <b>${esc(me.ambassador.name)}</b> (${esc(me.ambassador.code)}). Así ve sus ventas y sus enlaces.</span><button class="btn sm" id="vbX">Cerrar vista</button></div>`:me.viewer?`<div class="viewbar" role="status"><span><b>Vista de agencia:</b> estás viendo el portal como <b>${esc(me.agency.name.replace(/\.$/,""))}</b>${me.agency.active?'':' (agencia inactiva)'}. Lo que reserves aquí queda a nombre de esta agencia.</span><button class="btn sm" id="vbX">Cerrar vista</button></div>`:''}`;
+  const sub=pages.length>1?`<nav class="sub" aria-label="${esc(grp[1])}"><div class="sub-in"><span class="sub-ind" aria-hidden="true"></span>${pages.map(k=>`<a href="#${k}" data-k="${k}" ${k===cur?'aria-current="page"':''}>${esc(lbl[k]||k)}</a>`).join('')}</div></nav>`:'';
   app.innerHTML=`<header class="top"><div class="top-in"><a class="brand" href="/" aria-label="Beemo Air, portal de agencias"><svg class="wm" role="img" aria-label="Beemo Air"><use href="#wm"/></svg><span>${me.ambassador?'Embajadores':'Agencias'}</span></a>
    <div class="who">${SCENE_SW()}${THEME_SW()}<span class="who-u"><b>${esc(me.ambassador?me.ambassador.name:me.agency?me.agency.name:'Beemo Air')}${me.agency&&me.agency.country?' · '+esc(me.agency.country):''}</b>${me.ambassador?'Embajador · '+esc(me.ambassador.code):esc(me.name||me.email)}</span><button class="btn ghost sm" id="out">Salir</button></div></div></header>
-   <nav class="rail" aria-label="Secciones" style="--n:${tabs.length};--i:${from}"><span class="rail-ind" aria-hidden="true"></span>${tabs.map(([k,t])=>`<a href="#${k}" ${k===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||ICO.tablero}</svg><span class="rail-l">${t}</span></a>`).join('')}</nav>
-   ${me.readonly&&!me.viewer?`<div class="viewbar ro" role="status"><span><b>Acceso de solo lectura${me.expires?` hasta el ${fmtD(me.expires.slice(0,10),{day:'numeric',month:'long'})}`:''}.</b> Puedes recorrer todo el portal; los botones que hacen cambios no tendrán efecto.</span></div>`:''}
-   ${me.viewer&&me.ambassador?`<div class="viewbar" role="status"><span><b>Vista de embajador:</b> estás viendo el portal como <b>${esc(me.ambassador.name)}</b> (${esc(me.ambassador.code)}). Así ve sus ventas y sus enlaces.</span><button class="btn sm" id="vbX">Cerrar vista</button></div>`:me.viewer?`<div class="viewbar" role="status"><span><b>Vista de agencia:</b> estás viendo el portal como <b>${esc(me.agency.name.replace(/\.$/,""))}</b>${me.agency.active?'':' (agencia inactiva)'}. Lo que reserves aquí queda a nombre de esta agencia.</span><button class="btn sm" id="vbX">Cerrar vista</button></div>`:''}
-   <main class="wrap main has-rail" id="main">${body}</main>${BG}`;
-  document.title=`${(tabs[ci]||[])[1]||'Portal'} · ${me.ambassador?'Embajadores':'Portal de agencias'} · Beemo Air`;
-  if(RAIL_PREV!=null&&from!==ci) scrollTo(0,0);   // al cambiar de pestaña se empieza arriba
-  RAIL_PREV=ci; setTimeout(supBadge,0);
+   <nav class="rail" aria-label="Secciones" style="--n:${G.length};--i:${from}"><span class="rail-ind" aria-hidden="true"></span>${G.map(([g,t,ic,pg],i)=>`<a href="#${LASTP[g]&&pg.includes(LASTP[g])?LASTP[g]:pg[0]}" data-g="${g}" ${i===ci?'aria-current="true"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[ic]||ICO.tablero}</svg><span class="rail-l">${t}</span></a>`).join('')}</nav>
+   <div class="stick${scrollY>6&&!moved?' stuck':''}">${vbar}${sub}</div>
+   <main class="wrap main has-rail${moved?' enter':''}" id="main" style="--dx:${dir*28}px;--dy:${dir?0:14}px">${body}</main>${BG}`;
+  document.title=`${lbl[cur]||grp[1]||'Portal'} · ${me.ambassador?'Embajadores':'Portal de agencias'} · Beemo Air`;
+  if(moved) scrollTo(0,0);   // al cambiar de pantalla se empieza arriba
+  RAIL_PREV=ci; PAGE_PREV=cur; setTimeout(supBadge,0);
+  // el indicador de la barra secundaria sale de donde estaba y se desliza a la pantalla abierta
+  const sb=$('.sub-in'), ac2=sb&&$('[aria-current]',sb), ind=sb&&$('.sub-ind',sb);
+  if(ac2){const put=(l,w)=>{ind.style.width=w+'px';ind.style.transform=`translateX(${l}px)`}, to=[ac2.offsetLeft,ac2.offsetWidth];
+    if(same&&SUB_PREV.w){ind.style.transition='none';put(SUB_PREV.l,SUB_PREV.w);requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition='';put(...to)}))}else{ind.style.transition='none';put(...to);requestAnimationFrame(()=>{ind.style.transition=''})}
+    SUB_PREV={g:grp[0],i:pi,l:to[0],w:to[1]};
+    const c=ac2.offsetLeft-sb.clientWidth/2+ac2.offsetWidth/2; if(same){sb.scrollLeft=SUB_PREV.sl||0;sb.scrollTo({left:c,behavior:'smooth'})}else sb.scrollLeft=c; SUB_PREV.sl=Math.max(0,c);
+  }else SUB_PREV={g:grp[0],i:pi};
+  if(moved) setTimeout(()=>{const m=$('#main');if(m)m.classList.remove('enter')},900);
   if(innerWidth<=900){const ac=$('.rail [aria-current]');if(ac){const r=$('.rail');r.scrollLeft=ac.offsetLeft-r.clientWidth/2+ac.offsetWidth/2}}
   if(from!==ci) requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$('.rail');if(r)r.style.setProperty('--i',ci)}));
   bindTheme();
   const vb=$('#vbX'); if(vb) vb.onclick=async()=>{try{await api('/auth/logout',{body:{}})}catch(e){} token='';sessionStorage.removeItem('beemo-agt');me=null;window.close();location.hash='';boot()};
-  $('#out').onclick=async()=>{try{await api('/auth/logout',{body:{}})}catch(e){} token='';sessionStorage.removeItem('beemo-agt');me=null;RAIL_PREV=null;location.hash='';boot()};
+  $('#out').onclick=async()=>{try{await api('/auth/logout',{body:{}})}catch(e){} token='';sessionStorage.removeItem('beemo-agt');me=null;RAIL_PREV=PAGE_PREV=SUB_PREV=null;location.hash='';boot()};
 }
+// la barra secundaria se compacta y gana fondo cuando la página se desplaza
+addEventListener('scroll',()=>{const k=$('.stick');if(k)k.classList.toggle('stuck',scrollY>6)},{passive:true});
 
 /* ---------- login / setup / password ---------- */
 async function viewLogin(){
@@ -549,7 +571,7 @@ function drawThread(r,keepScroll){
    <div class="msgs" id="ibMs">${r.messages.map(m=>`<div class="msg ${m.dir==='out'?'me':'them'}"><div class="bub">${esc(m.body).replace(/\n/g,'<br>')}</div><small>${m.dir==='out'?`${esc(m.by||'')}${m.kind==='template'?' · plantilla':''} · `:''}${ago(m.created)}${WA_ST[m.status]?` · ${m.status==='failed'?`<span class="rfail">${WA_ST[m.status]}${m.error?': '+esc(m.error):''}</span>`:WA_ST[m.status]}`:''}</small></div>`).join('')||'<p class="muted sup-empty">Sin mensajes todavía.</p>'}</div>
    ${c.window_open?`<form id="ibR" class="supr"><textarea name="text" rows="2" maxlength="4000" placeholder="Escribe tu mensaje…" required></textarea><button class="btn lime"${ro}>Enviar</button></form>`
     :`<p class="ckline"><b>Ventana de 24 horas cerrada.</b> WhatsApp solo deja escribir texto libre durante las 24 horas siguientes al último mensaje del cliente. Para reabrir la conversación se usa una plantilla aprobada.</p>`}
-   ${T.length?`<form id="ibTp" class="srch ibas"><label>Enviar una plantilla<select name="template"><option value="">Elige</option>${T.map(t=>`<option value="${esc(t.name)}" data-n="${t.params}" data-b="${esc(t.body)}">${esc(t.name)}</option>`).join('')}</select></label><span id="ibTpP" class="ibtp"></span><button class="btn ghost sm"${ro}>Enviar plantilla</button></form><p class="fine" id="ibTpB"></p>`:c.window_open?'':`<p class="fine">${adm?'Aún no hay plantillas registradas. Se agregan en Actividad → Conexiones, con el mismo nombre y texto aprobados en Meta.':'Beemo Air aún no ha registrado plantillas.'}</p>`}
+   ${T.length?`<form id="ibTp" class="srch ibas"><label>Enviar una plantilla<select name="template"><option value="">Elige</option>${T.map(t=>`<option value="${esc(t.name)}" data-n="${t.params}" data-b="${esc(t.body)}">${esc(t.name)}</option>`).join('')}</select></label><span id="ibTpP" class="ibtp"></span><button class="btn ghost sm"${ro}>Enviar plantilla</button></form><p class="fine" id="ibTpB"></p>`:c.window_open?'':`<p class="fine">${adm?'Aún no hay plantillas registradas. Se agregan en Ajustes → Conexiones, con el mismo nombre y texto aprobados en Meta.':'Beemo Air aún no ha registrado plantillas.'}</p>`}
    <p class="note" id="ibMsg" hidden></p></div>`;
   const ms=$('#ibMs'); ms.scrollTop=keepScroll&&y!=null&&ms.children.length===n0?y:ms.scrollHeight;
   const fail=e=>note($('#ibMsg'),e.message,'err'), act=async(a,body)=>{try{const x=await api(`/${ibSide()}/inbox/${c.id}/${a}`,{body});drawThread(x);drawInbox(true)}catch(e){fail(e)}};
@@ -566,7 +588,7 @@ function drawInboxSim(){
    <form id="ibSF" class="ag-form"><label>Teléfono con indicativo<input name="phone" type="tel" placeholder="+57 300 000 0000" required></label><label>Nombre en WhatsApp<input name="name" maxlength="80" autocomplete="off"></label><label class="wide2">Mensaje<input name="text" maxlength="500" autocomplete="off" required placeholder="Ej.: Hola, ¿a qué hora sale mi vuelo?"></label><div class="acts wide2"><button class="btn ghost"${me.readonly?' disabled':''}>Simular mensaje entrante</button></div><p class="note wide2" hidden></p></form>`;
   const f=$('#ibSF'); f.onsubmit=async e=>{e.preventDefault();try{const r=await api('/admin/inbox/simulate',{body:{phone:f.phone.value,name:f.name.value,text:f.text.value}});f.text.value='';IBX.open=r.conversation.id;await drawInbox();drawThread(r)}catch(err){note($('.note',f),err.message,'err')}};
 }
-// Actividad → Conexiones: avisos para automatizaciones (n8n), llaves de API y plantillas de WhatsApp
+// Ajustes → Conexiones: avisos para automatizaciones (n8n), llaves de API y plantillas de WhatsApp
 async function drawConnections(msg,once){
   const box=$('#cnx'); if(!box) return; let d,ib; try{[d,ib]=await Promise.all([api('/admin/hooks'),api('/admin/inbox')])}catch(e){return} const ro=me.readonly?' disabled':'', T=ib.templates||[];
   box.innerHTML=`<h2>Conexiones</h2><p class="muted">Para conectar un motor de automatización como n8n: el portal le avisa cada evento, y la automatización consulta y envía mensajes con una llave.</p>
@@ -1343,7 +1365,7 @@ async function viewSupport(){
   SUP_T=setInterval(async()=>{if(location.hash!=='#soporte'){supStop();return}const before=SUP_ID;await supList(side);if(before&&SUP_ID===before&&!($('#supR textarea')||{}).value)supOpen(before,side)},15000);
 }
 // contador de no leídos en el ícono de Soporte del menú
-async function supBadge(){if(me.role==='ambassador')return;try{const r=await api(me.role==='admin'?'/admin/unread':'/agency/unread');const a=$('.rail a[href="#soporte"]');if(!a)return;let d=a.querySelector('.rbadge');if(r.support){if(!d){d=document.createElement('i');d.className='rbadge';a.appendChild(d)}d.textContent=r.support}else if(d)d.remove()}catch(e){}}
+async function supBadge(){if(me.role==='ambassador')return;try{const r=await api(me.role==='admin'?'/admin/unread':'/agency/unread');const G=me.role==='admin'?NAV.admin:NAV.agent,g=(G.find(x=>x[3].includes('soporte'))||[])[0];[$('.sub a[data-k="soporte"]'),$(`.rail a[data-g="${g}"]`)].forEach(a=>{if(!a)return;let d=a.querySelector('.rbadge');if(r.support){if(!d){d=document.createElement('i');d.className='rbadge';a.appendChild(d)}d.textContent=r.support}else if(d)d.remove()})}catch(e){}}
 
 /* ---------- portal del embajador ---------- */
 const ambTabs=[['ventas','Mis ventas'],['enlaces','Mis enlaces']];
@@ -1405,7 +1427,7 @@ async function drawTeam(){
     try{const x=await api(`/admin/admins/${u.id}/${act}`,{body:{}});await drawTeam();if(x.password)showPw($('#tmF .note'),u.name||u.email,x.password)}catch(err){alert(err.message)}});
 }
 /* ---------- admin ---------- */
-const adminTabs=[['tablero','Tablero'],['finanzas','Finanzas'],['vuelos','Vuelos'],['temporadas','Temporadas'],['reservas','Reservas'],['clientes','Clientes'],['mensajes','Mensajes'],['agencias','Agencias'],['embajadores','Embajadores'],['club','BEE CLUB'],['pases','Pases'],['soporte','Soporte'],['actividad','Actividad']];
+const adminTabs=[['tablero','Tablero'],['finanzas','Finanzas'],['vuelos','Vuelos'],['temporadas','Temporadas'],['reservas','Reservas'],['clientes','Clientes'],['mensajes','Mensajes'],['agencias','Agencias'],['embajadores','Embajadores'],['club','BEE CLUB'],['pases','Pases'],['soporte','Soporte'],['actividad','Actividad'],['equipo','Equipo'],['conexiones','Conexiones'],['copias','Copias de seguridad']];
 async function viewFlights(){
   shell(adminTabs,'vuelos',`<section class="card"><h1>Vuelos e inventario</h1><div id="fxv"></div></section><section class="card actcard"><div id="actf"><p class="muted">Cargando…</p></div></section><section class="card"><h2>Todos los vuelos</h2><div id="ov"><p class="muted">Cargando…</p></div></section><div id="man"></div><section class="card manops" id="capsG"></section>`);
   setTimeout(drawCaps,0);
@@ -2030,10 +2052,13 @@ function bipList(){
   $$('.vz-ip',box).forEach(b=>b.onclick=()=>{BIPS.q=b.dataset.ip;BIPS.n=25;$('#bipQ').value=BIPS.q;bipList()});
 }
 
-async function viewLog(){
+async function viewLog(part){
   const full=!me.readonly;   // las direcciones IP no se muestran a los accesos de solo lectura
-  shell(adminTabs,'actividad',`${full?'<section class="card" id="vz"></section><section class="card" id="bip"></section><section class="card" id="cns"></section>':''}<section class="card">${full?'<h2>Movimientos en el portal</h2>':'<h1>Actividad</h1>'}<div id="lg"></div></section><section class="card" id="bkp"></section><section class="card manops" id="cnx"></section><section class="card" id="team"></section>`);
-  drawTeam(); drawBackups(); drawConnections(); if(full){drawVisits();drawBookingIps();drawConsents()}
+  if(part==='equipo'){shell(adminTabs,'equipo','<section class="card" id="team"></section>');return drawTeam()}
+  if(part==='conexiones'){shell(adminTabs,'conexiones','<section class="card manops" id="cnx"></section>');return drawConnections()}
+  if(part==='copias'){shell(adminTabs,'copias','<section class="card" id="bkp"></section>');return drawBackups()}
+  shell(adminTabs,'actividad',`${full?'<section class="card" id="vz"></section><section class="card" id="bip"></section><section class="card" id="cns"></section>':''}<section class="card">${full?'<h2>Movimientos en el portal</h2>':'<h1>Actividad</h1>'}<div id="lg"></div></section>`);
+  if(full){drawVisits();drawBookingIps();drawConsents()}
   const [l,flt]=await Promise.all([api('/admin/log'),api('/admin/booking-filters').catch(()=>({agencies:[]}))]), days=lastDays(14), per=days.map(d=>l.filter(x=>dayKey(x.at)===d).length), mx=Math.max(1,...per), who=new Set(l.map(x=>x.who).filter(Boolean));
   LOG_AG=Object.fromEntries((flt.agencies||[]).map(a=>[a.id,String(a.name).replace(/\.$/,'')]));
   LOGL=l.map(x=>({...x,txt:logText(x.what||'')})); LOGN=40;
@@ -2278,7 +2303,7 @@ async function boot(){
   if(me.must_change) return viewPassword();
   const h=location.hash.slice(1);
   try{
-    if(me.role==='admin'){({tablero:viewDashboard,vuelos:viewFlights,temporadas:viewSeasons,reservas:viewAdminBookings,clientes:viewCrm,mensajes:viewInbox,finanzas:viewFinance,agencias:viewAgencies,embajadores:viewAmbassadors,club:viewClubAdmin,pases:viewPasses,soporte:viewSupport,actividad:viewLog}[h]||viewDashboard)()}
+    if(me.role==='admin'){({tablero:viewDashboard,vuelos:viewFlights,temporadas:viewSeasons,reservas:viewAdminBookings,clientes:viewCrm,mensajes:viewInbox,finanzas:viewFinance,agencias:viewAgencies,embajadores:viewAmbassadors,club:viewClubAdmin,pases:viewPasses,soporte:viewSupport,actividad:()=>viewLog(),equipo:()=>viewLog('equipo'),conexiones:()=>viewLog('conexiones'),copias:()=>viewLog('copias')}[h]||viewDashboard)()}
     else if(me.role==='ambassador'){({ventas:viewAmbSales,enlaces:viewAmbLinks}[h]||viewAmbSales)()}
     else{({inicio:viewHome,nueva:viewNew,vuelos:viewAgentFlights,reservas:viewBookings,clientes:viewCrm,mensajes:viewInbox,cuenta:viewStatement,club:viewClubAgent,material:viewMaterial,soporte:viewSupport}[h]||viewHome)()}
   }catch(e){console.error(e)}
