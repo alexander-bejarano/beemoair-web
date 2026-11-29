@@ -1309,3 +1309,56 @@ body.bd-dark .manops textarea{background:rgba(255,255,255,.06);border-color:rgba
 .rfail{color:#B3261E}body.bd-dark .rfail{color:#FFB4AB}
 .onceK code{user-select:all;overflow-wrap:anywhere}
 #cnx code{font-size:12.5px;overflow-wrap:anywhere}
+
+/* ===== Navegación en dos niveles: secciones (barra principal) y pantallas de la sección (barra secundaria) ===== */
+.stick{position:sticky;top:64px;z-index:5;pointer-events:none}
+.stick>*{pointer-events:auto}
+.stick .viewbar{position:static}
+.sub{max-width:1240px;margin:0 auto;padding:14px 24px 0 104px;transition:padding .35s cubic-bezier(.2,.8,.2,1)}
+.sub-in{position:relative;display:inline-flex;gap:4px;max-width:100%;padding:5px;border-radius:999px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 20px rgba(8,14,32,.10);transition:box-shadow .35s,background .35s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.sub-in::-webkit-scrollbar{display:none}
+.sub a{position:relative;z-index:1;flex:none;scroll-snap-align:center;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;text-decoration:none;color:var(--fx-tx);transition:color .25s,background .2s}
+.sub a:hover{background:rgba(255,255,255,.16)}
+.sub a[aria-current]{color:#101B36}.sub a[aria-current]:hover{background:transparent}
+.sub a:focus-visible{outline:2px solid #B9F44D;outline-offset:2px}
+.sub-ind{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:999px;background:#B9F44D;box-shadow:0 0 0 3px rgba(185,244,77,.16),0 6px 18px rgba(185,244,77,.4);
+  transition:transform .5s cubic-bezier(.34,1.3,.5,1),width .5s cubic-bezier(.34,1.3,.5,1)}
+.sub .rbadge{position:static;display:inline-grid;margin-left:6px;vertical-align:1px}
+body.bd-light .sub-in{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.5));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 6px 20px rgba(16,27,54,.08)}
+body.bd-light .sub a{color:#101B36}body.bd-light .sub a:hover{background:rgba(16,27,54,.06)}
+body.bd-dark .sub a{color:#F4F7FB}body .sub a[aria-current]{color:#101B36}
+/* al desplazar la página, la barra se compacta y gana fondo y sombra */
+.stick.stuck .sub{padding-top:8px}
+.stick.stuck .sub-in{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 36px rgba(8,14,32,.26);background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.12))}
+body.bd-light .stick.stuck .sub-in{background:rgba(255,255,255,.92);box-shadow:inset 0 1px 0 #fff,0 14px 36px rgba(16,27,54,.16)}
+body.bd-dark .stick.stuck .sub-in{background:rgba(16,27,54,.72)}
+.stick:has(.sub)+.main{padding-top:16px}
+html{scroll-behavior:smooth}
+/* entrada de la pantalla: de lado dentro de la misma sección, desde abajo al cambiar de sección */
+@keyframes pgIn{from{opacity:0;transform:translate3d(var(--dx,0),var(--dy,14px),0)}to{opacity:1;transform:none}}
+.main.enter>*{animation:pgIn .46s cubic-bezier(.2,.8,.2,1) backwards}
+.main.enter>*:nth-child(2){animation-delay:.05s}.main.enter>*:nth-child(3){animation-delay:.1s}.main.enter>*:nth-child(4){animation-delay:.15s}.main.enter>*:nth-child(n+5){animation-delay:.2s}
+/* los bloques aparecen con suavidad a medida que entran en pantalla (solo donde el navegador lo admite) */
+@keyframes cardIn{from{opacity:.25;transform:translate3d(0,22px,0) scale(.985)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){.main:not(.enter)>.card{animation:cardIn linear both;animation-timeline:view();animation-range:entry 0% entry 140px}}
+}
+@media (max-width:900px){
+  .stick{top:56px}
+  .sub{padding:10px 12px 0}
+  .sub-in{display:flex}
+  .sub a{padding:9px 14px;font-size:13.5px}
+  /* barra principal inferior con el nombre de cada sección, como en una aplicación */
+  .rail{--s:58px;--g:2px;padding:6px;border-radius:24px;overflow:visible}
+  .rail a{width:var(--s);height:50px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .rail a svg{width:20px;height:20px}
+  .rail a:hover{transform:none}
+  .rail-ind{left:6px;top:6px;height:50px;border-radius:18px}
+  .rail .rail-l{display:block;position:static;transform:none;opacity:1;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:inherit;font-size:10px;font-weight:600;line-height:1;letter-spacing:-.01em}
+  .rail a:hover .rail-l,.rail a:focus-visible .rail-l{transform:none}
+  .rail .rbadge{right:8px}
+}
+@media (max-width:380px){.rail{--s:52px}.rail .rail-l{font-size:9.5px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sub-ind,.sub,.sub-in{transition:none}.main.enter>*{animation:none}}
