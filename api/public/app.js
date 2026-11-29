@@ -1028,12 +1028,12 @@ async function viewHome(){
    <section class="card" id="hoM"></section>
    <section class="card" id="hoU"><h2>Próximas salidas con tus pasajeros</h2><p class="muted">Cargando…</p></section>`);
   let res;
-  try{res=await Promise.all([api('/agency/dashboard'),api('/agency/statement').catch(()=>null),api('/agency/plan').catch(()=>null),api('/agency/notices').catch(()=>[]),api('/agency/unread').catch(()=>({support:0})),
+  try{res=await Promise.all([api('/agency/dashboard'),api('/agency/statement').catch(()=>null),api('/agency/plan').catch(()=>null),api('/agency/notices').catch(()=>[]),api('/agency/unread').catch(()=>({support:0})),api('/agency/todo').catch(()=>null),
     ...ROUTES.map(([r])=>api(`/agency/flights?route=${r}&from=${today}&n=6`).catch(()=>[]))])}
   catch(e){const n=$('#hoN');if(n)n.innerHTML=`<h2>Tus números</h2><p class="note err">${esc(e.message)}</p>`;return}
   if(!$('#hoN')||(location.hash.slice(1)||'inicio')!=='inicio') return;
-  const [d,st,plan,nt,un,...fl]=res;
-  HO={d,rows:d.rows,st,plan,nt,un:un.support||0,fl:Object.fromEntries(ROUTES.map(([r],i)=>[r,fl[i]]))};
+  const [d,st,plan,nt,un,td,...fl]=res;
+  HO={d,rows:d.rows,st,plan,nt,td,un:un.support||0,fl:Object.fromEntries(ROUTES.map(([r],i)=>[r,fl[i]]))};
   hoPlane();hoSum();hoTodo();hoGoal();hoNums();hoMonthly();hoUpcoming();
 }
 function hoSum(){
@@ -1069,6 +1069,9 @@ function hoTodo(){
   if(nw) it.push({i:'cuenta',h:'#cuenta',t:`Consigna <b>${money(nw.amount)}</b> a Beemo Air`,s:`A más tardar el ${fmtD(nw.due,{weekday:'long',day:'numeric',month:'long'})}.`});
   const cp=HO.d.changes_pending; if(cp&&cp.n) it.push({i:'reservas',h:'#reservas',t:`<b>${cp.n}</b> ${cp.n===1?'cambio o mejora de tarifa':'cambios o mejoras de tarifa'} por cobrar · ${money(cp.amount)}`,s:'Están en Mis reservas.'});
   const nt=(HO.nt||[]).filter(n=>n.mine||!n.flight); if(nt.length) it.push({c:'i',i:'vuelos',h:'#vuelos',t:`<b>${nt.length}</b> ${nt.length===1?'aviso':'avisos'} de la aerolínea`,s:nt.some(n=>n.mine)?'Hay avisos para vuelos con tus pasajeros.':'Avisos generales vigentes.'});
+  const td=HO.td||{}, wa=td.whatsapp, tv=td.travel;
+  if(wa&&wa.unread) it.splice(Math.min(1,it.length),0,{c:'w',i:'mensajes',h:'#mensajes',t:`<b>${wa.unread}</b> ${wa.unread===1?'mensaje de WhatsApp sin leer':'mensajes de WhatsApp sin leer'}`,s:`${wa.conversations===1?'De un cliente tuyo':`De ${wa.conversations} clientes tuyos`}. Respóndeles en Mensajes.`});
+  if(tv&&tv.missing){const soon=tv.first&&tv.first<=addDays(today,3); it.push({c:soon?'w':'',i:'clientes',h:'#reservas',t:`<b>${tv.missing}</b> ${tv.missing===1?'pasajero sin datos de viaje completos':'pasajeros sin datos de viaje completos'}`,s:`${tv.bookings===1?'En una reserva':`En ${tv.bookings} reservas`}; el primer vuelo sale el ${fmtD(tv.first,{weekday:'long',day:'numeric',month:'long'})}. Sin documento, nacionalidad y fecha de nacimiento no pueden ir en el manifiesto.`})}
   if(HO.un) it.push({i:'soporte',h:'#soporte',t:`<b>${HO.un}</b> ${HO.un===1?'mensaje nuevo':'mensajes nuevos'} de Beemo Air`,s:'Respóndelos en Soporte.'});
   let fly=0; for(const r of R) if(r.st==='confirmed') for(const l of r.legs) if(l.d>=today&&l.d<=wk) fly+=r.pax;
   if(fly) it.push({i:'material',h:'#material',t:`<b>${fly}</b> ${fly===1?'pasajero vuela':'pasajeros vuelan'} en los próximos 7 días`,s:'Envíales el recordatorio de viaje que está en Material.'});
