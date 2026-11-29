@@ -2533,6 +2533,36 @@ on('POST', '/api/agency/inbox/:id/:action', async ({ req, params, body }) => { c
   if (params.action === 'status') { run('UPDATE wa_convs SET status=? WHERE id=?', body.status === 'closed' ? 'closed' : 'open', c.id); return inboxOpen(c.id, agScope(a)) }
   bad('Acción no válida.') });
 
+/* ============ Pendientes del día: lo que pide atención hoy, en una sola consulta para la pantalla de Inicio ============ */
+on('GET', '/api/admin/todo', ({ req }) => {
+  need(req, 'admin'); const nowMs = Date.now(), day = todayISO(), items = [];
+  const usd = n => 'US$' + r2(n).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), dstr = d => new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00'));
+  const add = (key, level, n, title, detail, href) => { if (n > 0) items.push({ key, level, n, title, detail, href }) };
+  const one = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+  const hold = q1("SELECT COUNT(*) n, MIN(expires) soon FROM bookings WHERE status='pending' AND expires IS NOT NULL AND expires>? AND expires<=?", nowMs, nowMs + 24 * 3600e3);
+  add('holds', 'now', hold.n, one(hold.n, 'reserva apartada vence en las próximas 24 horas', 'reservas apartadas vencen en las próximas 24 horas'), hold.soon ? `La primera vence en ${Math.max(1, Math.round((hold.soon - nowMs) / 36e5))} h. Si no se pagan, las sillas se liberan solas.` : '', 'reservas');
+  const rq = q1("SELECT COUNT(*) n FROM refunds WHERE status='requested'").n;
+  add('refunds', 'now', rq, one(rq, 'reembolso espera tu decisión', 'reembolsos esperan tu decisión'), 'Revisa el monto sugerido y aprueba o rechaza.', 'reservas');
+  const rp = q1("SELECT COUNT(*) n, COALESCE(SUM(amount),0) t FROM refunds WHERE status='approved'");
+  add('refunds_pay', 'soon', rp.n, one(rp.n, 'reembolso aprobado por pagar', 'reembolsos aprobados por pagar'), `Suman ${usd(rp.t)}. Márcalos como pagados cuando devuelvas el dinero.`, 'reservas');
+  const wa = q1("SELECT COALESCE(SUM(unread_admin),0) n, COUNT(*) c FROM wa_convs WHERE unread_admin>0 AND status='open'");
+  add('messages', 'now', wa.n, one(wa.n, 'mensaje de WhatsApp sin leer', 'mensajes de WhatsApp sin leer'), `En ${one(wa.c, 'conversación', 'conversaciones')}.`, 'mensajes');
+  const sp = q1('SELECT COALESCE(SUM(unread_admin),0) n FROM tickets').n;
+  add('support', 'now', sp, one(sp, 'mensaje de soporte de agencias sin leer', 'mensajes de soporte de agencias sin leer'), '', 'soporte');
+  for (const route of Object.keys(SCHED)) for (const date of opDates(route, day, 4)) {
+    let m; try { m = manifestControl(route, date) } catch (e) { continue } if (m.flown || m.cancelled || !m.counts.issued) continue;
+    const name = `${route.replace('-', '→')} del ${dstr(date)}`, hrs = Math.round((new Date(m.closes_at) - nowMs) / 36e5), pendingSend = !m.sends.length || (m.delta && (m.delta.added.length + m.delta.changed.length + m.delta.removed.length) > 0);
+    if (m.closed && pendingSend) add('manifest:' + route + date, 'now', 1, `Manifiesto por enviar: ${name}`, m.sends.length ? 'Hubo cambios después del último envío al operador.' : `Las ventas ya cerraron y aún no se ha enviado al operador (${one(m.counts.issued, 'pasajero', 'pasajeros')}).`, 'vuelos');
+    else if (!m.closed && hrs <= 48) add('closing:' + route + date, 'soon', 1, `Las ventas de ${name} cierran en ${Math.max(1, hrs)} h`, `${one(m.counts.issued, 'pasajero emitido', 'pasajeros emitidos')}${m.counts.held ? `, ${one(m.counts.held, 'apartado', 'apartados')} sin pagar` : ''}.`, 'vuelos');
+    const miss = m.counts.issued - m.counts.travel_ok, days = Math.round((new Date(m.dep_at) - nowMs) / 864e5);
+    if (miss > 0 && days <= 7) add('travel:' + route + date, days <= 3 ? 'now' : 'soon', miss, `${one(miss, 'pasajero sin datos de viaje completos', 'pasajeros sin datos de viaje completos')}: ${name}`, 'El operador los necesita en el manifiesto (documento, nacionalidad, fecha de nacimiento).', 'vuelos');
+  }
+  const cash = q1("SELECT COUNT(*) n, COALESCE(SUM(total),0) t FROM bookings WHERE pay_method='cash' AND status='confirmed' AND settled=0");
+  add('cash', 'later', cash.n, one(cash.n, 'reserva en efectivo por consignar', 'reservas en efectivo por consignar'), `Las agencias deben ${usd(cash.t)} de ventas ya emitidas.`, 'finanzas');
+  const ord = { now: 0, soon: 1, later: 2 }; items.sort((a, b) => ord[a.level] - ord[b.level]);
+  return { at: new Date(nowMs).toISOString(), items, urgent: items.filter(i => i.level === 'now').length };
+});
+
 /* ============ UCP · Universal Commerce Protocol: venta de tiquetes a través de agentes de IA ============ */
 // Perfil en /.well-known/ucp, catálogo de vuelos, checkout nativo (sesiones), pedidos y eventos firmados.
 // Un solo inventario y una sola tarifa: todo precio sale de quote() y toda silla de createBooking().

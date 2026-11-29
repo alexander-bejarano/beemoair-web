@@ -1529,9 +1529,19 @@ function loadDashLib(){ if(dashLib) return dashLib;
   dashLib=new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/dash/dashboard.css?v=12';document.head.appendChild(l);
     const sc=document.createElement('script');sc.src='/dash/dashboard.js?v=12';sc.onload=()=>window.BeemoDashboard?ok(window.BeemoDashboard):ko(new Error('bundle'));sc.onerror=ko;document.head.appendChild(sc)});
   return dashLib }
+// Pendientes del día: lo primero que se ve al entrar. Cada renglón lleva a la pantalla donde se resuelve.
+let TODO_T=null;
+async function drawTodo(){
+  const box=$('#todo'); if(!box) return; let d; try{d=await api('/admin/todo')}catch(e){if(!box.innerHTML)box.hidden=true;return}
+  const L=d.items, lv={now:'Hoy',soon:'Pronto',later:'Cuando puedas'}, h=new Date().getHours(), hi=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches', fn=String(me.name||'').split(' ')[0];
+  box.hidden=false;
+  box.innerHTML=`<div class="hd"><div><p class="kick">${hi}${fn?', '+esc(fn):''}</p><h1>${L.length?(d.urgent?`${d.urgent} ${d.urgent===1?'pendiente':'pendientes'} para hoy`:'Nada urgente por hoy'):'Todo al día'}</h1></div><span class="fine">Actualizado ${new Intl.DateTimeFormat('es',{hour:'2-digit',minute:'2-digit'}).format(new Date(d.at))}</span></div>
+   ${L.length?`<ul class="todo-l">${L.map(i=>`<li><a href="#${esc(i.href)}" class="todo-i lv-${i.level}"><span class="todo-n">${i.n>1||!/^(manifest|closing)/.test(i.key)?i.n:'!'}</span><span class="todo-t"><b>${esc(i.title)}</b>${i.detail?`<small>${esc(i.detail)}</small>`:''}</span><span class="todo-g">${lv[i.level]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>`).join('')}</ul>`:'<p class="muted">No hay reservas por vencer, mensajes sin leer, reembolsos por decidir ni manifiestos por enviar.</p>'}`;
+}
 async function viewDashboard(){
-  clearInterval(DASH_T);
-  shell(adminTabs,'tablero',`<div id="dash"><section class="card"><p class="muted">Cargando el tablero…</p></section></div><div id="dtip" class="dtip" role="tooltip" hidden></div>`);
+  clearInterval(DASH_T); clearInterval(TODO_T);
+  shell(adminTabs,'tablero',`<section class="card todo" id="todo" aria-live="polite"></section><div id="dash"><section class="card"><p class="muted">Cargando el tablero…</p></section></div><div id="dtip" class="dtip" role="tooltip" hidden></div>`);
+  drawTodo(); TODO_T=setInterval(()=>{if($('#todo')&&!document.hidden)drawTodo();else if(!$('#todo'))clearInterval(TODO_T)},60000);
   try{ const lib=await loadDashLib(); const el=$('#dash'); if(!el) return; el.innerHTML=''; dashUnmount=lib.mount(el,{fetchJson:p=>api(p)}) }
   catch(e){ // fallback: the light version without React
     await drawDash(); DASH_T=setInterval(()=>{if(location.hash.slice(1)==='tablero'||!location.hash)drawDash();else clearInterval(DASH_T)},60000) }
