@@ -2563,6 +2563,19 @@ on('GET', '/api/admin/todo', ({ req }) => {
   return { at: new Date(nowMs).toISOString(), items, urgent: items.filter(i => i.level === 'now').length };
 });
 
+// Pendientes de la agencia que no salen de su lista de reservas: mensajes de WhatsApp sin leer y pasajeros sin datos de viaje completos en los próximos 21 días.
+on('GET', '/api/agency/todo', ({ req }) => {
+  const a = need(req, 'agent'), day = todayISO(), lim = new Date(Date.parse(day + 'T12:00Z') + 21 * 864e5).toISOString().slice(0, 10);
+  const wa = q1("SELECT COALESCE(SUM(unread_agency),0) n, COUNT(*) c FROM wa_convs WHERE agency_id=? AND unread_agency>0 AND status='open'", a.agency.id);
+  let n = 0, first = null; const pnrs = new Set();
+  for (const b of q("SELECT id, pnr, data FROM bookings WHERE agency_id=? AND status='confirmed'", a.agency.id)) {
+    let d; try { d = JSON.parse(b.data) } catch (e) { continue } const dates = (d.legs || []).map(l => l.date).filter(x => x >= day && x <= lim).sort(); if (!dates.length) continue;
+    const cp = Object.fromEntries(q('SELECT * FROM crm_pax WHERE booking_id=?', b.id).map(r => [r.pax, r]));
+    (d.pax || []).forEach((p, i) => { if (!travelDone(cp[i], p.inf)) { n++; pnrs.add(b.pnr); if (!first || dates[0] < first) first = dates[0] } });
+  }
+  return { whatsapp: { unread: wa.n, conversations: wa.c }, travel: { missing: n, bookings: pnrs.size, first } };
+});
+
 /* ============ UCP · Universal Commerce Protocol: venta de tiquetes a través de agentes de IA ============ */
 // Perfil en /.well-known/ucp, catálogo de vuelos, checkout nativo (sesiones), pedidos y eventos firmados.
 // Un solo inventario y una sola tarifa: todo precio sale de quote() y toda silla de createBooking().

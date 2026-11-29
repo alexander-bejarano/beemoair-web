@@ -34,6 +34,13 @@ try {
     const d = await ok('GET', '/admin/todo', null, admin), h = d.items.find(i => i.key === 'holds'); assert.equal(h.n, 1); assert.equal(h.href, 'reservas'); assert.equal(h.level, 'now'); assert.match(h.detail, /vence en \d+ h/);
     await ok('POST', `/agency/bookings/${b.pnr}/cancel`, {}, A); assert.equal((await ok('GET', '/admin/todo', null, admin)).items.find(i => i.key === 'holds'), undefined, 'al anularla deja de avisar');
   });
+  await t('la agencia ve sus pasajeros sin datos de viaje y solo los suyos', async () => {
+    const d = await ok('GET', '/agency/todo', null, A); assert.equal(d.whatsapp.unread, 0); assert.ok(d.travel.missing === 0 || d.travel.first >= new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10));
+    const near = (await ok('GET', '/agency/flights?route=MIA-AXM&n=3', null, A)).find(f => (Date.parse(f.date) - Date.now()) / 864e5 < 20 && (f.left ? f.left.classic > 0 : true));
+    if (near) { const b = await call('POST', '/agency/bookings', { legs: [{ route: 'MIA-AXM', date: near.date, fare: 'classic' }], pax: [{ first: 'Ana', last: 'Ríos' }, { first: 'Leo', last: 'Ríos' }], contact: { email: 'ana@correo.test', phone: '' }, pay: 'cash', ...C }, A);
+      if (b.status === 200) { const e = await ok('GET', '/agency/todo', null, A); assert.equal(e.travel.missing, d.travel.missing + 2); assert.equal(e.travel.first, near.date <= (d.travel.first || '9') ? near.date : d.travel.first) } }
+    assert.equal((await call('GET', '/agency/todo', null, admin)).status, 403); assert.equal((await call('GET', '/agency/todo')).status, 401);
+  });
 } finally { srv.kill(); await sleep(200); fs.rmSync(dir, { recursive: true, force: true }) }
 if (errOut.trim()) console.log('\nstderr del servidor:\n' + errOut.trim().split('\n').slice(0, 20).join('\n'));
 console.log(`\n${passed} pruebas pasaron, ${failed} fallaron.`); process.exit(failed ? 1 : 0);
