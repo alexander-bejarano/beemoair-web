@@ -1362,3 +1362,23 @@ html{scroll-behavior:smooth}
 }
 @media (max-width:380px){.rail{--s:52px}.rail .rail-l{font-size:9.5px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sub-ind,.sub,.sub-in{transition:none}.main.enter>*{animation:none}}
+
+/* ===== Acciones por fila: una visible y el resto en el menú «Más» ===== */
+.am-more{display:inline-flex;align-items:center;gap:4px}
+.am-more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.am-more[aria-expanded=true] svg{transform:rotate(180deg)}
+.am-pop{position:fixed;inset:auto;margin:0;min-width:190px;max-width:min(280px,calc(100vw - 16px));padding:6px;border-radius:16px;border:1px solid rgba(16,27,54,.10);background:rgba(255,255,255,.96);color:#101B36;
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:0 18px 50px rgba(8,14,32,.28);
+  opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1),overlay .22s allow-discrete,display .22s allow-discrete}
+.am-pop.up{transform-origin:bottom right}
+.am-pop:popover-open{display:flex;flex-direction:column;gap:2px;opacity:1;transform:none}
+@starting-style{.am-pop:popover-open{opacity:0;transform:translateY(-6px) scale(.97)}}
+.am-pop .btn{display:block;width:100%;text-align:left;border:0;background:transparent;box-shadow:none;border-radius:11px;padding:10px 12px;font-size:14px;font-weight:600;color:#101B36;min-height:0}
+.am-pop .btn:hover,.am-pop .btn:focus-visible{background:rgba(16,27,54,.07);outline:none}
+.am-pop .btn.danger{color:#B3261E}.am-pop .btn.danger:hover,.am-pop .btn.danger:focus-visible{background:rgba(179,38,30,.08)}
+.am-pop .btn[disabled]{opacity:.45}
+body.bd-dark .am-pop{background:rgba(22,32,60,.96);border-color:rgba(255,255,255,.14);color:#F4F7FB}
+body.bd-dark .am-pop .btn{color:#F4F7FB}body.bd-dark .am-pop .btn:hover,body.bd-dark .am-pop .btn:focus-visible{background:rgba(255,255,255,.1)}
+body.bd-dark .am-pop .btn.danger{color:#FFB4AB}
+.tbl td.acts:has(>.am-more),.tbl td.bact:has(>.am-more){flex-wrap:nowrap;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.am-pop{transition:none}}
