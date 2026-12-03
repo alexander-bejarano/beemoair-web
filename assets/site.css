@@ -1090,3 +1090,7 @@ main.pg.glass{clip-path:none}
 .glass.pg .helpbox a:hover{background:rgba(255,255,255,.9)}
 @media (max-width:760px){.glass.pg .phero-navy,.glass.pg .carn,.glass.pg .club,.glass.pg .pts-search,.glass.pg .calc-sec,.glass.pg .tiers-sec,.glass.pg .emp-pts{border-radius:26px;width:96vw}.glass.pg .help-doc,.glass.pg .lg-doc{border-radius:20px}}
 @media print{.sky{display:none!important}.glass.pg .help-doc,.glass.pg .lg-doc{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* próximas rutas: tres destinos directos en una fila */
+.nr-grid.nr3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nr3 .stops{max-width:260px}
+@media (max-width:900px){.nr-grid.nr3{grid-template-columns:1fr}}
