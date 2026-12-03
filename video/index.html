@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Beemo Air — Presentación de la aplicación</title>
+<meta name="theme-color" content="#0B182A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{min-height:100vh;background:#0B182A;color:#E9EEF5;font-family:"Instrument Sans",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:clamp(20px,5vw,56px) clamp(16px,4vw,40px)}
+  header{width:100%;max-width:1040px;margin-bottom:clamp(16px,3vw,28px)}
+  .brand{font-family:Urbanist,Arial,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em;color:#fff}
+  .brand span{color:#B9E331}
+  h1{font-family:Urbanist,Arial,sans-serif;font-weight:800;font-size:clamp(26px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:14px 0 8px;color:#fff;text-wrap:balance}
+  p.lead{margin:0;max-width:62ch;color:#AEB9C8;font-size:clamp(15px,1.8vw,17px);line-height:1.5}
+  .player{width:100%;max-width:1040px;aspect-ratio:16/9;background:#fff center/cover no-repeat url(poster.jpg);border-radius:18px;overflow:hidden;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  video{width:100%;height:100%;display:block;background:#fff}
+  .load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(11,24,42,.62);color:#fff;font-weight:600;font-size:15px}
+  .bar{width:min(260px,60%);height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:#B9E331;transition:width .15s linear}
+  .row{width:100%;max-width:1040px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:18px}
+  a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:#B9E331;color:#0B182A;font-weight:600;text-decoration:none}
+  a.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+  a.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  small{color:#8C9AAD;font-size:13px;line-height:1.45;max-width:60ch}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">beemo<span>.</span> AIR</div>
+  <h1>La aplicación de Beemo Air, en 53 segundos</h1>
+  <p class="lead">Cómo funcionaría para el pasajero, para las agencias y para el Fondo Milagro. El milagro que nos une.</p>
+</header>
+<div class="player">
+  <video id="v" controls playsinline preload="none" poster="poster.jpg" aria-label="Video de presentación de la aplicación de Beemo Air"></video>
+  <div class="load" id="load" role="status"><span id="msg">Cargando el video…</span><div class="bar"><i id="pr"></i></div></div>
+</div>
+<div class="row">
+  <small>Material de presentación de la propuesta. La aplicación mostrada corresponde al diseño propuesto. Uso exclusivo de los destinatarios de este enlace.</small>
+  <a class="btn" id="dl" aria-disabled="true" download="Beemo-Air-App.mp4" href="#">Descargar el video</a>
+</div>
+<script>
+(async function(){
+  var v=document.getElementById('v'),load=document.getElementById('load'),pr=document.getElementById('pr'),msg=document.getElementById('msg'),dl=document.getElementById('dl');
+  try{
+    var r=await fetch('beemo-air-app.mp4',{cache:'force-cache'});
+    if(!r.ok) throw new Error(r.status);
+    var total=+r.headers.get('Content-Length')||5342067,got=0,parts=[],rd=r.body.getReader();
+    for(;;){var x=await rd.read(); if(x.done) break; parts.push(x.value); got+=x.value.length; pr.style.width=Math.min(100,got/total*100)+'%';}
+    var url=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+    v.src=url; dl.href=url; dl.setAttribute('aria-disabled','false'); load.remove();
+  }catch(e){ msg.textContent='No se pudo cargar el video. Recarga la página para intentarlo de nuevo.'; pr.parentNode.remove(); }
+})();
+</script>
+</body>
+</html>
