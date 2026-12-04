@@ -1094,3 +1094,6 @@ main.pg.glass{clip-path:none}
 .nr-grid.nr3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .nr3 .stops{max-width:260px}
 @media (max-width:900px){.nr-grid.nr3{grid-template-columns:1fr}}
+/* fondo del portal de agencias (paisaje «Eje Cafetero», modo claro) detrás del vidrio */
+.sky{--sk1:#CFE0E3;--sk2:#E1EADB;--sk3:#F0EEDD;--glow:#FFF3CF;--m1:#C8D7C2;--m2:#B4C8AE;--m3:#A3BA9D;--m4:#97AF91;background:var(--sk1)}
+.sky .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
