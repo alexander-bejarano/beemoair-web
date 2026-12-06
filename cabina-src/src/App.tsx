@@ -1,0 +1,64 @@
+import { useState } from "react";
+
+import { Booking } from "./booking";
+import { Film } from "./film";
+import { Intro } from "./intro";
+
+export function App() {
+  const [enter, setEnter] = useState(0);
+  const reserve = () => {
+    document.getElementById("reserva")?.scrollIntoView({ behavior: "smooth" });
+    setEnter((n) => n + 1);
+  };
+  return (
+    <div className="bm-site" id="top">
+      <header className="bm-nav">
+        <a className="bm-wordmark bm-wordmark--nav" href="/" aria-label="Beemo Air, inicio">
+          beemo<em>AIR</em>
+        </a>
+        <span className="bm-nav__route" aria-hidden="true">
+          MIA <i /> AXM
+        </span>
+        <a className="bm-nav__link" href="/#mi-reserva">
+          Mi reserva
+        </a>
+        <a
+          className="bm-nav__cta"
+          href="#reserva"
+          onClick={(e) => {
+            e.preventDefault();
+            reserve();
+          }}
+        >
+          Reserva tu asiento
+        </a>
+      </header>
+      <Intro onSkip={reserve} />
+      <main>
+        <h1 className="bm-sr">Beemo Air: elige tu asiento en 3D y reserva el vuelo directo entre Miami y Armenia</h1>
+        <Film
+          onReserve={() => {
+            setEnter((n) => n + 1);
+          }}
+        />
+        <Booking enterSignal={enter} />
+      </main>
+      <footer className="bm-foot">
+        <p className="bm-wordmark bm-wordmark--sm">
+          beemo<em>AIR</em>
+        </p>
+        <p>El milagro que nos une.</p>
+        <nav aria-label="Enlaces">
+          <a href="/">Inicio</a>
+          <a href="/ayuda/">Ayuda</a>
+          <a href="/terminos/">Términos</a>
+          <a href="/privacidad/">Privacidad</a>
+          <a href="/reembolsos/">Reembolsos</a>
+          <a href="/cookies/">Cookies</a>
+          <a href="mailto:management@beemoair.com">management@beemoair.com</a>
+        </nav>
+        <p className="bm-muted">© Beemo Air LLC</p>
+      </footer>
+    </div>
+  );
+}
