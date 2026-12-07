@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { CSSProperties, FormEvent } from "react";
 
 import { api, ApiError } from "./api";
@@ -26,7 +27,8 @@ import {
   usd,
 } from "./model";
 import type { ExtraKey, Fam, Flight, Seat, ZoneKey } from "./model";
-import type { HoverInfo, SeatScene } from "./seat-scene";
+import { Deck } from "./deck";
+import { scrollToDeck } from "./film";
 
 declare global {
   interface Window {
@@ -73,7 +75,7 @@ function refCode(): unknown {
   }
 }
 
-export function Booking({ enterSignal }: { enterSignal: number }) {
+export function Booking({ deckSlot, deckOn }: { deckSlot: HTMLElement | null; deckOn: boolean }) {
   const seats = useMemo(() => buildSeats(), []);
   const seatById = useMemo(() => new Map(seats.map((s) => [s.id, s])), [seats]);
 
@@ -89,13 +91,10 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
   const [fam, setFam] = useState<Fam>("light");
   const [maxPrice, setMaxPrice] = useState(2000);
   const [selected, setSelected] = useState<string[]>([]);
-  const [hover, setHover] = useState<HoverInfo>(null);
   const [focus, setFocus] = useState<Focus>(null);
   const [note, setNote] = useState<{ text: string; switchTo?: Fam } | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [listView, setListView] = useState(false);
-  const [webgl, setWebgl] = useState(true);
-  const [ready, setReady] = useState(false);
   const [step, setStep] = useState<Step>("seats");
   const [paxData, setPaxData] = useState<Pax[]>([]);
   const [contact, setContact] = useState({ email: "", phone: "" });
@@ -107,11 +106,9 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
   const [result, setResult] = useState<BookingView | null>(null);
   const [qrs, setQrs] = useState<string[]>([]);
 
-  const holder = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const legal = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<SeatScene | null>(null);
   const handlers = useRef<{ seat: (s: Seat) => void; zone: (z: ZoneKey) => void }>({ seat: () => undefined, zone: () => undefined });
 
   const out = outs?.find((f) => f.date === outDate) ?? null;
@@ -174,75 +171,11 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
     loadTaken();
   }, [loadTaken]);
 
-  // escena 3D
-  useEffect(() => {
-    const el = holder.current;
-    if (!el) return;
-    let disposed = false;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    import("./seat-scene")
-      .then(({ SeatScene: Scene, webglAvailable }) => {
-        if (disposed) return;
-        if (!webglAvailable()) {
-          setWebgl(false);
-          setListView(true);
-          return;
-        }
-        sceneRef.current = new Scene(
-          el,
-          seats,
-          { onHover: (h) => setHover(h), onSeatClick: (s) => handlers.current.seat(s), onZoneClick: (z) => handlers.current.zone(z) },
-          reduced,
-        );
-        setReady(true);
-      })
-      .catch(() => {
-        setWebgl(false);
-        setListView(true);
-      });
-    return () => {
-      disposed = true;
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
-    };
-  }, [seats]);
-
-  // la cámara entra en la cabina al llegar a la reserva
-  const entered = useRef(false);
-  useEffect(() => {
-    const el = section.current;
-    if (!el || !ready) return;
-    const io = new IntersectionObserver(
-      (es) => {
-        if (!entered.current && es.some((e) => e.isIntersecting)) {
-          entered.current = true;
-          sceneRef.current?.enterCabin();
-        }
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ready]);
-  useEffect(() => {
-    if (enterSignal && ready) {
-      entered.current = true;
-      sceneRef.current?.enterCabin();
-    }
-  }, [enterSignal, ready]);
-
-  useEffect(() => {
-    if (out) sceneRef.current?.setScreenInfo({ from: o, to: d, fromCity: cityOf(o), toCity: cityOf(d), line: `${out.no} · ${duration(out.dep, out.arr)} · Boeing 737` });
-  }, [out, o, d, ready]);
-
   const priceFor = useCallback((s: Seat) => r2(famPrice + seatPrice(fam, s.row)), [famPrice, fam]);
   const dimmed = useMemo(
     () => new Set(seats.filter((s) => !cabinOk(fam, s.row) || priceFor(s) > maxPrice).map((s) => s.id)),
     [seats, fam, priceFor, maxPrice],
   );
-  useEffect(() => {
-    sceneRef.current?.setStyles(new Set(selected), dimmed, taken);
-  }, [selected, dimmed, taken, ready]);
   useEffect(() => {
     setSelected((p) => (p.length > pax ? p.slice(p.length - pax) : p));
   }, [pax]);
@@ -277,10 +210,7 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
         return next;
       });
       setNote(null);
-      if (opts.fly) {
-        setFocus({ kind: "seat", id: s.id });
-        sceneRef.current?.focusSeat(s);
-      }
+      if (opts.fly) setFocus({ kind: "seat", id: s.id });
     },
     [taken, fam, priceFor, maxPrice, pax],
   );
@@ -288,12 +218,10 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
     seat: (s) => pickSeat(s, { toggle: false, fly: true }),
     zone: (z) => {
       setFocus({ kind: "zone", zone: z });
-      sceneRef.current?.focusZone(z);
     },
   };
   const toMap = () => {
     setFocus(null);
-    sceneRef.current?.overview(true);
   };
   const removeSeat = (id: string) => setSelected((p) => p.filter((x) => x !== id));
   const best = () => {
@@ -305,10 +233,7 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
     setSelected(ids);
     setNote({ text: `Listo: ${ids.join(", ")}. Los mejores asientos juntos dentro de tu presupuesto.` });
     const s = seatById.get(ids[0]);
-    if (s) {
-      setFocus({ kind: "zone", zone: s.zone });
-      sceneRef.current?.focusZone(s.zone);
-    }
+    if (s) setFocus({ kind: "zone", zone: s.zone });
   };
 
   const seatsCost = r2(selSeats.reduce((t, s) => t + seatPrice(fam, s.row), 0));
@@ -486,7 +411,54 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
     </div>
   );
 
+  const deckReserve = (s: Seat, f: Fam) => {
+    if (f !== fam) setFam(f);
+    setSelected((prev) => {
+      const keep = prev.filter((id) => id !== s.id && cabinOk(f, parseInt(id, 10)) && !taken.has(id));
+      const next = [...keep, s.id];
+      while (next.length > pax) next.shift();
+      return next;
+    });
+    setNote(null);
+  };
+  const deckContinue = () => {
+    if (step !== "seats") {
+      scrollPanel();
+      return;
+    }
+    goPax();
+  };
+
+  const deck = deckSlot
+    ? createPortal(
+        <Deck
+          on={deckOn}
+          seats={seats}
+          taken={taken}
+          selected={selected}
+          pax={pax}
+          setPax={setPax}
+          fam={fam}
+          setFam={setFam}
+          route={route}
+          setRoute={(r) => step === "seats" && setRoute(r)}
+          outs={outs}
+          outDate={outDate}
+          setOutDate={(d) => step === "seats" && setOutDate(d)}
+          out={out}
+          onReserve={deckReserve}
+          onRemove={removeSeat}
+          onBest={best}
+          onContinue={deckContinue}
+          estimate={estimate}
+        />,
+        deckSlot,
+      )
+    : null;
+
   return (
+    <>
+    {deck}
     <section ref={section} id="reserva" className="bm-book" aria-labelledby="bm-book-title">
       <div className="bm-book__head">
         <h2 id="bm-book-title" className="bm-h2">
@@ -613,70 +585,17 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
             })}
           </ul>
 
-          <div className="bm-stage" ref={holder} hidden={!webgl}>
-            {!ready && webgl ? <div className="bm-stage__loading">Preparando la cabina…</div> : null}
-            {hover ? (
-              <div className="bm-tip" role="status" style={{ left: hover.x + 14, top: hover.y + 14 }}>
-                {hover.kind === "seat" ? (
-                  <>
-                    <b>
-                      Fila {hover.seat.row} · Asiento {hover.seat.letter}
-                    </b>
-                    <span>
-                      {ZONE[hover.seat.zone].name} · {seatKind(hover.seat)}
-                    </span>
-                    {taken.has(hover.seat.id) ? (
-                      <span>Ocupado</span>
-                    ) : !cabinOk(fam, hover.seat.row) ? (
-                      <span>{hover.seat.row <= BIZ_ROWS ? "Solo con Flex BC" : "Con Flex BC vas en Business"}</span>
-                    ) : (
-                      <>
-                        <span>
-                          {FAM[fam].name} {usd(r2(famPrice - tax))} + {usd(tax)} de tasas
-                        </span>
-                        <span>Asiento: {seatPrice(fam, hover.seat.row) ? usd(seatPrice(fam, hover.seat.row)) : "sin cargo"}</span>
-                        <small>{FAM[fam].services.join(" · ")}</small>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <b>{ZONE[hover.zone].name}</b>
-                    <span>
-                      {seats.filter((s) => s.zone === hover.zone && !taken.has(s.id)).length} libres de {seats.filter((s) => s.zone === hover.zone).length}
-                    </span>
-                    <span>
-                      {cabinOk(fam, ZONE[hover.zone].rows[0])
-                        ? `${usd(priceFor(seats.find((s) => s.zone === hover.zone) as Seat))} por persona con tasas`
-                        : hover.zone === "biz"
-                          ? `Flex BC desde ${out ? usd(out.prices.bc) : "--"} con tasas`
-                          : "Tarifas de economía"}
-                    </span>
-                  </>
-                )}
-              </div>
-            ) : null}
-            <div className="bm-zoom" role="group" aria-label="Controles del mapa">
-              <button type="button" aria-label="Acercar" onClick={() => sceneRef.current?.zoom(1)}>
-                +
-              </button>
-              <button type="button" aria-label="Alejar" onClick={() => sceneRef.current?.zoom(-1)}>
-                −
-              </button>
-              <button type="button" className="bm-zoom__all" onClick={toMap}>
-                Ver todo
-              </button>
-            </div>
+          <div className="bm-deckcta">
+            <p>Escoge tu silla directamente sobre el avión: pasa por cada silla para ver su precio y tócala para verla por dentro.</p>
+            <button type="button" className="bm-ghost" onClick={() => scrollToDeck()}>
+              Ir al avión
+            </button>
           </div>
 
           <div className="bm-listbar">
-            {webgl ? (
-              <button type="button" className="bm-linkish" aria-expanded={listView} onClick={() => setListView((v) => !v)}>
-                {listView ? "Ocultar el mapa en lista" : "Elegir desde una lista"}
-              </button>
-            ) : (
-              <p>Tu navegador no muestra 3D, así que te mostramos el mapa en lista.</p>
-            )}
+            <button type="button" className="bm-linkish" aria-expanded={listView} onClick={() => setListView((v) => !v)}>
+              {listView ? "Ocultar la lista de sillas" : "Elegir desde una lista"}
+            </button>
           </div>
           {listView ? (
             <div className="bm-list" role="grid" aria-label="Mapa de asientos en lista">
@@ -1102,5 +1021,6 @@ export function Booking({ enterSignal }: { enterSignal: number }) {
         </div>
       ) : null}
     </section>
+    </>
   );
 }
