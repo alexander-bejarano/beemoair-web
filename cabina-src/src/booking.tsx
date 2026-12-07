@@ -28,6 +28,7 @@ import {
 } from "./model";
 import type { ExtraKey, Fam, Flight, Seat, ZoneKey } from "./model";
 import { Deck } from "./deck";
+import { PriceCalendar, fromPrice } from "./calendar";
 import { scrollToDeck } from "./film";
 
 declare global {
@@ -105,6 +106,7 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<BookingView | null>(null);
   const [qrs, setQrs] = useState<string[]>([]);
+  const [cal, setCal] = useState<"out" | "back" | null>(null);
 
   const section = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -123,7 +125,7 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
     setOuts(null);
     setLoadErr("");
     api
-      .flights(route)
+      .flightsAll(route)
       .then((f) => {
         if (!live) return;
         setOuts(f);
@@ -143,7 +145,7 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
     }
     let live = true;
     api
-      .flights(flip(route), addDay(outDate))
+      .flightsAll(flip(route), addDay(outDate))
       .then((f) => {
         if (!live) return;
         setBacks(f);
@@ -457,6 +459,8 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
     : null;
 
   const ORIGINS = ["MIA", "AXM"];
+  const fpOut = out ? fromPrice(out, pax) : null;
+  const fpBack = back ? fromPrice(back, pax) : null;
   const hero = heroSlot
     ? createPortal(
         <form
@@ -464,6 +468,8 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
           aria-label="Busca tu vuelo"
           onSubmit={(e) => {
             e.preventDefault();
+            setCal(null);
+            if (out && fpOut && out.left[fam] < pax) setFam(fpOut.fam);
             scrollToDeck();
           }}
         >
@@ -503,29 +509,47 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
                 ))}
               </select>
             </label>
-            <label className="bm-search__f">
-              <span>Ida</span>
-              <select value={outDate ?? ""} onChange={(e) => setOutDate(e.target.value)} disabled={step !== "seats" || !outs?.length}>
-                {!outs ? <option value="">Buscando vuelos…</option> : null}
-                {(outs ?? []).map((f) => (
-                  <option key={f.date} value={f.date}>
-                    {fmtDay(f.date)} · {f.dep}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="bm-search__f">
+              <span id="bm-hida">Ida</span>
+              <button
+                type="button"
+                className="bm-search__date"
+                aria-labelledby="bm-hida"
+                aria-expanded={cal === "out"}
+                disabled={step !== "seats" || !outs?.length}
+                onClick={() => setCal((c) => (c === "out" ? null : "out"))}
+              >
+                {out ? (
+                  <>
+                    <b>{fmtDay(out.date)}</b>
+                    <span>{fpOut ? `desde ${usd(fpOut.price)}` : "Agotado"}</span>
+                  </>
+                ) : (
+                  <b>{outs ? "Sin vuelos" : "Buscando vuelos…"}</b>
+                )}
+              </button>
+            </div>
             {trip === "rt" ? (
-              <label className="bm-search__f">
-                <span>Vuelta</span>
-                <select value={backDate ?? ""} onChange={(e) => setBackDate(e.target.value)} disabled={step !== "seats" || !backs?.length}>
-                  {backs && !backs.length ? <option value="">Sin regresos a la venta</option> : null}
-                  {(backs ?? []).map((f) => (
-                    <option key={f.date} value={f.date}>
-                      {fmtDay(f.date)} · {f.dep}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="bm-search__f">
+                <span id="bm-hvta">Vuelta</span>
+                <button
+                  type="button"
+                  className="bm-search__date"
+                  aria-labelledby="bm-hvta"
+                  aria-expanded={cal === "back"}
+                  disabled={step !== "seats" || !backs?.length}
+                  onClick={() => setCal((c) => (c === "back" ? null : "back"))}
+                >
+                  {back ? (
+                    <>
+                      <b>{fmtDay(back.date)}</b>
+                      <span>{fpBack ? `desde ${usd(fpBack.price)}` : "Agotado"}</span>
+                    </>
+                  ) : (
+                    <b>{backs && !backs.length ? "Sin regresos" : "Buscando…"}</b>
+                  )}
+                </button>
+              </div>
             ) : null}
             <div className="bm-search__f bm-search__pax">
               <span id="bm-hpax">Pasajeros</span>
@@ -543,12 +567,39 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
               Escoger mi silla
             </button>
           </div>
-          {out ? (
-            <p className="bm-search__fine">
-              {out.no} · sale {out.dep} · desde {usd(Math.min(...Object.values(out.prices)))} por persona, con tasas
+          {cal === "out" && outs?.length ? (
+            <PriceCalendar label="Ida" flights={outs} selected={outDate} pax={pax} onPick={setOutDate} onClose={() => setCal(null)} />
+          ) : null}
+          {cal === "back" && backs?.length ? (
+            <PriceCalendar label="Vuelta" flights={backs} selected={backDate} pax={pax} onPick={setBackDate} onClose={() => setCal(null)} />
+          ) : null}
+          {out && fpOut ? (
+            <p className="bm-search__total">
+              {trip === "rt" && back && fpBack ? (
+                <>
+                  Ida {usd(fpOut.price)} + vuelta {usd(fpBack.price)} ={" "}
+                  <b>
+                    {usd(r2(fpOut.price + fpBack.price))} por persona
+                  </b>
+                </>
+              ) : (
+                <>
+                  Desde <b>{usd(fpOut.price)} por persona</b>
+                </>
+              )}
+              {pax > 1 ? (
+                <>
+                  {" "}
+                  · {pax} pasajeros: <b>{usd(r2((fpOut.price + (trip === "rt" && fpBack ? fpBack.price : 0)) * pax))}</b>
+                </>
+              ) : null}
+              <span className="bm-search__meta">
+                {" "}
+                · {FAM[fpOut.fam].name}, con tasas · {out.season}
+              </span>
             </p>
           ) : loadErr ? (
-            <p className="bm-search__fine">{loadErr}</p>
+            <p className="bm-search__total">{loadErr}</p>
           ) : null}
         </form>,
         heroSlot,
