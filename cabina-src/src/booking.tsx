@@ -28,7 +28,8 @@ import {
 } from "./model";
 import type { ExtraKey, Fam, Flight, Seat, ZoneKey } from "./model";
 import { Deck } from "./deck";
-import { PriceCalendar, fromPrice } from "./calendar";
+import { fromPrice } from "./calendar";
+import { HeroSearch } from "./search";
 import { scrollToDeck } from "./film";
 
 declare global {
@@ -463,145 +464,32 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
   const fpBack = back ? fromPrice(back, pax) : null;
   const hero = heroSlot
     ? createPortal(
-        <form
-          className="bm-search"
-          aria-label="Busca tu vuelo"
-          onSubmit={(e) => {
-            e.preventDefault();
+        <HeroSearch
+          route={route}
+          setRoute={setRoute}
+          trip={trip}
+          setTrip={setTrip}
+          outs={outs}
+          backs={backs}
+          out={out}
+          back={back}
+          outDate={outDate}
+          backDate={backDate}
+          setOutDate={setOutDate}
+          setBackDate={setBackDate}
+          pax={pax}
+          setPax={setPax}
+          cal={cal}
+          setCal={setCal}
+          locked={step !== "seats"}
+          loadErr={loadErr}
+          onSubmit={() => {
             setCal(null);
-            if (out && fpOut && out.left[fam] < pax) setFam(fpOut.fam);
+            const fp = out ? fromPrice(out, pax) : null;
+            if (out && fp && out.left[fam] < pax) setFam(fp.fam);
             scrollToDeck();
           }}
-        >
-          <div className="bm-search__top">
-            <div className="bm-seg bm-seg--sm" role="group" aria-label="Tipo de viaje">
-              <button type="button" aria-pressed={trip === "rt"} onClick={() => setTrip("rt")} disabled={step !== "seats"}>
-                Ida y vuelta
-              </button>
-              <button type="button" aria-pressed={trip === "ow"} onClick={() => setTrip("ow")} disabled={step !== "seats"}>
-                Solo ida
-              </button>
-            </div>
-          </div>
-          <div className="bm-search__fields">
-            <label className="bm-search__f">
-              <span>Desde</span>
-              <select value={o} onChange={(e) => setRoute(`${e.target.value}-${e.target.value === "MIA" ? "AXM" : "MIA"}`)} disabled={step !== "seats"}>
-                {ORIGINS.map((c) => (
-                  <option key={c} value={c}>
-                    {cityOf(c)} ({c})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="button" className="bm-search__swap" aria-label="Invertir origen y destino" onClick={() => setRoute(flip(route))} disabled={step !== "seats"}>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path d="M7 7h13l-4-4M17 17H4l4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <label className="bm-search__f">
-              <span>Hacia</span>
-              <select value={d} onChange={(e) => setRoute(`${e.target.value === "MIA" ? "AXM" : "MIA"}-${e.target.value}`)} disabled={step !== "seats"}>
-                {ORIGINS.map((c) => (
-                  <option key={c} value={c}>
-                    {cityOf(c)} ({c})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="bm-search__f">
-              <span id="bm-hida">Ida</span>
-              <button
-                type="button"
-                className="bm-search__date"
-                aria-labelledby="bm-hida"
-                aria-expanded={cal === "out"}
-                disabled={step !== "seats" || !outs?.length}
-                onClick={() => setCal((c) => (c === "out" ? null : "out"))}
-              >
-                {out ? (
-                  <>
-                    <b>{fmtDay(out.date)}</b>
-                    <span>{fpOut ? `desde ${usd(fpOut.price)}` : "Agotado"}</span>
-                  </>
-                ) : (
-                  <b>{outs ? "Sin vuelos" : "Buscando vuelos…"}</b>
-                )}
-              </button>
-            </div>
-            {trip === "rt" ? (
-              <div className="bm-search__f">
-                <span id="bm-hvta">Vuelta</span>
-                <button
-                  type="button"
-                  className="bm-search__date"
-                  aria-labelledby="bm-hvta"
-                  aria-expanded={cal === "back"}
-                  disabled={step !== "seats" || !backs?.length}
-                  onClick={() => setCal((c) => (c === "back" ? null : "back"))}
-                >
-                  {back ? (
-                    <>
-                      <b>{fmtDay(back.date)}</b>
-                      <span>{fpBack ? `desde ${usd(fpBack.price)}` : "Agotado"}</span>
-                    </>
-                  ) : (
-                    <b>{backs && !backs.length ? "Sin regresos" : "Buscando…"}</b>
-                  )}
-                </button>
-              </div>
-            ) : null}
-            <div className="bm-search__f bm-search__pax">
-              <span id="bm-hpax">Pasajeros</span>
-              <div className="bm-stepper bm-stepper--sm" role="group" aria-labelledby="bm-hpax">
-                <button type="button" aria-label="Quitar un pasajero" onClick={() => setPax((n) => Math.max(1, n - 1))}>
-                  −
-                </button>
-                <output aria-live="polite">{pax}</output>
-                <button type="button" aria-label="Agregar un pasajero" onClick={() => setPax((n) => Math.min(6, n + 1))}>
-                  +
-                </button>
-              </div>
-            </div>
-            <button type="submit" className="bm-search__go" disabled={!out}>
-              Escoger mi silla
-            </button>
-          </div>
-          {cal === "out" && outs?.length ? (
-            <PriceCalendar label="Ida" flights={outs} selected={outDate} pax={pax} onPick={setOutDate} onClose={() => setCal(null)} />
-          ) : null}
-          {cal === "back" && backs?.length ? (
-            <PriceCalendar label="Vuelta" flights={backs} selected={backDate} pax={pax} onPick={setBackDate} onClose={() => setCal(null)} />
-          ) : null}
-          {out && fpOut ? (
-            <p className="bm-search__total">
-              {trip === "rt" && back && fpBack ? (
-                <>
-                  Ida {usd(fpOut.price)} + vuelta {usd(fpBack.price)} ={" "}
-                  <b>
-                    {usd(r2(fpOut.price + fpBack.price))} por persona
-                  </b>
-                </>
-              ) : (
-                <>
-                  Desde <b>{usd(fpOut.price)} por persona</b>
-                </>
-              )}
-              {pax > 1 ? (
-                <>
-                  {" "}
-                  · {pax} pasajeros: <b>{usd(r2((fpOut.price + (trip === "rt" && fpBack ? fpBack.price : 0)) * pax))}</b>
-                </>
-              ) : null}
-              <span className="bm-search__meta">
-                {" "}
-                · {FAM[fpOut.fam].name}, con tasas · {out.season}
-              </span>
-            </p>
-          ) : loadErr ? (
-            <p className="bm-search__total">{loadErr}</p>
-          ) : null}
-        </form>,
+        />,
         heroSlot,
       )
     : null;
@@ -620,7 +508,7 @@ export function Booking({ deckSlot, deckOn, heroSlot }: { deckSlot: HTMLElement 
 
       <div className="bm-trip">
         <div className="bm-seg" role="group" aria-label="Ruta">
-          {["MIA-AXM", "AXM-MIA"].map((r) => (
+          {[route.startsWith("MIA") ? route : flip(route), route.startsWith("MIA") ? flip(route) : route].map((r) => (
             <button key={r} type="button" aria-pressed={route === r} onClick={() => setRoute(r)} disabled={step !== "seats"}>
               {cityOf(r.split("-")[0])} a {cityOf(r.split("-")[1])}
             </button>

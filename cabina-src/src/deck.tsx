@@ -231,7 +231,7 @@ export function Deck(p: DeckProps) {
         <div className="bm-deck__barbody">
           <div className="bm-deck__row">
             <div className="bm-seg bm-seg--sm" role="group" aria-label="Ruta">
-              {["MIA-AXM", "AXM-MIA"].map((r) => (
+              {[p.route.startsWith("MIA") ? p.route : p.route.split("-").reverse().join("-"), p.route.startsWith("MIA") ? p.route.split("-").reverse().join("-") : p.route].map((r) => (
                 <button key={r} type="button" aria-pressed={p.route === r} onClick={() => p.setRoute(r)}>
                   {r.replace("-", " → ")}
                 </button>

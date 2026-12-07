@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const CITY: Record<string, string> = { MIA: "Miami", AXM: "Armenia", BAQ: "Barranquilla" };
+const CITY: Record<string, string> = { MIA: "Miami", AXM: "Armenia", BAQ: "Barranquilla", BGA: "Bucaramanga" };
 export const cityOf = (code: string) => CITY[code] ?? code;
 export const depAt = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00-05:00`);
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
