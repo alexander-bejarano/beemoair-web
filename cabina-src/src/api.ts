@@ -25,6 +25,20 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   flights: (route: string, from?: string, n = 8) =>
     call<Flight[]>(`/flights?route=${encodeURIComponent(route)}&n=${n}${from ? `&from=${from}` : ""}`),
+  /** Todos los vuelos a la venta desde una fecha (la API entrega de a 40). */
+  flightsAll: async (route: string, from?: string) => {
+    const out: Flight[] = [];
+    let next = from;
+    for (let i = 0; i < 4; i++) {
+      const page = await call<Flight[]>(`/flights?route=${encodeURIComponent(route)}&n=40${next ? `&from=${next}` : ""}`);
+      out.push(...page.filter((f) => !out.some((g) => g.date === f.date)));
+      if (page.length < 40) break;
+      const last = new Date(page[page.length - 1].date + "T12:00:00Z");
+      last.setUTCDate(last.getUTCDate() + 1);
+      next = last.toISOString().slice(0, 10);
+    }
+    return out;
+  },
   seats: (route: string, date: string) =>
     call<{ taken: string[]; avail: { eco: number; biz: number } }>(`/seats?route=${encodeURIComponent(route)}&date=${date}`),
   quote: (body: unknown) =>

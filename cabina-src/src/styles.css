@@ -2127,3 +2127,202 @@ a {
     transform: translateY(-15dvh);
   }
 }
+
+/* fechas con precio */
+.bm-search {
+  position: relative;
+}
+.bm-search__date {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--bm-line);
+  background: var(--bm-navy);
+  color: var(--bm-ink);
+  cursor: pointer;
+  text-align: left;
+}
+.bm-search__date[aria-expanded="true"] {
+  border-color: var(--bm-lime);
+  box-shadow: inset 0 0 0 1px var(--bm-lime);
+}
+.bm-search__date b {
+  font-size: 0.9rem;
+}
+.bm-search__date span {
+  font-size: 0.76rem;
+  color: var(--bm-lime);
+  font-weight: 600;
+}
+.bm-search__date:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.bm-search__total {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  color: var(--bm-cloud);
+}
+.bm-search__total b {
+  color: var(--bm-lime);
+}
+.bm-search__meta {
+  color: var(--bm-muted);
+}
+.bm-cal {
+  position: absolute;
+  left: 12px;
+  bottom: calc(100% + 10px);
+  width: min(560px, calc(100% - 24px));
+  padding: 14px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--bm-navy);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  z-index: 3;
+}
+.bm-cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.bm-cal__head b {
+  font-family: var(--bm-display);
+  font-size: 1.05rem;
+  text-transform: capitalize;
+}
+.bm-cal__head button {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid #d5dce6;
+  background: #fff;
+  color: var(--bm-navy);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.bm-cal__head button:disabled {
+  opacity: 0.3;
+}
+.bm-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.bm-cal__dow {
+  text-align: center;
+  font-size: 0.7rem;
+  color: #6b7890;
+  padding-bottom: 2px;
+}
+.bm-cal__off {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  font-size: 0.82rem;
+  color: #b3bccb;
+}
+.bm-cal__day {
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  border: 1px solid #d5dce6;
+  background: #f4f7fb;
+  color: var(--bm-navy);
+  cursor: pointer;
+}
+.bm-cal__day b {
+  font-size: 0.92rem;
+}
+.bm-cal__day span {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #3b4a63;
+  white-space: nowrap;
+}
+.bm-cal__day small {
+  font-size: 0.6rem;
+  color: #6b7890;
+}
+.bm-cal__day small[data-few] {
+  color: #c2412f;
+  font-weight: 700;
+}
+.bm-cal__day[data-low] {
+  background: #eef9d2;
+  border-color: #9cc21f;
+}
+.bm-cal__day[data-low] span {
+  color: #4f6e00;
+}
+.bm-cal__day[aria-pressed="true"] {
+  background: var(--bm-navy);
+  border-color: var(--bm-navy);
+  color: #fff;
+}
+.bm-cal__day[aria-pressed="true"] span,
+.bm-cal__day[aria-pressed="true"] small {
+  color: var(--bm-lime);
+}
+.bm-cal__day:hover:not(:disabled) {
+  border-color: var(--bm-navy);
+}
+.bm-cal__day:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.bm-cal__note {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  color: #56637a;
+}
+@media (max-width: 760px) {
+  .bm-search__date {
+    min-height: 40px;
+    height: auto;
+    padding: 3px 10px;
+  }
+  .bm-cal {
+    left: 0;
+    width: 100%;
+  }
+  .bm-cal__day,
+  .bm-cal__off {
+    min-height: 46px;
+  }
+  .bm-cal__day span {
+    font-size: 0.58rem;
+  }
+  .bm-search__total {
+    margin-top: 6px;
+    font-size: 0.78rem;
+  }
+  .bm-search__meta {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .bm-cal {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: calc(100dvh - 90px);
+    overflow: auto;
+    z-index: 60;
+    box-shadow: 0 0 0 100vmax rgba(5, 10, 20, 0.55), 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+}
