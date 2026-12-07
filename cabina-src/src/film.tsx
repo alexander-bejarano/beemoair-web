@@ -93,13 +93,8 @@ export function Film({ onReserve, onDeck, slot }: { onReserve: () => void; onDec
         <div className="bm-film__scrim" aria-hidden="true" />
         <div className="bm-film__deck" ref={slot} />
       </div>
-      <article className="bm-chapter">
-        <div>
-          <p className="bm-chapter__kicker">Miami a Armenia, directo</p>
-          <h2 className="bm-chapter__title">Miami y Armenia, a 3 h 35 min.</h2>
-          <p className="bm-chapter__body">Baja despacio: el vuelo te lleva hasta tu silla.</p>
-        </div>
-      </article>
+      {/* primer tramo sin texto: solo el avión en vuelo */}
+      <div className="bm-chapter" aria-hidden="true" />
       <article className="bm-chapter">
         <div>
           <h2 className="bm-chapter__title">Un giro y lo ves desde arriba.</h2>
