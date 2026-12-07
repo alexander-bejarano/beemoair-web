@@ -14,7 +14,7 @@ export function Film({ onReserve }: { onReserve: () => void }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
     const mobile = window.matchMedia("(max-width: 760px)").matches;
-    const src = BASE + (mobile ? "media/film-mobile.mp4" : "media/film.mp4");
+    const src = BASE + (mobile ? "media/film-mobile.mp4?v=2" : "media/film.mp4?v=2");
     let url = "";
     let raf = 0;
     let alive = true;
@@ -59,8 +59,8 @@ export function Film({ onReserve }: { onReserve: () => void }) {
     <section ref={wrap} className="bm-film" aria-label="Recorrido por el avión">
       <div className="bm-film__stage">
         <picture>
-          <source media="(max-width: 760px)" srcSet={BASE + "media/film-mobile-poster.jpg"} />
-          <img className="bm-film__poster" src={BASE + "media/film-poster.jpg"} alt="" aria-hidden="true" />
+          <source media="(max-width: 760px)" srcSet={BASE + "media/film-mobile-poster.jpg?v=2"} />
+          <img className="bm-film__poster" src={BASE + "media/film-poster.jpg?v=2"} alt="" aria-hidden="true" />
         </picture>
         <video ref={video} className="bm-film__video" muted playsInline preload="auto" aria-hidden="true" />
         <div className="bm-film__scrim" aria-hidden="true" />
@@ -68,20 +68,20 @@ export function Film({ onReserve }: { onReserve: () => void }) {
       <article className="bm-chapter">
         <div>
           <p className="bm-chapter__kicker">Miami a Armenia, directo</p>
-          <h2 className="bm-chapter__title">Tu avión empieza como una promesa de papel.</h2>
-          <p className="bm-chapter__body">Baja despacio y míralo tomar forma.</p>
+          <h2 className="bm-chapter__title">Miami y Armenia, a 3 h 35 min.</h2>
+          <p className="bm-chapter__body">Baja despacio: el vuelo te lleva hasta tu silla.</p>
         </div>
       </article>
       <article className="bm-chapter">
         <div>
-          <h2 className="bm-chapter__title">En el hangar, listo para ti.</h2>
-          <p className="bm-chapter__body">Un Boeing 737 con 150 asientos: 12 en Business y 138 en economía.</p>
+          <h2 className="bm-chapter__title">Un giro y lo ves desde arriba.</h2>
+          <p className="bm-chapter__body">Nuestro Boeing 737 MAX, con 150 sillas.</p>
         </div>
       </article>
       <article className="bm-chapter">
         <div>
-          <h2 className="bm-chapter__title">Pasa adelante. Tu fila te espera.</h2>
-          <p className="bm-chapter__body">3 h 35 min de Miami a Armenia, sin escalas.</p>
+          <h2 className="bm-chapter__title">Se abre el techo. Escoge tu silla.</h2>
+          <p className="bm-chapter__body">12 en Business, adelante, y 138 en economía.</p>
           <a className="bm-film-cta" href="#reserva" onClick={onReserve}>
             <span>Reserva tu asiento</span>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
