@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Booking } from "./booking";
 import { Film, scrollToDeck } from "./film";
@@ -9,6 +9,12 @@ export function App() {
   const [deckOn, setDeckOn] = useState(false);
   const onDeck = useCallback((on: boolean) => setDeckOn(on), []);
   const reserve = () => scrollToDeck();
+  // un enlace a /cabina/#asientos abre directo en el avión
+  useEffect(() => {
+    if (!/[#&](asientos|reserva)/.test(window.location.hash)) return;
+    const t = window.setTimeout(() => scrollToDeck(false), 250);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <div className="bm-site" id="top">
       <header className="bm-nav">
