@@ -1,15 +1,14 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { Booking } from "./booking";
-import { Film } from "./film";
+import { Film, scrollToDeck } from "./film";
 import { Intro } from "./intro";
 
 export function App() {
-  const [enter, setEnter] = useState(0);
-  const reserve = () => {
-    document.getElementById("reserva")?.scrollIntoView({ behavior: "smooth" });
-    setEnter((n) => n + 1);
-  };
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  const [deckOn, setDeckOn] = useState(false);
+  const onDeck = useCallback((on: boolean) => setDeckOn(on), []);
+  const reserve = () => scrollToDeck();
   return (
     <div className="bm-site" id="top">
       <header className="bm-nav">
@@ -24,7 +23,7 @@ export function App() {
         </a>
         <a
           className="bm-nav__cta"
-          href="#reserva"
+          href="#asientos"
           onClick={(e) => {
             e.preventDefault();
             reserve();
@@ -36,12 +35,8 @@ export function App() {
       <Intro onSkip={reserve} />
       <main>
         <h1 className="bm-sr">Beemo Air: elige tu asiento en 3D y reserva el vuelo directo entre Miami y Armenia</h1>
-        <Film
-          onReserve={() => {
-            setEnter((n) => n + 1);
-          }}
-        />
-        <Booking enterSignal={enter} />
+        <Film onReserve={reserve} onDeck={onDeck} slot={setSlot} />
+        <Booking deckSlot={slot} deckOn={deckOn} />
       </main>
       <footer className="bm-foot">
         <p className="bm-wordmark bm-wordmark--sm">

@@ -51,7 +51,7 @@ export function PaperLogo() {
 }
 
 export function Intro({ onSkip }: { onSkip: () => void }) {
-  const [open, setOpen] = useState(() => !/[#&]reserva/.test(window.location.hash));
+  const [open, setOpen] = useState(() => !/[#&](reserva|asientos)/.test(window.location.hash));
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
