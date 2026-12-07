@@ -6,6 +6,7 @@ import { Intro } from "./intro";
 
 export function App() {
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  const [heroSlot, setHeroSlot] = useState<HTMLDivElement | null>(null);
   const [deckOn, setDeckOn] = useState(false);
   const onDeck = useCallback((on: boolean) => setDeckOn(on), []);
   const reserve = () => scrollToDeck();
@@ -41,8 +42,8 @@ export function App() {
       <Intro onSkip={reserve} />
       <main>
         <h1 className="bm-sr">Beemo Air: elige tu asiento en 3D y reserva el vuelo directo entre Miami y Armenia</h1>
-        <Film onReserve={reserve} onDeck={onDeck} slot={setSlot} />
-        <Booking deckSlot={slot} deckOn={deckOn} />
+        <Film onDeck={onDeck} slot={setSlot} heroSlot={setHeroSlot} />
+        <Booking deckSlot={slot} deckOn={deckOn} heroSlot={heroSlot} />
       </main>
       <footer className="bm-foot">
         <p className="bm-wordmark bm-wordmark--sm">

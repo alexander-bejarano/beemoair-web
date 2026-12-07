@@ -15,7 +15,7 @@ export function scrollToDeck(smooth = true) {
 const VEND = 0.8;
 const DON = 0.83;
 
-export function Film({ onReserve, onDeck, slot }: { onReserve: () => void; onDeck: (on: boolean) => void; slot: (el: HTMLDivElement | null) => void }) {
+export function Film({ onDeck, slot, heroSlot }: { onReserve?: () => void; onDeck: (on: boolean) => void; slot: (el: HTMLDivElement | null) => void; heroSlot: (el: HTMLDivElement | null) => void }) {
   const wrap = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 
@@ -29,6 +29,7 @@ export function Film({ onReserve, onDeck, slot }: { onReserve: () => void; onDec
       const r = sec.getBoundingClientRect();
       const span = sec.offsetHeight - window.innerHeight;
       const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      sec.dataset.hero = p < 0.05 ? "1" : "";
       const on = p >= DON && r.bottom > window.innerHeight * 0.5;
       if (on !== deck) {
         deck = on;
@@ -83,7 +84,7 @@ export function Film({ onReserve, onDeck, slot }: { onReserve: () => void; onDec
   }, [onDeck]);
 
   return (
-    <section ref={wrap} className="bm-film" aria-label="Recorrido por el avión">
+    <section ref={wrap} className="bm-film" data-hero="1" aria-label="Recorrido por el avión">
       <div className="bm-film__stage">
         <picture>
           <source media="(max-width: 760px)" srcSet={BASE + "media/film-mobile-poster.jpg?v=2"} />
@@ -91,6 +92,7 @@ export function Film({ onReserve, onDeck, slot }: { onReserve: () => void; onDec
         </picture>
         <video ref={video} className="bm-film__video" muted playsInline preload="auto" aria-hidden="true" />
         <div className="bm-film__scrim" aria-hidden="true" />
+        <div className="bm-film__hero" ref={heroSlot} />
         <div className="bm-film__deck" ref={slot} />
       </div>
       {/* primer tramo sin texto: solo el avión en vuelo */}
