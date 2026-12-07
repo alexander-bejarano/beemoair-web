@@ -95,31 +95,8 @@ export function Film({ onReserve, onDeck, slot }: { onReserve: () => void; onDec
       </div>
       {/* primer tramo sin texto: solo el avión en vuelo */}
       <div className="bm-chapter" aria-hidden="true" />
-      <article className="bm-chapter">
-        <div>
-          <h2 className="bm-chapter__title">Un giro y lo ves desde arriba.</h2>
-          <p className="bm-chapter__body">Nuestro Boeing 737 MAX, con 150 sillas.</p>
-        </div>
-      </article>
-      <article className="bm-chapter">
-        <div>
-          <h2 className="bm-chapter__title">Se abre el techo. Escoge tu silla.</h2>
-          <p className="bm-chapter__body">12 en Business, adelante, y 138 en economía.</p>
-          <a
-            className="bm-film-cta"
-            href="#asientos"
-            onClick={(e) => {
-              e.preventDefault();
-              onReserve();
-            }}
-          >
-            <span>Reserva tu asiento</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M12 4v14m0 0-6-6m6 6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
-            </svg>
-          </a>
-        </div>
-      </article>
+      <div className="bm-chapter" aria-hidden="true" />
+      <div className="bm-chapter" aria-hidden="true" />
       <div className="bm-film__hold" id="asientos" aria-hidden="true" />
     </section>
   );
