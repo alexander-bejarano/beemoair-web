@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/ventana-real.webp?v=1" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ventana-real.webp?v=2" fetchpriority="high">
 <link rel="stylesheet" href="assets/site.css?v=53">
 </head>
 <body>
@@ -374,7 +374,8 @@ const rr=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h
 
 /* ================= INTRO ARTWORK (original vector layers) ================= */
 const CX=800, CY=450;
-const outer=[615,198,370,504,170], mid=[648,236,304,428,138], hole=[664,252,272,396,124];
+// photo window: bezel 404x560 centred; wall opening hidden under the bezel; open glass below the shade (zoom target)
+const hole=[636,200,328,500,120], GLASS={x:663,y:432,w:274,h:231}, ZX=800, ZY=548;
 function cloud(x,y,s,o,c){return `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}" fill="${c}"><ellipse cx="0" cy="0" rx="120" ry="26"/><ellipse cx="-50" cy="-14" rx="60" ry="24"/><ellipse cx="40" cy="-18" rx="70" ry="28"/><ellipse cx="110" cy="-6" rx="50" ry="18"/></g>`}
 function cloudBand(seed){let s='';const r=(n)=>{seed=(seed*9301+49297)%233280;return seed/233280*n};
   for(let i=0;i<9;i++){s+=cloud(i*190+r(60),560+r(40),.7+r(.8),.35+r(.3),'#FBD3C0')}
@@ -410,10 +411,52 @@ $('#sky').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid s
   <use href="#bee" x="739" y="530" width="24" height="24" style="color:#B9F44D"/>
  </g></g></svg>`; $('#sky').after(wl);}
 $('#cabin').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <radialGradient id="g-wall" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#2A3B66"/><stop offset=".45" stop-color="#18264A"/><stop offset="1" stop-color="#0A1226"/></radialGradient>
+  <radialGradient id="g-spill" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F4A261" stop-opacity=".38"/><stop offset="1" stop-color="#F4A261" stop-opacity="0"/></radialGradient>
+  <filter id="f-drop" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="16"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="p-graf" width="560" height="440" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)">
+   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(26 92) rotate(-8)" font-family="Urbanist, sans-serif" font-weight="800" font-size="78" letter-spacing="-2">
+     <text x="5" y="5" fill="#B9F44D" fill-opacity=".55" stroke="none">beemo</text>
+     <text x="0" y="0" stroke="#FFFFFF" stroke-width="2.6">beemo</text>
+    </g>
+    <path d="M30 112c40 10 120 12 210-6" stroke="#B9F44D" stroke-width="3"/>
+    <path d="M70 116v22M118 118v34M176 114v18M214 108v26" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="70" cy="142" r="3.2" fill="#FFFFFF" stroke="none"/><circle cx="118" cy="156" r="3.6" fill="#FFFFFF" stroke="none"/><circle cx="176" cy="136" r="3" fill="#FFFFFF" stroke="none"/><circle cx="214" cy="138" r="3.2" fill="#FFFFFF" stroke="none"/>
+    <path d="M330 40l18 26 20-34 18 34 22-26-10 52h-58z" stroke="#B9F44D" stroke-width="3"/>
+    <path d="M340 106h58" stroke="#B9F44D" stroke-width="3"/>
+    <g transform="translate(300 196) skewX(-12) rotate(-6)" font-family="Urbanist, sans-serif" font-weight="800" font-size="54"><text stroke="#FFFFFF" stroke-width="2.4">305</text></g>
+    <path d="M392 176l12 10-12 10M404 186h-46" stroke="#FFFFFF" stroke-width="3"/>
+    <g transform="translate(430 166) rotate(14)" font-family="Urbanist, sans-serif" font-weight="800" font-size="30"><text fill="#B9F44D" fill-opacity=".9" stroke="none">AXM</text></g>
+    <path d="M470 60l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" stroke="#FFFFFF" stroke-width="2.4"/>
+    <path d="M60 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" stroke="#B9F44D" stroke-width="2.4"/>
+    <g transform="translate(120 250) rotate(-18)">
+     <ellipse cx="0" cy="0" rx="34" ry="22" stroke="#FFFFFF" stroke-width="2.8"/>
+     <path d="M-10 -21c3 12 3 30 0 42M8 -21c3 12 3 30 0 42" stroke="#FFFFFF" stroke-width="2.8"/>
+     <path d="M-6 -22c-22-40 18-52 22-18M6 -22c14-34 50-24 26 4" stroke="#B9F44D" stroke-width="2.8"/>
+     <path d="M34 0l14 0" stroke="#FFFFFF" stroke-width="2.8"/><circle cx="-40" cy="-2" r="6" stroke="#FFFFFF" stroke-width="2.6"/>
+    </g>
+    <path d="M200 300c30-30 70 20 100-8s70 10 96-10" stroke="#B9F44D" stroke-width="3"/>
+    <path d="M384 270l16 12-18 8" stroke="#B9F44D" stroke-width="3"/>
+    <g transform="translate(460 300) rotate(-24)"><ellipse rx="18" ry="26" stroke="#FFFFFF" stroke-width="2.8"/><path d="M0-24c-10 14 10 22 0 48" stroke="#FFFFFF" stroke-width="2.6"/></g>
+    <path d="M60 420c4-40 2-74-8-110M52 312c-24-6-40 4-50 20M52 312c-10-22-30-30-48-28M52 312c18-18 40-20 58-12M52 312c22-4 40 8 48 24M52 312c4-22 16-36 34-42" stroke="#FFFFFF" stroke-width="2.6"/>
+    <g transform="translate(150 382) skewX(-14) rotate(-4)" font-family="Urbanist, sans-serif" font-weight="800" font-size="40"><text stroke="#B9F44D" stroke-width="2.2">PA'L EJE</text></g>
+    <path d="M150 396c60 8 140 6 200-10" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="2 9"/>
+    <path d="M420 380c-10-18 14-30 22-12 8-18 32-6 22 12l-22 22z" stroke="#B9F44D" stroke-width="2.8"/>
+    <circle cx="250" cy="40" r="4" fill="#FFFFFF" stroke="none"/><circle cx="268" cy="30" r="2.4" fill="#FFFFFF" stroke="none"/><circle cx="262" cy="56" r="2" fill="#FFFFFF" stroke="none"/><circle cx="240" cy="22" r="1.6" fill="#FFFFFF" stroke="none"/>
+    <circle cx="520" cy="232" r="3.4" fill="#B9F44D" stroke="none"/><circle cx="536" cy="246" r="2" fill="#B9F44D" stroke="none"/><circle cx="508" cy="252" r="1.6" fill="#B9F44D" stroke="none"/>
+    <path d="M500 140c10-10 26-10 34 2" stroke="#FFFFFF" stroke-width="2.4"/>
+    <g transform="translate(250 252) rotate(8)" font-family="Urbanist, sans-serif" font-weight="700" font-size="20" letter-spacing="3"><text fill="#FFFFFF" stroke="none">QUINDÍO</text></g>
+   </g>
+  </pattern>
+  <clipPath id="c-wall"><path clip-rule="evenodd" d="M-2000 -2000H3600V2900H-2000Z ${rr(...hole)}"/></clipPath>
+ </defs>
  <g id="win"><g id="winK">
-  <path fill="#0A1226" fill-rule="evenodd" d="M-2000 -2000H3600V2900H-2000Z M1 1H1599V899H1Z"/>
-  <image href="assets/ventana-real.webp?v=1" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
-  <g class="graf"></g>
+  <path fill-rule="evenodd" fill="url(#g-wall)" d="M-2000 -2000H3600V2900H-2000Z ${rr(...hole)}"/>
+  <g class="graf" clip-path="url(#c-wall)" opacity=".13" aria-hidden="true"><rect x="-2000" y="-2000" width="5600" height="4900" fill="url(#p-graf)"/></g>
+  <ellipse cx="${CX}" cy="${CY+20}" rx="340" ry="400" fill="url(#g-spill)"/>
+  <image href="assets/ventana-real.webp?v=2" x="598.5" y="170" width="403.8" height="560.2" preserveAspectRatio="none" filter="url(#f-drop)"/>
  </g></g>
 </svg>`;
 
@@ -426,7 +469,7 @@ function layoutIntro(){
   // window is drawn 10% larger than the base art; on tight portrait screens shrink back toward 1.0 so the headline still fits
   let K=1.1, side, wl, wt, wb, top, bot, fsS;
   for(;K>=0.999;K-=.02){
-    wl=vw/2-188*K*s; wt=vh/2-272*K*s; wb=vh/2+272*K*s;
+    wl=vw/2-196*K*s; wt=vh/2-280*K*s; wb=vh/2+280*K*s;
     side=(wl-pad-24)>=170;
     if(side) break;
     top=wt-76; bot=(vh-22-cueH)-wb-8;
@@ -435,13 +478,13 @@ function layoutIntro(){
   }
   K=Math.max(1,K);
   $('#winK').setAttribute('transform',`translate(${CX} ${CY}) scale(${K}) translate(${-CX} ${-CY})`);
-  wl=vw/2-188*K*s; wt=vh/2-272*K*s; wb=vh/2+272*K*s;
+  wl=vw/2-196*K*s; wt=vh/2-280*K*s; wb=vh/2+280*K*s;
   // brand sized to sit fully inside the window opening (hole = 272 x 396 base units)
   bl.style.fontSize='100px';
-  const ratio=wm.offsetWidth/100, fit=Math.min(272*K*s*.8/ratio, 396*K*s*.42/(wm.offsetHeight/100));
+  const ratio=wm.offsetWidth/100, fit=Math.min(GLASS.w*K*s*.78/ratio, GLASS.h*K*s*.55/(wm.offsetHeight/100));
   bl.style.fontSize=fit+'px'; window.__logoFont=fit;
-  // centre on the window opening
-  window.__ly=0; bl.style.top=`calc(50% + ${window.__ly}px)`;
+  // centre on the open glass below the shade
+  window.__ly=(ZY-CY)*K*s; bl.style.top=`calc(50% + ${window.__ly}px)`;
   const box=wl-pad-24;
   st.setProperty('--pad',pad+'px');
   st.setProperty('--cueTop',(wb+Math.max(8,(vh-wb-cueH)/2))+'px');
@@ -484,7 +527,7 @@ function buildTimeline(){
     onUpdate:s=>{after.classList.toggle('live',s.progress>.97); if(window.__clouds){ s.progress>0.002 ? window.__clouds.pause() : window.__clouds.resume() } nav.classList.toggle('solid',s.progress>=.999)},
     onLeave:()=>nav.classList.add('solid'), onEnterBack:()=>nav.classList.remove('solid')
   }});
-  (isSafari? tl.to('#cabin',{scale:11,transformOrigin:'50% 50%',force3D:true,duration:10,ease:'power2.in'},0) : tl.to('#win',{scale:11,svgOrigin:`${CX} ${CY}`,duration:10,ease:'power2.in'},0))
+  (isSafari? tl.to('#cabin',{scale:11,transformOrigin:()=>`50% calc(50% + ${window.__ly||0}px)`,force3D:true,duration:10,ease:'power2.in'},0) : tl.to('#win',{scale:11,svgOrigin:`${ZX} ${ZY}`,duration:10,ease:'power2.in'},0))
     .to('#sky',{scale:1.18,transformOrigin:'50% 50%',force3D:true,duration:10,ease:'power1.in'},0)
     .to('#wing',{x:700,y:620,duration:9,ease:'power2.in'},0)
     .to('#copy',{scale:4,opacity:0,force3D:'auto',duration:7,ease:'power2.in'},0)
