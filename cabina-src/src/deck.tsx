@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
+import { PriceCalendar, fromPrice } from "./calendar";
 import { boarding, cityOf, fmtDay, fmtLong } from "./hud";
 import { BIZ_ROWS, FAM, FAMS, ZONE, cabinOk, r2, seatKind, seatPrice, usd } from "./model";
 import type { Fam, Flight, Seat } from "./model";
@@ -77,6 +78,7 @@ export function Deck(p: DeckProps) {
   const [bizHot, setBizHot] = useState(false);
   const [open, setOpen] = useState<Seat | null>(null);
   const [barOpen, setBarOpen] = useState(false);
+  const [calOpen, setCalOpen] = useState(false);
   const [flash, setFlash] = useState("");
   const coarse = useMemo(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches, []);
   const reduced = useMemo(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
@@ -133,6 +135,7 @@ export function Deck(p: DeckProps) {
   const resetCam = () => setCam({ k: 1, fx: FW / 2, fy: FH / 2 });
 
   const famPrice = out ? out.prices[fam] : 0;
+  const fpDay = out ? fromPrice(out, pax) : null;
   const tax = out ? out.tax : 109.75;
   const priceOf = (s: Seat, f: Fam = fam) => (out ? r2(out.prices[f] + seatPrice(f, s.row)) : 0);
   const bizFree = seats.filter((s) => s.row <= BIZ_ROWS && !taken.has(s.id)).length;
@@ -229,39 +232,64 @@ export function Deck(p: DeckProps) {
           <b>Cambiar</b>
         </button>
         <div className="bm-deck__barbody">
-          <div className="bm-deck__row">
-            <div className="bm-seg bm-seg--sm" role="group" aria-label="Ruta">
-              {[p.route.startsWith("MIA") ? p.route : p.route.split("-").reverse().join("-"), p.route.startsWith("MIA") ? p.route.split("-").reverse().join("-") : p.route].map((r) => (
-                <button key={r} type="button" aria-pressed={p.route === r} onClick={() => p.setRoute(r)}>
-                  {r.replace("-", " → ")}
-                </button>
-              ))}
-            </div>
-            <label className="bm-deck__date">
-              <span className="bm-sr">Fecha del vuelo</span>
-              <select value={p.outDate ?? ""} onChange={(e) => p.setOutDate(e.target.value)} disabled={!p.outs?.length}>
-                {(p.outs ?? []).map((f) => (
-                  <option key={f.date} value={f.date}>
-                    {fmtDay(f.date)} · {f.dep}
+          <div className="bm-deck__grid">
+            <label className="bm-hs__field">
+              <span className="bm-hs__lbl">Ruta</span>
+              <select value={p.route} onChange={(e) => p.setRoute(e.target.value)}>
+                {[p.route, p.route.split("-").reverse().join("-")].map((r) => (
+                  <option key={r} value={r}>
+                    {r.replace("-", " → ")}
                   </option>
                 ))}
               </select>
+              <span className="bm-hs__sub">{out ? `${cityOf(o)} a ${cityOf(d)} · ${out.no} · ${out.dep}` : " "}</span>
             </label>
-            <div className="bm-stepper bm-stepper--sm" role="group" aria-label="Pasajeros">
-              <button type="button" aria-label="Quitar un pasajero" onClick={() => p.setPax(Math.max(1, pax - 1))}>
-                −
+            <div className="bm-hs__field">
+              <span className="bm-hs__lbl" id="bm-dk-date">
+                Fecha
+              </span>
+              <button
+                type="button"
+                className="bm-hs__btn"
+                aria-labelledby="bm-dk-date"
+                aria-expanded={calOpen}
+                disabled={!p.outs?.length}
+                onClick={() => setCalOpen((v) => !v)}
+              >
+                {p.outDate ? fmtDay(p.outDate) : "Buscando…"}
               </button>
-              <output aria-live="polite">
-                {pax} {pax === 1 ? "pasajero" : "pasajeros"}
-              </output>
-              <button type="button" aria-label="Agregar un pasajero" onClick={() => p.setPax(Math.min(6, pax + 1))}>
-                +
-              </button>
+              <span className="bm-hs__sub bm-hs__price">{fpDay ? `desde ${usd(fpDay.price)}` : out ? "Agotado" : " "}</span>
+            </div>
+            <div className="bm-hs__field">
+              <span className="bm-hs__lbl" id="bm-dk-pax">
+                Pasajeros
+              </span>
+              <div className="bm-hs__pax" role="group" aria-labelledby="bm-dk-pax">
+                <button type="button" aria-label="Quitar un pasajero" onClick={() => p.setPax(Math.max(1, pax - 1))} disabled={pax <= 1}>
+                  −
+                </button>
+                <output aria-live="polite">{pax}</output>
+                <button type="button" aria-label="Agregar un pasajero" onClick={() => p.setPax(Math.min(6, pax + 1))} disabled={pax >= 6}>
+                  +
+                </button>
+              </div>
+              <span className="bm-hs__sub">{pax === 1 ? "adulto" : "adultos"}</span>
             </div>
             <button type="button" className="bm-deck__best" onClick={p.onBest} disabled={!out}>
-              Mejor disponible
+              <span>Mejor disponible</span>
+              <small>sillas juntas al mejor precio</small>
             </button>
           </div>
+          {calOpen && p.outs?.length ? (
+            <PriceCalendar
+              label="Fecha"
+              flights={p.outs}
+              selected={p.outDate}
+              pax={pax}
+              onPick={p.setOutDate}
+              onClose={() => setCalOpen(false)}
+            />
+          ) : null}
           <div className="bm-deck__fams" role="radiogroup" aria-label="Tarifa">
             {FAMS.map((f) => {
               const left = out ? out.left[f.key] : 0;
@@ -279,6 +307,7 @@ export function Deck(p: DeckProps) {
                 >
                   <b>{f.name}</b>
                   <span>{out ? usd(out.prices[f.key]) : "--"}</span>
+                  <small>{!out ? " " : left < pax ? "Agotada" : left <= 10 ? `Quedan ${left}` : f.key === "bc" ? "Business" : "Economía"}</small>
                 </button>
               );
             })}
