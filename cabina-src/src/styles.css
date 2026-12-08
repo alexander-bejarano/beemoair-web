@@ -2642,3 +2642,165 @@ a {
 .bm-hs__field[data-off] .bm-hs__btn--add {
   color: var(--bm-lime);
 }
+
+/* ===== Tarjeta de tarifas sobre el avión, con el mismo diseño del buscador ===== */
+.bm-deck__bar {
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(19, 36, 61, 0.92), rgba(11, 24, 42, 0.94));
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(233, 238, 245, 0.16);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.bm-deck__bar::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--bm-lime), transparent);
+}
+.bm-deck__barbody {
+  position: relative;
+  gap: 8px;
+  padding: 14px 14px 10px;
+}
+.bm-deck__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.bm-deck__best {
+  margin: 0;
+  height: 70px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--bm-lime);
+  background: rgba(185, 227, 49, 0.1);
+  color: var(--bm-lime);
+  font-family: var(--bm-display);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.bm-deck__best small {
+  font-family: var(--bm-body);
+  font-weight: 500;
+  font-size: 0.72rem;
+  color: var(--bm-cloud);
+}
+.bm-deck__best:hover:not(:disabled) {
+  background: rgba(185, 227, 49, 0.2);
+}
+.bm-deck__fams {
+  gap: 8px;
+}
+.bm-deck__fams button {
+  height: 64px;
+  justify-content: center;
+  gap: 0;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--bm-line);
+  background: rgba(255, 255, 255, 0.05);
+  transition: border-color 0.15s, background 0.15s;
+}
+.bm-deck__fams button:hover:not(:disabled) {
+  border-color: rgba(185, 227, 49, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+.bm-deck__fams b {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--bm-muted);
+}
+.bm-deck__fams span {
+  font-size: 1.02rem;
+}
+.bm-deck__fams small {
+  font-size: 0.68rem;
+  color: var(--bm-muted);
+}
+.bm-deck__fams [aria-checked="true"] {
+  background: var(--bm-lime);
+  border-color: var(--bm-lime);
+  box-shadow: 0 10px 30px rgba(185, 227, 49, 0.22);
+}
+.bm-deck__fams [aria-checked="true"] b,
+.bm-deck__fams [aria-checked="true"] small {
+  color: #33421a;
+}
+.bm-deck__fine {
+  margin: 2px 2px 0;
+}
+/* el calendario abre hacia abajo desde esta tarjeta */
+.bm-deck__bar .bm-cal {
+  top: calc(100% + 10px);
+  bottom: auto;
+  left: 14px;
+  right: auto;
+}
+@media (max-width: 1100px) {
+  .bm-deck__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bm-deck__fams {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .bm-deck__bar {
+    border-radius: 18px;
+  }
+  .bm-deck__barbody {
+    padding: 10px;
+    gap: 6px;
+  }
+  .bm-deck__grid {
+    gap: 6px;
+  }
+  .bm-deck__grid .bm-hs__field,
+  .bm-deck__best {
+    height: 58px;
+    padding: 0 12px;
+  }
+  .bm-deck__fams {
+    gap: 6px;
+  }
+  .bm-deck__fams button {
+    height: 56px;
+    padding: 0 10px;
+  }
+  .bm-deck__bar .bm-cal {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+}
+.bm-deck__bar {
+  z-index: 5;
+}
+@media (max-width: 760px) {
+  .bm-deck__bar .bm-cal {
+    position: absolute;
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: calc(100dvh - 250px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .bm-deck__best small {
+    display: none;
+  }
+}
