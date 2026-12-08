@@ -3,12 +3,44 @@ import { useEffect, useRef } from "react";
 const BASE = import.meta.env.BASE_URL;
 
 /** Película que avanza con el scroll: la toma de 15 s se recorre adelante y atrás. */
-/** Lleva la página al final de la película, donde el avión queda quieto para escoger silla. */
+let autoScroll = 0;
+/**
+ * Lleva la página al final de la película, donde el avión queda quieto para escoger silla.
+ * Con smooth, recorre la película en unos segundos para que se vea el vuelo; se detiene si la
+ * persona toca, usa la rueda o el teclado.
+ */
 export function scrollToDeck(smooth = true) {
   const f = document.querySelector<HTMLElement>(".bm-film");
   if (!f) return;
-  const top = f.getBoundingClientRect().top + window.scrollY + f.offsetHeight - window.innerHeight;
-  window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+  const target = f.getBoundingClientRect().top + window.scrollY + f.offsetHeight - window.innerHeight;
+  cancelAnimationFrame(autoScroll);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start = window.scrollY;
+  const dist = target - start;
+  if (!smooth || reduced || Math.abs(dist) < 4) {
+    window.scrollTo({ top: target, behavior: "instant" });
+    return;
+  }
+  // más lejos, más tiempo, entre 1,2 y 6,5 segundos
+  const dur = Math.min(6500, Math.max(1200, (Math.abs(dist) / window.innerHeight) * 950));
+  const t0 = performance.now();
+  const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+  const stop = () => {
+    cancelAnimationFrame(autoScroll);
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("touchstart", stop);
+    window.removeEventListener("keydown", stop);
+  };
+  window.addEventListener("wheel", stop, { passive: true });
+  window.addEventListener("touchstart", stop, { passive: true });
+  window.addEventListener("keydown", stop);
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / dur);
+    window.scrollTo({ top: start + dist * ease(k), behavior: "instant" });
+    if (k < 1) autoScroll = requestAnimationFrame(step);
+    else stop();
+  };
+  autoScroll = requestAnimationFrame(step);
 }
 
 // La película avanza hasta VEND del recorrido; desde DON el cuadro final se vuelve el mapa de sillas.
