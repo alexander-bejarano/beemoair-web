@@ -27,7 +27,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hero-ventana.webp?v=1" fetchpriority="high">
-<link rel="preload" as="image" href="assets/hero-vista.webp?v=1">
 <link rel="stylesheet" href="assets/site.css?v=53">
 </head>
 <body>
@@ -384,7 +383,33 @@ function cloudBand(seed){let s='';const r=(n)=>{seed=(seed*9301+49297)%233280;re
   for(let i=0;i<8;i++){s+=cloud(i*210+r(60),700+r(80),1+r(.8),.55,'#3F3870')}
   return s}
 const band=cloudBand(7);
-$('#sky').innerHTML=`<img src="assets/hero-vista.webp?v=1" alt="" aria-hidden="true" decoding="async">`;
+$('#sky').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#1C1B45"/><stop offset=".32" stop-color="#43397A"/><stop offset=".52" stop-color="#9A5F8E"/>
+   <stop offset=".64" stop-color="#E58F86"/><stop offset=".71" stop-color="#F7B979"/><stop offset=".75" stop-color="#FFE0AE"/>
+   <stop offset=".78" stop-color="#7C5E8E"/><stop offset="1" stop-color="#2A2656"/></linearGradient>
+  <radialGradient id="g-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".95"/><stop offset=".25" stop-color="#FFD39A" stop-opacity=".6"/><stop offset="1" stop-color="#F4A261" stop-opacity="0"/></radialGradient>
+  <filter id="f-soft" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/></filter>
+  <linearGradient id="g-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F5FA"/><stop offset="1" stop-color="#A9B3C7"/></linearGradient>
+ </defs>
+ <g id="skyG">
+  <rect x="-400" y="-300" width="2400" height="1500" fill="url(#g-sky)"/>
+  <ellipse cx="760" cy="672" rx="420" ry="190" fill="url(#g-sun)"/>
+  <g filter="url(#f-soft)"><g id="clouds"><g>${band}</g><g transform="translate(1700 0)">${band}</g></g></g>
+ </g>
+
+</svg>`;
+
+{const wl=document.createElement('div'); wl.className='layer'; wl.id='wingL'; wl.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-wing2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F5FA"/><stop offset="1" stop-color="#A9B3C7"/></linearGradient></defs> <g id="wing"><g transform="translate(60 30)">
+  <path d="M1180 690 L772 580 L738 602 L1180 800 Z" fill="url(#g-wing2)"/>
+  <path d="M1180 690 L772 580" stroke="#FFFFFF" stroke-width="3" opacity=".85"/>
+  <path d="M1180 770 L745 597" stroke="#7F8AA3" stroke-width="1.5" opacity=".45"/>
+  <path d="M738 602 L772 580 C768 552 762 522 757 496 L741 500 C737 530 736 566 738 602 Z" fill="#101B36"/>
+  <path d="M772 580 C768 552 762 522 757 496" fill="none" stroke="#B9F44D" stroke-width="4" stroke-linecap="round"/>
+  <path d="M738 602 L772 580" stroke="#B9F44D" stroke-width="2" opacity=".6"/>
+  <use href="#bee" x="739" y="530" width="24" height="24" style="color:#B9F44D"/>
+ </g></g></svg>`; $('#sky').after(wl);}
 
 
 $('#cabin').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -496,7 +521,8 @@ function buildTimeline(){
     onLeave:()=>nav.classList.add('solid'), onEnterBack:()=>nav.classList.remove('solid')
   }});
   (isSafari? tl.to('#cabin',{scale:11,transformOrigin:()=>`50% calc(50% + ${window.__ly||0}px)`,force3D:true,duration:10,ease:'power2.in'},0) : tl.to('#win',{scale:11,svgOrigin:`${ZX} ${ZY}`,duration:10,ease:'power2.in'},0))
-    .fromTo('#sky',{scale:()=>window.__sky0||.7},{scale:1,transformOrigin:'50% 50%',force3D:true,duration:4,ease:'none'},0)
+    .to('#sky',{scale:1.18,transformOrigin:'50% 50%',force3D:true,duration:10,ease:'power1.in'},0)
+    .to('#wing',{x:700,y:620,duration:9,ease:'power2.in'},0)
     .to('#copy',{scale:4,opacity:0,force3D:'auto',duration:7,ease:'power2.in'},0)
     .to('#cue',{opacity:0,duration:1},0)
     .to(big,{x:()=>logoTarget().x,y:()=>logoTarget().y,scale:()=>logoTarget().scale,duration:8,ease:'power2.inOut'},1.5)
@@ -511,6 +537,7 @@ function reveal(){
   buildTimeline();
   if(reduce){ $('#reveal').style.opacity=1; return; }
   gsap.to('#reveal',{opacity:1,duration:1.4,ease:'power2.out',delay:.9});
+  window.__clouds=gsap.to('#clouds',{x:-1700,duration:60,ease:'none',repeat:-1});
 }
 (document.fonts? document.fonts.ready : Promise.resolve()).then(reveal);
 /* auto-complete the intro: once the visitor starts scrolling inside it, finish the trip */
