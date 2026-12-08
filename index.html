@@ -26,7 +26,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/ventana-real.webp?v=3" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero-cabina.webp?v=1" media="(min-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero-cabina-m.webp?v=1" media="(max-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero-vista.webp?v=1">
 <link rel="stylesheet" href="assets/site.css?v=53">
 </head>
 <body>
@@ -372,123 +374,36 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NS='http://www.w3.org/2000/svg';
 const rr=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
 
-/* ================= INTRO ARTWORK (original vector layers) ================= */
-const CX=800, CY=450;
-// photo window: bezel 404x560 centred; wall opening hidden under the bezel; open glass below the shade (zoom target)
-const hole=[636,200,328,500,120], GLASS={x:663,y:432,w:274,h:231}, ZX=800, ZY=548;
-function cloud(x,y,s,o,c){return `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}" fill="${c}"><ellipse cx="0" cy="0" rx="120" ry="26"/><ellipse cx="-50" cy="-14" rx="60" ry="24"/><ellipse cx="40" cy="-18" rx="70" ry="28"/><ellipse cx="110" cy="-6" rx="50" ry="18"/></g>`}
-function cloudBand(seed){let s='';const r=(n)=>{seed=(seed*9301+49297)%233280;return seed/233280*n};
-  for(let i=0;i<9;i++){s+=cloud(i*190+r(60),560+r(40),.7+r(.8),.35+r(.3),'#FBD3C0')}
-  for(let i=0;i<7;i++){s+=cloud(i*240+r(80),230+r(120),.6+r(.6),.18+r(.18),'#E7A9B8')}
-  for(let i=0;i<8;i++){s+=cloud(i*210+r(60),700+r(80),1+r(.8),.55,'#3F3870')}
-  return s}
-const band=cloudBand(7);
-$('#sky').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <defs>
-  <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
-   <stop offset="0" stop-color="#1C1B45"/><stop offset=".32" stop-color="#43397A"/><stop offset=".52" stop-color="#9A5F8E"/>
-   <stop offset=".64" stop-color="#E58F86"/><stop offset=".71" stop-color="#F7B979"/><stop offset=".75" stop-color="#FFE0AE"/>
-   <stop offset=".78" stop-color="#7C5E8E"/><stop offset="1" stop-color="#2A2656"/></linearGradient>
-  <radialGradient id="g-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".95"/><stop offset=".25" stop-color="#FFD39A" stop-opacity=".6"/><stop offset="1" stop-color="#F4A261" stop-opacity="0"/></radialGradient>
-  <filter id="f-soft" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/></filter>
-  <linearGradient id="g-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F5FA"/><stop offset="1" stop-color="#A9B3C7"/></linearGradient>
- </defs>
- <g id="skyG">
-  <rect x="-400" y="-300" width="2400" height="1500" fill="url(#g-sky)"/>
-  <ellipse cx="760" cy="672" rx="420" ry="190" fill="url(#g-sun)"/>
-  <g filter="url(#f-soft)"><g id="clouds"><g>${band}</g><g transform="translate(1700 0)">${band}</g></g></g>
- </g>
-
-</svg>`;
-
-{const wl=document.createElement('div'); wl.className='layer'; wl.id='wingL'; wl.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-wing2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F5FA"/><stop offset="1" stop-color="#A9B3C7"/></linearGradient></defs> <g id="wing"><g transform="translate(60 30)">
-  <path d="M1180 690 L772 580 L738 602 L1180 800 Z" fill="url(#g-wing2)"/>
-  <path d="M1180 690 L772 580" stroke="#FFFFFF" stroke-width="3" opacity=".85"/>
-  <path d="M1180 770 L745 597" stroke="#7F8AA3" stroke-width="1.5" opacity=".45"/>
-  <path d="M738 602 L772 580 C768 552 762 522 757 496 L741 500 C737 530 736 566 738 602 Z" fill="#101B36"/>
-  <path d="M772 580 C768 552 762 522 757 496" fill="none" stroke="#B9F44D" stroke-width="4" stroke-linecap="round"/>
-  <path d="M738 602 L772 580" stroke="#B9F44D" stroke-width="2" opacity=".6"/>
-  <use href="#bee" x="739" y="530" width="24" height="24" style="color:#B9F44D"/>
- </g></g></svg>`; $('#sky').after(wl);}
-$('#cabin').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <defs>
-  <radialGradient id="g-wall" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#2A3B66"/><stop offset=".45" stop-color="#18264A"/><stop offset="1" stop-color="#0A1226"/></radialGradient>
-  <radialGradient id="g-spill" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F4A261" stop-opacity=".38"/><stop offset="1" stop-color="#F4A261" stop-opacity="0"/></radialGradient>
-  <filter id="f-drop" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="16"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <pattern id="p-graf" width="560" height="440" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)">
-   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(26 92) rotate(-8)" font-family="Urbanist, sans-serif" font-weight="800" font-size="78" letter-spacing="-2">
-     <text x="5" y="5" fill="#B9F44D" fill-opacity=".55" stroke="none">beemo</text>
-     <text x="0" y="0" stroke="#FFFFFF" stroke-width="2.6">beemo</text>
-    </g>
-    <path d="M30 112c40 10 120 12 210-6" stroke="#B9F44D" stroke-width="3"/>
-    <path d="M70 116v22M118 118v34M176 114v18M214 108v26" stroke="#FFFFFF" stroke-width="3"/>
-    <circle cx="70" cy="142" r="3.2" fill="#FFFFFF" stroke="none"/><circle cx="118" cy="156" r="3.6" fill="#FFFFFF" stroke="none"/><circle cx="176" cy="136" r="3" fill="#FFFFFF" stroke="none"/><circle cx="214" cy="138" r="3.2" fill="#FFFFFF" stroke="none"/>
-    <path d="M330 40l18 26 20-34 18 34 22-26-10 52h-58z" stroke="#B9F44D" stroke-width="3"/>
-    <path d="M340 106h58" stroke="#B9F44D" stroke-width="3"/>
-    <g transform="translate(300 196) skewX(-12) rotate(-6)" font-family="Urbanist, sans-serif" font-weight="800" font-size="54"><text stroke="#FFFFFF" stroke-width="2.4">305</text></g>
-    <path d="M392 176l12 10-12 10M404 186h-46" stroke="#FFFFFF" stroke-width="3"/>
-    <g transform="translate(430 166) rotate(14)" font-family="Urbanist, sans-serif" font-weight="800" font-size="30"><text fill="#B9F44D" fill-opacity=".9" stroke="none">AXM</text></g>
-    <path d="M470 60l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" stroke="#FFFFFF" stroke-width="2.4"/>
-    <path d="M60 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" stroke="#B9F44D" stroke-width="2.4"/>
-    <g transform="translate(120 250) rotate(-18)">
-     <ellipse cx="0" cy="0" rx="34" ry="22" stroke="#FFFFFF" stroke-width="2.8"/>
-     <path d="M-10 -21c3 12 3 30 0 42M8 -21c3 12 3 30 0 42" stroke="#FFFFFF" stroke-width="2.8"/>
-     <path d="M-6 -22c-22-40 18-52 22-18M6 -22c14-34 50-24 26 4" stroke="#B9F44D" stroke-width="2.8"/>
-     <path d="M34 0l14 0" stroke="#FFFFFF" stroke-width="2.8"/><circle cx="-40" cy="-2" r="6" stroke="#FFFFFF" stroke-width="2.6"/>
-    </g>
-    <path d="M200 300c30-30 70 20 100-8s70 10 96-10" stroke="#B9F44D" stroke-width="3"/>
-    <path d="M384 270l16 12-18 8" stroke="#B9F44D" stroke-width="3"/>
-    <g transform="translate(460 300) rotate(-24)"><ellipse rx="18" ry="26" stroke="#FFFFFF" stroke-width="2.8"/><path d="M0-24c-10 14 10 22 0 48" stroke="#FFFFFF" stroke-width="2.6"/></g>
-    <path d="M60 420c4-40 2-74-8-110M52 312c-24-6-40 4-50 20M52 312c-10-22-30-30-48-28M52 312c18-18 40-20 58-12M52 312c22-4 40 8 48 24M52 312c4-22 16-36 34-42" stroke="#FFFFFF" stroke-width="2.6"/>
-    <g transform="translate(150 382) skewX(-14) rotate(-4)" font-family="Urbanist, sans-serif" font-weight="800" font-size="40"><text stroke="#B9F44D" stroke-width="2.2">PA'L EJE</text></g>
-    <path d="M150 396c60 8 140 6 200-10" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="2 9"/>
-    <path d="M420 380c-10-18 14-30 22-12 8-18 32-6 22 12l-22 22z" stroke="#B9F44D" stroke-width="2.8"/>
-    <circle cx="250" cy="40" r="4" fill="#FFFFFF" stroke="none"/><circle cx="268" cy="30" r="2.4" fill="#FFFFFF" stroke="none"/><circle cx="262" cy="56" r="2" fill="#FFFFFF" stroke="none"/><circle cx="240" cy="22" r="1.6" fill="#FFFFFF" stroke="none"/>
-    <circle cx="520" cy="232" r="3.4" fill="#B9F44D" stroke="none"/><circle cx="536" cy="246" r="2" fill="#B9F44D" stroke="none"/><circle cx="508" cy="252" r="1.6" fill="#B9F44D" stroke="none"/>
-    <path d="M500 140c10-10 26-10 34 2" stroke="#FFFFFF" stroke-width="2.4"/>
-    <g transform="translate(250 252) rotate(8)" font-family="Urbanist, sans-serif" font-weight="700" font-size="20" letter-spacing="3"><text fill="#FFFFFF" stroke="none">QUINDÍO</text></g>
-   </g>
-  </pattern>
-  <clipPath id="c-wall"><path clip-rule="evenodd" d="M-2000 -2000H3600V2900H-2000Z ${rr(...hole)}"/></clipPath>
- </defs>
- <g id="win"><g id="winK">
-  <path fill-rule="evenodd" fill="url(#g-wall)" d="M-2000 -2000H3600V2900H-2000Z ${rr(...hole)}"/>
-  <g class="graf" clip-path="url(#c-wall)" opacity=".13" aria-hidden="true"><rect x="-2000" y="-2000" width="5600" height="4900" fill="url(#p-graf)"/></g>
-  <ellipse cx="${CX}" cy="${CY+20}" rx="340" ry="400" fill="url(#g-spill)"/>
-  <image href="assets/ventana-real.webp?v=3" x="598.5" y="170" width="403.8" height="560.2" preserveAspectRatio="none" filter="url(#f-drop)"/>
- </g></g>
-</svg>`;
+/* ================= INTRO ARTWORK (Higgsfield photos: cabin with the glass cut out, outside view behind) ================= */
+// units = image pixels; glass/frame = [x0,y0,x1,y1]
+const SCENES={
+  wide:{cls:'wide',src:'assets/hero-cabina.webp?v=1',W:1344,H:752,align:'xMidYMid',glass:[474,62,944,583],frame:[410,0,995,655]},
+  tall:{cls:'tall',src:'assets/hero-cabina-m.webp?v=1',W:752,H:1344,align:'xMidYMin',glass:[112,220,639,773],frame:[38,115,712,850]}
+};
+const tallMQ=window.matchMedia('(max-aspect-ratio: 9/10)');
+const sceneFor=()=>tallMQ.matches?SCENES.tall:SCENES.wide;
+$('#sky').innerHTML=`<img src="assets/hero-vista.webp?v=1" alt="" aria-hidden="true" decoding="async">`;
+$('#cabin').innerHTML=Object.values(SCENES).map(c=>`<svg class="${c.cls}" viewBox="0 0 ${c.W} ${c.H}" preserveAspectRatio="${c.align} slice" aria-hidden="true"><image href="${c.src}" x="0" y="0" width="${c.W}" height="${c.H}" preserveAspectRatio="none"/></svg>`).join('');
 
 /* ================= RESPONSIVE INTRO LAYOUT ================= */
 function layoutIntro(){
-  const vw=window.innerWidth, vh=window.innerHeight, I=$('#intro'), st=I.style;
-  const s=Math.max(vw/1600,vh/900), pad=Math.max(20,vw*.05);
-  const cueH=vh<=500?56:84;
+  const vw=window.innerWidth, vh=window.innerHeight, I=$('#intro'), st=I.style, SC=sceneFor();
+  const s=Math.max(vw/SC.W,vh/SC.H), ox=(vw-SC.W*s)/2, oy=SC.align==='xMidYMin'?0:(vh-SC.H*s)/2, X=u=>ox+u*s, Y=u=>oy+u*s;
+  const pad=Math.max(20,vw*.05), cueH=vh<=500?56:84;
+  const [gx0,gy0,gx1,gy1]=SC.glass, [fx0,fy0,fx1,fy1]=SC.frame;
+  const gcx=X((gx0+gx1)/2), gcy=Y((gy0+gy1)/2), gw=(gx1-gx0)*s, gh=(gy1-gy0)*s;
+  window.__lx=gcx-vw/2; window.__ly=gcy-vh/2;
+  // brand sized to sit inside the glass, centred on it
   const bl=$('#bigLogo'), wm=bl.querySelector('.wordmark');
-  // window is drawn 10% larger than the base art; on tight portrait screens shrink back toward 1.0 so the headline still fits
-  let K=1.1, side, wl, wt, wb, top, bot, fsS;
-  for(;K>=0.999;K-=.02){
-    wl=vw/2-196*K*s; wt=vh/2-280*K*s; wb=vh/2+280*K*s;
-    side=(wl-pad-24)>=170;
-    if(side) break;
-    top=wt-76; bot=(vh-22-cueH)-wb-8;
-    fsS=Math.min(56,vw*.11,top/2.15,bot/2.15);
-    if(fsS>=26) break;
-  }
-  K=Math.max(1,K);
-  $('#winK').setAttribute('transform',`translate(${CX} ${CY}) scale(${K}) translate(${-CX} ${-CY})`);
-  wl=vw/2-196*K*s; wt=vh/2-280*K*s; wb=vh/2+280*K*s;
-  // brand sized to sit fully inside the window opening (hole = 272 x 396 base units)
   bl.style.fontSize='100px';
-  const ratio=wm.offsetWidth/100, fit=Math.min(GLASS.w*K*s*.78/ratio, GLASS.h*K*s*.55/(wm.offsetHeight/100));
+  const fit=Math.min(gw*.58/(wm.offsetWidth/100), gh*.3/(wm.offsetHeight/100));
   bl.style.fontSize=fit+'px'; window.__logoFont=fit;
-  // centre on the open glass below the shade
-  window.__ly=(ZY-CY)*K*s; bl.style.top=`calc(50% + ${window.__ly}px)`;
-  const box=wl-pad-24;
+  bl.style.left=`calc(50% + ${window.__lx}px)`; bl.style.top=`calc(50% + ${window.__ly}px)`;
+  const wl=X(fx0), wr=X(fx1), wt=Y(fy0), wb=Y(fy1);
   st.setProperty('--pad',pad+'px');
-  st.setProperty('--cueTop',(wb+Math.max(8,(vh-wb-cueH)/2))+'px');
-  if(box>=170){
+  st.setProperty('--cueTop',Math.min(vh-cueH-12, wb+Math.max(8,(vh-wb-cueH)/2))+'px');
+  const box=Math.min(wl,vw-wr)-pad-24;
+  if(SC===SCENES.wide && box>=170){
     I.classList.remove('stack');
     const cv=window.__cv||(window.__cv=document.createElement('canvas').getContext('2d')), h1s=[...I.querySelectorAll('.h1')];
     cv.font=`800 100px ${getComputedStyle(h1s[0]).fontFamily}`;
@@ -497,13 +412,14 @@ function layoutIntro(){
     st.setProperty('--box',box+'px');
   }else{
     I.classList.add('stack');
-    top=wt-76; bot=(vh-22-cueH)-wb-8;
-    const fs=Math.max(22,Math.min(56,vw*.11,top/2.15,bot/2.15)), th=fs*.98*2;
+    // both lines under the window, over the seat
+    const top=Math.max(wb,Y(gy1)+12)+10, bot=vh-22-cueH-8;
+    const fs=Math.max(22,Math.min(46,vw*.1,(bot-top)/4.3)), th=fs*.98*2;
+    const t1=top+Math.max(0,(bot-top-2*th-12)/2);
     st.setProperty('--fs',fs+'px');
-    st.setProperty('--t1',(76+Math.max(0,(top-th)/2))+'px');
-    st.setProperty('--t2',(wb+Math.max(0,(bot-th)/2))+'px');
+    st.setProperty('--t1',t1+'px');
+    st.setProperty('--t2',(t1+th+12)+'px');
   }
-  window.__K=K;
 }
 layoutIntro();
 window.addEventListener('resize',layoutIntro); window.layoutIntro=layoutIntro;
@@ -518,7 +434,7 @@ if(!reduce && window.Lenis && !isSafari){
   gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
 }
 const big=$('#bigLogo'); gsap.set(big,{xPercent:-50,yPercent:-50}); const _n=0, nav=$('#nav'), after=$('#after');
-const logoTarget=()=>{const vw=window.innerWidth, m=vw<720, sc=(m?24:34)/(window.__logoFont||112), w=$('#bigLogo').offsetWidth*sc; return {y:-(window.innerHeight/2+(window.__ly||0)-36), scale:sc, x:m?-(vw/2-20-w/2):0};};
+const logoTarget=()=>{const vw=window.innerWidth, m=vw<720, sc=(m?24:34)/(window.__logoFont||112), w=$('#bigLogo').offsetWidth*sc; return {y:-(window.innerHeight/2+(window.__ly||0)-36), scale:sc, x:(m?-(vw/2-20-w/2):0)-(window.__lx||0)};};
 
 let introST=null;
 function buildTimeline(){
@@ -527,14 +443,12 @@ function buildTimeline(){
     onUpdate:s=>{after.classList.toggle('live',s.progress>.97); if(window.__clouds){ s.progress>0.002 ? window.__clouds.pause() : window.__clouds.resume() } nav.classList.toggle('solid',s.progress>=.999)},
     onLeave:()=>nav.classList.add('solid'), onEnterBack:()=>nav.classList.remove('solid')
   }});
-  (isSafari? tl.to('#cabin',{scale:11,transformOrigin:()=>`50% calc(50% + ${window.__ly||0}px)`,force3D:true,duration:10,ease:'power2.in'},0) : tl.to('#win',{scale:11,svgOrigin:`${ZX} ${ZY}`,duration:10,ease:'power2.in'},0))
+  tl.to('#cabin',{scale:11,transformOrigin:()=>`calc(50% + ${window.__lx||0}px) calc(50% + ${window.__ly||0}px)`,force3D:true,duration:10,ease:'power2.in'},0)
     .to('#sky',{scale:1.18,transformOrigin:'50% 50%',force3D:true,duration:10,ease:'power1.in'},0)
-    .to('#wing',{x:700,y:620,duration:9,ease:'power2.in'},0)
     .to('#copy',{scale:4,opacity:0,force3D:'auto',duration:7,ease:'power2.in'},0)
     .to('#cue',{opacity:0,duration:1},0)
     .to(big,{x:()=>logoTarget().x,y:()=>logoTarget().y,scale:()=>logoTarget().scale,duration:8,ease:'power2.inOut'},1.5)
-    .fromTo(after,{opacity:0,y:140,scale:.9},{opacity:1,y:0,scale:1,duration:6,ease:'power3.out',force3D:true},9.5)
-    .to('#cabin .graf',{autoAlpha:0,duration:1.2,ease:'none'},0);
+    .fromTo(after,{opacity:0,y:140,scale:.9},{opacity:1,y:0,scale:1,duration:6,ease:'power3.out',force3D:true},9.5);
   if(!reduce) introST=tl.scrollTrigger;
   else { tl.progress(1); after.classList.add('live'); nav.classList.add('solid'); }
   return tl;
@@ -544,7 +458,6 @@ function reveal(){
   buildTimeline();
   if(reduce){ $('#reveal').style.opacity=1; return; }
   gsap.to('#reveal',{opacity:1,duration:1.4,ease:'power2.out',delay:.9});
-  window.__clouds=gsap.to('#clouds',{x:-1700,duration:60,ease:'none',repeat:-1});
 }
 (document.fonts? document.fonts.ready : Promise.resolve()).then(reveal);
 /* auto-complete the intro: once the visitor starts scrolling inside it, finish the trip */
