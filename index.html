@@ -28,7 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hero-ventana.webp?v=2" fetchpriority="high">
 <link rel="stylesheet" href="assets/site.css?v=53">
-<link rel="stylesheet" href="assets/home2.css?v=4">
+<link rel="stylesheet" href="assets/home2.css?v=5">
 </head>
 <body data-view="home">
 
@@ -506,16 +506,16 @@ $('#sky').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid s
    <stop offset=".64" stop-color="#E58F86"/><stop offset=".71" stop-color="#F7B979"/><stop offset=".75" stop-color="#FFE0AE"/>
    <stop offset=".78" stop-color="#7C5E8E"/><stop offset="1" stop-color="#2A2656"/></linearGradient>
   <radialGradient id="g-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".95"/><stop offset=".25" stop-color="#FFD39A" stop-opacity=".6"/><stop offset="1" stop-color="#F4A261" stop-opacity="0"/></radialGradient>
-  <filter id="f-soft" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/></filter>
   <linearGradient id="g-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F5FA"/><stop offset="1" stop-color="#A9B3C7"/></linearGradient>
  </defs>
  <g id="skyG">
   <rect x="-400" y="-300" width="2400" height="1500" fill="url(#g-sky)"/>
   <ellipse cx="760" cy="672" rx="420" ry="190" fill="url(#g-sun)"/>
-  <g filter="url(#f-soft)"><g id="clouds"><g>${band}</g><g transform="translate(1700 0)">${band}</g></g></g>
  </g>
 
 </svg>`;
+/* las nubes van en su propia capa, dibujada una sola vez: moverlas no obliga a redibujar el cielo en cada cuadro */
+{const cl=document.createElement('div'); cl.id='cloudsL'; cl.innerHTML=`<svg preserveAspectRatio="none" aria-hidden="true"><defs><filter id="f-soft" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/></filter></defs><g id="cloudsG"><g filter="url(#f-soft)"><g id="clouds"><g>${band}</g><g transform="translate(1700 0)">${band}</g></g></g></g></svg>`; $('#sky').appendChild(cl);}
 
 {const wl=document.createElement('div'); wl.className='layer'; wl.id='wingL'; wl.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-wing2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F5FA"/><stop offset="1" stop-color="#A9B3C7"/></linearGradient></defs> <g id="wing"><g id="wingK"><image href="assets/hero-ala.webp?v=5" x="810" y="515.4" width="372.7" height="250.4" preserveAspectRatio="none"/></g></g></svg>`; $('#sky').after(wl);}
 
@@ -605,6 +605,13 @@ function layoutIntro(force){
   $('#winK').setAttribute('transform',tf);
   $('#wingK').setAttribute('transform',tf);
   const sk=mobile?K:1;   // en el celular el cielo se escala con la ventana, para que se vea igual a través del vidrio
+  { // capa de nubes: a media resolución (van desenfocadas) y con un tramo extra a la derecha para el recorrido
+    const per=1700*sk*s, cs=$('#cloudsL svg'), R=.5;
+    cs.setAttribute('width',(vw+per)*R); cs.setAttribute('height',vh*R);
+    cs.setAttribute('viewBox',`${CX-vw/(2*s)} ${CY-vh/(2*s)} ${(vw+per)/s} ${vh/s}`);
+    $('#cloudsG').setAttribute('transform',`translate(${dxU} ${dyU}) translate(${CX} ${CY}) scale(${sk}) translate(${-CX} ${-CY})`);
+    $('#cloudsL').style.setProperty('--cl',-per+'px');
+  }
   if(G) G.set('#skyG',{svgOrigin:`${CX} ${CY}`,scale:sk,x:dxU,y:dyU});
   else $('#skyG').setAttribute('transform',`translate(${dxU} ${dyU}) translate(${CX} ${CY}) scale(${sk}) translate(${-CX} ${-CY})`);
   const wm=big.querySelector('.wordmark');
@@ -678,7 +685,7 @@ function leaveWindow(){
 
 function reveal(){
   layoutIntro(); $('#reveal').classList.add('on');
-  if(G&&!reduce){ window.__clouds=G.to('#clouds',{x:-1700,duration:60,ease:'none',repeat:-1});
+  if(!reduce){ const L=$('#cloudsL'); window.__clouds={pause(){L.classList.add('paused')},resume(){L.classList.remove('paused')},paused(){return L.classList.contains('paused')}};
     const cl=()=>{ (window.scrollY>8||(mobile&&state!=='home'))?window.__clouds.pause():window.__clouds.resume() }; window.__cl=cl; window.addEventListener('scroll',cl,{passive:true}); cl() }   // las nubes se mueven solo con la página arriba: al bajar, la ventana queda quieta y el scroll va liviano
 }
 (document.fonts? document.fonts.ready : Promise.resolve()).then(reveal);
