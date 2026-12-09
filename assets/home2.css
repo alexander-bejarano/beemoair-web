@@ -636,6 +636,6 @@ body.m .field .dbtn{font-size:17px}
 .dpop .dempty{font-size:14px;color:var(--ink-soft);margin:14px 2px 6px}
 
 /* portada un poco más baja en computador: el cielo sigue midiendo la pantalla entera, recortado abajo hasta que se abre la reserva */
-body:not(.m) #intro{height:88svh;min-height:520px;overflow:visible;z-index:2}
+body:not(.m) #intro{height:calc(100svh - 146px);min-height:620px;overflow:visible;z-index:2}
 body:not(.m) #reveal{bottom:auto;height:100svh;min-height:560px;overflow:hidden;-webkit-clip-path:inset(0 0 var(--cut,12svh) 0);clip-path:inset(0 0 var(--cut,12svh) 0);transition:opacity .9s ease-out,clip-path .35s ease,-webkit-clip-path .35s ease}
 body.res:not(.m) #reveal{-webkit-clip-path:inset(0);clip-path:inset(0)}
