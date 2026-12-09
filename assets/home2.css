@@ -578,3 +578,16 @@ body[data-tone="lima"] .bclub h2 span{color:var(--lime)}
 .nav.solid .home .wordmark{opacity:1}
 body.m .nav .home{grid-column:1;justify-self:start;width:auto;min-width:92px;height:40px}
 body.m .nav .home .wordmark{font-size:22px}
+
+/* fluidez: fuera de pantalla las animaciones se detienen, y cada sección se pinta por separado */
+.backbar.off *,.appx.off *,.bclub.off *,.backbar.off *::before,.appx.off *::before,.bclub.off *::before,.backbar.off *::after,.appx.off *::after,.bclub.off *::after{animation-play-state:paused!important}
+.backbar,.appx,.bclub{contain:layout paint}
+.backbar .bb-track{will-change:transform}
+
+/* fluidez: sin desenfoques en vivo ni filtros sobre piezas que se mueven */
+.appx .fc,.appx .gl2,.appx .pop,.bclub .pop{-webkit-backdrop-filter:none;backdrop-filter:none}
+.appx .fc{background:rgba(255,255,255,.92)}
+.appx .ph-scr.gaming .ph-sky{display:none}
+.bclub .bpass{filter:none}
+.bclub .bpass .pass-main,.bclub .bpass .pass-stub{box-shadow:0 30px 40px -18px rgba(24,12,70,.55)}
+.nav{transform:translateZ(0)}

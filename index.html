@@ -28,7 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hero-ventana.webp?v=2" fetchpriority="high">
 <link rel="stylesheet" href="assets/site.css?v=53">
-<link rel="stylesheet" href="assets/home2.css?v=1">
+<link rel="stylesheet" href="assets/home2.css?v=2">
 </head>
 <body data-view="home">
 
@@ -481,8 +481,6 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 (function(){
 const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -576,7 +574,7 @@ $('#cabin').innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid
 if(window.gsap&&window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 let lenis=null;
 const isSafari=/^((?!chrome|android|crios|fxios|edg|opr).)*safari/i.test(navigator.userAgent); window.__isSafari=isSafari;
-if(!reduce && window.Lenis && window.gsap && window.ScrollTrigger && !isSafari){
+if(false){   // desplazamiento nativo: sin la intro por scroll ya no hace falta suavizarlo, y así va más fluido
   lenis=new Lenis({duration:1.15,smoothWheel:true}); window.__lenis=lenis;
   lenis.on('scroll',ScrollTrigger.update);
   gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
@@ -656,7 +654,8 @@ function leaveWindow(){
 
 function reveal(){
   layoutIntro(); $('#reveal').classList.add('on');
-  if(G&&!reduce) window.__clouds=G.to('#clouds',{x:-1700,duration:60,ease:'none',repeat:-1});
+  if(G&&!reduce){ window.__clouds=G.to('#clouds',{x:-1700,duration:60,ease:'none',repeat:-1});
+    const cl=()=>{ (window.scrollY>8||state!=='home'&&false)?window.__clouds.pause():window.__clouds.resume() }; window.addEventListener('scroll',cl,{passive:true}); cl() }   // las nubes se mueven solo con la página arriba: al bajar, la ventana queda quieta y el scroll va liviano
 }
 (document.fonts? document.fonts.ready : Promise.resolve()).then(reveal);
 layoutIntro();
@@ -1210,7 +1209,10 @@ function fareCue(k){
   const Lx=(es,en)=>(window.beemoLang&&window.beemoLang.get()==='en')?en:es, num=x=>Lx(x.toFixed(1).replace('.',','),x.toFixed(1));
   function hex(x,y,r){ fx.beginPath(); for(let q=0;q<6;q++){ const a=Math.PI/3*q+Math.PI/6; fx[q?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r) } fx.closePath() }
   function cloud(x,y,r,col){ fx.fillStyle=col; fx.beginPath(); fx.arc(x-r*.7,y+r*.15,r*.55,0,6.3); fx.arc(x,y-r*.2,r*.75,0,6.3); fx.arc(x+r*.75,y+r*.12,r*.6,0,6.3); fx.rect(x-r*.7,y+r*.1,r*1.45,r*.6); fx.fill() }
-  function tick(now){ if(!g||!on||!vis) return; if(!g.W){ sizeG() } const dt=Math.min(.033,(now-g.last)/1000); g.last=now; const {W,H}=g, U=Math.min(W,H*.5), px=W*.26, sp=W*.55, live=g.mode==='live'; g.t+=dt;
+  let lastScroll=0; window.addEventListener('scroll',()=>{ lastScroll=performance.now() },{passive:true});
+  function tick(now){ if(!g||!on||!vis) return; if(!g.W){ sizeG() }
+    if(g.mode!=='live'&&(now-g.last<50||now-lastScroll<140)){ raf=requestAnimationFrame(tick); return }
+    const dt=Math.min(g.mode==='live'?.033:.06,(now-g.last)/1000); g.last=now; const {W,H}=g, U=Math.min(W,H*.5), px=W*.26, sp=W*.55, live=g.mode==='live'; g.t+=dt;
     const D=`Urbanist, system-ui, sans-serif`, B=`"Instrument Sans", system-ui, sans-serif`;
     if(live&&!g.won){ g.time+=dt; g.off+=sp*dt; g.vy+=H*1.5*dt; g.y+=g.vy*dt; if(g.y<H*.17){ g.y=H*.17; g.vy=0 } if(g.y>H*.8){ g.y=H*.8; g.vy=0 }
       g.next-=dt; if(g.next<=0){ g.next=.9; g.n++; const storm=g.n%3===0; let yy=g.lastY+(Math.random()-.5)*.42; yy=Math.max(.26,Math.min(.72,yy)); if(storm) yy=yy>.49?yy-.24:yy+.24; else g.lastY=yy; g.items.push({x:W*1.2,y:H*yy,storm,hit:false}) }
@@ -1310,6 +1312,10 @@ function fareCue(k){
   $('#cabin .graf').insertAdjacentHTML('afterend',
     `<g class="hex" clip-path="url(#c-wall)" aria-hidden="true"><rect x="-2000" y="-2000" width="5600" height="4900" fill="url(#p-hex)" opacity=".07"/><rect class="hx-l" x="-2000" y="-2000" width="5600" height="4900" fill="url(#p-hexf)" opacity=".16"/><rect class="hx-v" x="-2000" y="-2000" width="5600" height="4900" fill="url(#p-hexv)" opacity=".3"/><rect class="hx-a" x="-2000" y="-2000" width="5600" height="4900" fill="url(#p-hexa)" opacity=".22"/></g>`);
 }
+
+/* las animaciones de cada sección solo corren mientras la sección está en pantalla */
+if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)),{rootMargin:'120px 0px'});
+  $$('.backbar,.appx,.bclub').forEach(s=>{ s.classList.add('off'); io.observe(s) }) }
 
 /* ---- dos vistas: el inicio y la pestaña Ofertas (#ofertas) ---- */
 const solid=()=>nav.classList.toggle('solid',isOf()||window.scrollY>hero.offsetHeight-80);
