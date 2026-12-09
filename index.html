@@ -28,7 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hero-ventana.webp?v=2" fetchpriority="high">
 <link rel="stylesheet" href="assets/site.css?v=53">
-<link rel="stylesheet" href="assets/home2.css?v=6">
+<link rel="stylesheet" href="assets/home2.css?v=7">
 </head>
 <body data-view="home">
 
@@ -68,14 +68,15 @@
           <div class="field f-from"><label for="from">Desde</label><select id="from"></select></div>
           <button type="button" class="swap" id="swap" aria-label="Invertir origen y destino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></button>
           <div class="field f-to"><label for="to">Hacia</label><select id="to"></select></div>
-          <div class="field f-dep"><label for="dep">Ida</label><input type="date" id="dep"></div>
-          <div class="field f-ret" id="retField"><label for="ret">Vuelta</label><input type="date" id="ret"></div>
+          <div class="field f-dep"><label for="depBtn">Ida</label><input type="date" id="dep" class="dnative" tabindex="-1" aria-hidden="true"><button type="button" class="dbtn" id="depBtn" data-k="dep" aria-haspopup="dialog" aria-expanded="false"></button></div>
+          <div class="field f-ret" id="retField"><label for="retBtn">Vuelta</label><input type="date" id="ret" class="dnative" tabindex="-1" aria-hidden="true"><button type="button" class="dbtn" id="retBtn" data-k="ret" aria-haspopup="dialog" aria-expanded="false"></button></div>
           <div class="field f-pax"><span class="lbl" id="paxLbl">Pasajeros</span>
             <div class="pax" role="group" aria-labelledby="paxLbl">
               <button type="button" id="paxMinus" aria-label="Quitar pasajero">−</button><output id="paxOut" aria-live="polite">1</output><button type="button" id="paxPlus" aria-label="Agregar pasajero">+</button>
             </div>
           </div>
           <button class="btn btn-lime go" type="submit">Buscar vuelos</button>
+          <div class="dpop" id="dpop" role="dialog" aria-label="Fechas con vuelo" hidden></div>
         </div>
         <div class="search-extra"><label class="pts-sw"><input type="checkbox" id="usePts" role="switch"><span class="sw" aria-hidden="true"></span><span>Pagar con Puntos Miel</span></label><div class="promo"><button type="button" class="linkbtn dark" id="promoBtn" aria-expanded="false" aria-controls="promoBox">¿Tienes un código promocional?</button><span class="promo-box" id="promoBox" hidden><input id="promo" maxlength="20" autocomplete="off" autocapitalize="characters" aria-label="Código promocional" placeholder="Escribe tu código"><button type="button" class="btn btn-ghost" id="promoApply">Aplicar</button></span></div></div>
         <p class="hint ok" id="extraMsg" role="status" hidden></p>
@@ -951,7 +952,7 @@ function fillSelects(){
   fromSel.innerHTML=(outbound?['MIA']:DEST).map(opt).join('');
   toSel.innerHTML=(outbound?DEST:['MIA']).map(opt).join('');
   fromSel.value=S.from; toSel.value=S.to;
-  seasonCheck();
+  seasonCheck(); dSync();
 }
 // seasonal route: move the dates into the season and explain it
 function seasonCheck(){
@@ -964,15 +965,67 @@ function seasonCheck(){
     hint.hidden=false;
   } else hint.hidden=true;
 }
-fromSel.onchange=()=>{S.from=fromSel.value;seasonCheck()}; toSel.onchange=()=>{S.to=toSel.value;seasonCheck()};
+fromSel.onchange=()=>{S.from=fromSel.value;seasonCheck();dSync()}; toSel.onchange=()=>{S.to=toSel.value;seasonCheck();dSync()};
 $('#swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];fillSelects()};
 const dep=$('#dep'), ret=$('#ret');
 dep.min=today>SALES_FROM?today:SALES_FROM; dep.max=SALES_TO; ret.max=SALES_TO; dep.value=S.dep; ret.min=S.dep; ret.value=S.ret;
 dep.onchange=()=>{S.dep=dep.value; ret.min=dep.value; if(ret.value<dep.value){ret.value=addDays(dep.value,7);S.ret=ret.value}};
 ret.onchange=()=>{S.ret=ret.value};
+
+/* ---- fechas: en vez del calendario del navegador, una lista con solo los días que tienen vuelo ---- */
+const dpop=$('#dpop'), dBtns={dep:$('#depBtn'),ret:$('#retBtn')};
+let dOpen=null;
+const dEn=()=>!!(window.beemoLang&&window.beemoLang.get()==='en');
+const D_DOW={es:['dom','lun','mar','mié','jue','vie','sáb'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+const D_MO={es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const dList=k=>{ const all=opDates(k==='dep'?`${S.from}-${S.to}`:`${S.to}-${S.from}`,today,400); return k==='ret'?all.filter(x=>x>S.dep):all };
+function dLabel(v){
+  if(!v) return `<span class="dnone">${dEn()?'Choose':'Elegir'}</span>`;
+  const d=parse(v), en=dEn(), mo=D_MO[en?'en':'es'][d.getMonth()].slice(0,3), dw=cap(D_DOW[en?'en':'es'][d.getDay()]);
+  return en?`${dw}, ${cap(mo)} ${d.getDate()}`:`${dw}, ${d.getDate()} ${mo}`;
+}
+function dPaint(){ dBtns.dep.innerHTML=dLabel(S.dep); dBtns.ret.innerHTML=S.trip==='ow'?'<span class="dnone">—</span>':dLabel(S.ret); }
+// las fechas elegidas siempre son días con vuelo en la ruta: si no, se mueven al siguiente disponible
+function dSync(){
+  if(typeof dBtns==='undefined') return;
+  const a=dList('dep');
+  if(a.length&&!a.includes(S.dep)) S.dep=a.find(x=>x>=S.dep)||a[0];
+  const b=dList('ret');
+  if(!b.includes(S.ret)) S.ret=b.find(x=>x>=addDays(S.dep,7))||b[0]||'';
+  dep.value=S.dep; ret.min=S.dep; ret.value=S.ret; dPaint();
+  if(dOpen) dShow(dOpen);
+}
+function dShow(k){
+  const en=dEn(), list=dList(k), cur=k==='dep'?S.dep:S.ret, f=dBtns[k].closest('.field');
+  let h=`<div class="dhead"><b>${k==='dep'?(en?'Departure':'Ida'):(en?'Return':'Vuelta')} · ${AIRPORTS[k==='dep'?S.from:S.to]} → ${AIRPORTS[k==='dep'?S.to:S.from]}</b><span>${en?'Flight days only':'Solo días con vuelo'}</span></div><div class="dscroll">`;
+  if(!list.length) h+=`<p class="dempty">${k==='ret'?(en?'No return flights after that date.':'No hay vuelos de regreso después de esa fecha.'):(en?'No flights available on this route.':'No hay vuelos disponibles en esta ruta.')}</p>`;
+  let mo='';
+  for(const v of list){ const d=parse(v), key=v.slice(0,7);
+    if(key!==mo){ if(mo) h+='</div>'; mo=key; h+=`<p class="dmo">${cap(D_MO[en?'en':'es'][d.getMonth()])} ${d.getFullYear()}</p><div class="dgrid">` }
+    h+=`<button type="button" class="dchip" data-d="${v}" aria-pressed="${v===cur}"><span>${D_DOW[en?'en':'es'][d.getDay()]}</span><b>${d.getDate()}</b></button>`; }
+  if(mo) h+='</div>';
+  dpop.innerHTML=h+'</div>'; dpop.dataset.k=k; dpop.hidden=false; dOpen=k;
+  const fr=f.getBoundingClientRect(), pr=dpop.parentElement.getBoundingClientRect();
+  dpop.style.top=(fr.bottom-pr.top+8)+'px';
+  dpop.style.left=Math.max(0,Math.min(fr.left-pr.left, pr.width-dpop.offsetWidth))+'px';
+  dBtns.dep.setAttribute('aria-expanded',k==='dep'); dBtns.ret.setAttribute('aria-expanded',k==='ret');
+  const on=dpop.querySelector('.dchip[aria-pressed="true"]'); if(on) on.scrollIntoView({block:'nearest'});
+}
+function dHide(){ if(!dOpen) return; dpop.hidden=true; dOpen=null; dBtns.dep.setAttribute('aria-expanded','false'); dBtns.ret.setAttribute('aria-expanded','false') }
+for(const k of ['dep','ret']) dBtns[k].onclick=()=>{ if(k==='ret'&&S.trip==='ow') return; dOpen===k?dHide():dShow(k) };
+dpop.onclick=e=>{ const c=e.target.closest('.dchip'); if(!c) return; const k=dpop.dataset.k, v=c.dataset.d;
+  if(k==='dep'){ S.dep=v; dHide(); dSync(); if(S.trip==='rt') dShow('ret'); else $('#search .go').focus() }
+  else { S.ret=v; ret.value=v; dPaint(); dHide(); $('#search .go').focus() } };
+document.addEventListener('click',e=>{ if(dOpen&&e.target.isConnected&&!e.target.closest('#dpop,.dbtn')) dHide() });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&dOpen){ const k=dOpen; dHide(); dBtns[k].focus(); e.stopPropagation() } },true);
+new MutationObserver(()=>{ dPaint(); if(dOpen) dShow(dOpen) }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+// si otra parte de la página cambia la fecha (ofertas, calendario), el botón la muestra
+for(const el of [dep,ret]){ const pd=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  Object.defineProperty(el,'value',{configurable:true,get(){return pd.get.call(this)},set(v){ pd.set.call(this,v); if(el===dep) S.dep===v&&dPaint(); else dPaint() }}) }
 fillSelects();
 $$('.seg button').forEach(b=>b.onclick=()=>{S.trip=b.dataset.trip;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $('#retField').classList.toggle('off',S.trip==='ow'); ret.disabled=S.trip==='ow'});
+  $('#retField').classList.toggle('off',S.trip==='ow'); ret.disabled=S.trip==='ow'; dHide(); dSync()});
 const paxOut=$('#paxOut');
 $('#paxMinus').onclick=()=>{S.pax=Math.max(1,S.pax-1);paxOut.value=S.pax};
 $('#paxPlus').onclick=()=>{S.pax=Math.min(6,S.pax+1);paxOut.value=S.pax};
