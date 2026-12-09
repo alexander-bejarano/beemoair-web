@@ -29,9 +29,9 @@ try {
     await ok('POST', '/admin/setup', { code: 'prueba-local', email: 'admin@prueba.test', password: PW }); admin = (await ok('POST', '/auth/login', { email: 'admin@prueba.test', password: PW })).token;
     const { id } = await ok('POST', '/admin/agencies', { name: 'Agencia A', country: 'Colombia' }, admin), u = await ok('POST', `/admin/agencies/${id}/users`, { email: 'a@prueba.test', name: 'Agente' }, admin);
     A = (await ok('POST', '/auth/login', { email: 'a@prueba.test', password: u.temp_password })).token; await ok('POST', '/me/password', { password: PW }, A); A = (await ok('POST', '/auth/login', { email: 'a@prueba.test', password: PW })).token;
-    D = (await ok('GET', `/agency/flights?route=${R}&n=10`, null, A)).map(f => f.date); assert.ok(D.includes('2026-12-18') && D.includes('2026-12-14'));
+    D = (await ok('GET', `/agency/flights?route=${R}&n=10`, null, A)).map(f => f.date); assert.ok(D.includes('2026-12-21') && D.includes('2026-12-14'));
     const G = await ok('GET', '/admin/caps', null, admin); assert.deepEqual(G.normal, { light: 30, basic: 35, classic: 35, plus: 23, flex: 15 }); assert.deepEqual(G.peak, { light: 15, basic: 25, classic: 40, plus: 33, flex: 25 }); assert.equal(G.overbook, 0); assert.equal(G.eco_seats, 138);
-    assert.deepEqual(await left('2026-12-14'), { bc: 12, light: 30, basic: 65, classic: 100, plus: 123, flex: 138 }); assert.equal((await left('2026-12-18')).light, 15, 'fecha pico'); assert.equal((await left('2026-12-18')).basic, 40);
+    assert.deepEqual(await left('2026-12-14'), { bc: 12, light: 30, basic: 65, classic: 100, plus: 123, flex: 138 }); assert.equal((await left('2026-12-21')).light, 15, 'fecha pico'); assert.equal((await left('2026-12-21')).basic, 40);
     assert.equal((await call('PUT', '/admin/caps', { ...G, overbook: 99 }, admin)).status, 400); assert.equal((await call('PUT', '/admin/caps', { ...G, normal: { ...G.normal, light: -1 } }, admin)).status, 400); assert.equal((await call('PUT', '/admin/caps', { ...G, peaks: [['2027-01-08', '2027-01-02']] }, admin)).status, 400);
     assert.equal((await call('PUT', '/admin/caps', G, A)).status, 403); assert.equal((await call('PUT', '/admin/flight/caps', { route: R, date: D[0], overbook: 2 }, A)).status, 403);
   });
@@ -45,10 +45,10 @@ try {
     assert.equal((await left(d)).bc, 12); assert.equal((await bk(d, 'bc', 2)).status, 200);
   });
   await t('editar una reserva pendiente no choca con su propio cupo, y el cambio de fecha lo respeta', async () => {
-    const d = D[3]; await setF(d, { light: 1, basic: 0, classic: 0, plus: 0, flex: 0 }); const h = (await bk(d, 'light', 1, 'hold')).j;
+    const d = D[4]; await setF(d, { light: 1, basic: 0, classic: 0, plus: 0, flex: 0 }); const h = (await bk(d, 'light', 1, 'hold')).j;
     const e = await call('POST', `/agency/bookings/${h.pnr}/edit`, { pax: [{ first: 'Corregido', last: 'Nombre', from: 0 }], contact: { email: 'c@correo.test', phone: '' } }, A); assert.equal(e.status, 200, JSON.stringify(e.j));
     assert.equal((await call('POST', `/agency/bookings/${h.pnr}/edit`, { pax: [{ first: 'Corregido', last: 'Nombre', from: 0 }, { first: 'Otro', last: 'Más', from: null }], contact: { email: 'c@correo.test', phone: '' } }, A)).j.code, 'fare_sold_out');
-    const c = (await bk(D[4], 'classic')).j, ch = await call('POST', `/agency/bookings/${c.pnr}/change`, { leg: 0, date: d, preview: true }, A); assert.equal(ch.status, 400); assert.match(ch.j.error, /Classic ya no tiene cupo/);
+    const c = (await bk(D[6], 'classic')).j, ch = await call('POST', `/agency/bookings/${c.pnr}/change`, { leg: 0, date: d, preview: true }, A); assert.equal(ch.status, 400); assert.match(ch.j.error, /Classic ya no tiene cupo/);
     await setF(d, null, null); assert.equal((await left(d)).classic, 99, 'sin cupo propio vuelve al general');
     const G = await ok('GET', '/admin/caps', null, admin); await ok('PUT', '/admin/caps', { ...G, on: false }, admin); assert.equal((await left(D[1])).light, 138 - 3, 'cupos apagados: cualquier silla libre'); await ok('PUT', '/admin/caps', { ...G, on: true }, admin);
   });
