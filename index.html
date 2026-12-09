@@ -28,7 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hero-ventana.webp?v=2" fetchpriority="high">
 <link rel="stylesheet" href="assets/site.css?v=53">
-<link rel="stylesheet" href="assets/home2.css?v=7">
+<link rel="stylesheet" href="assets/home2.css?v=8">
 </head>
 <body data-view="home">
 
@@ -660,6 +660,7 @@ function paintHero(vw,vh,s,K,sk){
 }
 
 /* la ventana a la izquierda (o arriba en el celular) y el buscador siempre visible */
+const RV=$('#reveal');
 function layoutIntro(force){
   if((state!=='home'&&!force)||isOf()) return;
   const vw=window.innerWidth; lastW=vw;
@@ -672,9 +673,11 @@ function layoutIntro(force){
     K=hpx/(561*s); cx=vw/2; cy=72+288*K*s;
   }else{
     hero.style.removeProperty('--win');
-    vh=hero.offsetHeight; s=Math.max(vw/1600,vh/900);
-    cx=vw*.27; cy=vh/2;
-    K=Math.min(1.1, vw*.42/(BW*s), (vh/2-84)/(288*s));
+    // la portada es más baja que la pantalla, pero el cielo ocupa la pantalla entera (lo que sobra queda recortado hasta que se abre la reserva)
+    const hH=hero.offsetHeight; vh=RV.offsetHeight; s=Math.max(vw/1600,vh/900);
+    RV.style.setProperty('--cut',Math.max(0,vh-hH)+'px');
+    cx=vw*.27; cy=hH/2;
+    K=Math.min(1.1, vw*.42/(BW*s), (hH/2-84)/(288*s));
   }
   dxU=(cx-vw/2)/s; dyU=(cy-vh/2)/s; sU=s; KU=K;
   const tf=`translate(${dxU} ${dyU}) translate(${CX} ${CY}) scale(${K}) translate(${-CX} ${-CY})`;
@@ -706,8 +709,8 @@ const toTop=(now)=>{ if(lenis) lenis.scrollTo(0,now?{immediate:true,force:true}:
 /* dónde terminan el ala y el logo con la reserva abierta. El ala queda siempre igual de grande y a la misma altura respecto al alto de la pantalla, sea cual sea el ancho */
 function wingEnd(){
   if(mobile) return {x:700*sU,y:620*sU};
-  const vh=hero.offsetHeight, ih=Math.min(vh,window.innerHeight), wS=.64*ih/(250.4*KU*sU);
-  return {scale:wS,transformOrigin:`${cx}px ${vh/2}px`,x:-40*sU,y:.69*ih-vh/2-wS*65.4*KU*sU};
+  const vh=RV.offsetHeight, ih=Math.min(vh,window.innerHeight), wS=.64*ih/(250.4*KU*sU);
+  return {scale:wS,transformOrigin:`${cx}px ${vh/2}px`,x:-40*sU,y:.69*ih-vh/2-wS*(65.4*KU+dyU)*sU};
 }
 function logoEnd(){
   const vw=window.innerWidth, wmW=big.offsetWidth, sc=(mobile?24:34)/fit;
@@ -730,7 +733,7 @@ function enterWindow(){
   document.body.classList.add('res');
   if(reduce||!G){ state='results'; toTop(true); openBooking(); return }
   state='busy'; toTop(true);
-  const vw=window.innerWidth, vh=hero.offsetHeight;
+  const vw=window.innerWidth, vh=RV.offsetHeight;
   // el zoom mueve las capas enteras (lo resuelve la tarjeta gráfica) en vez de redibujar el dibujo en cada cuadro
   const zx=vw/2+(ZX+dxU-CX)*sU, zy=vh/2+(ZY+dyU-CY)*sU;
   window.__cl&&window.__cl();
