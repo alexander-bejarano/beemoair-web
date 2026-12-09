@@ -1,0 +1,77 @@
+/* Carnaval de Barranquilla 2027 · «la fiesta empieza al abordar» */
+.cv{--k0:#E63946;--k1:#FFD08A;--k2:#2BB673;--k3:#B9F44D;--cv-navy:#0B182A;padding-top:0;background:var(--cv-navy);color:#fff}
+.cv .wrap{position:relative}
+/* portada con video */
+.cv-hero{position:relative;min-height:min(100svh,860px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.cv-media{position:absolute;inset:0;z-index:-1}
+.cv-poster,.cv-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 40%}
+.cv-video{opacity:0;transition:opacity .8s ease}
+.cv-video.on{opacity:1}
+.cv-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,24,42,.92) 0%,rgba(11,24,42,.72) 34%,rgba(11,24,42,.12) 68%,rgba(11,24,42,0) 100%),linear-gradient(0deg,rgba(11,24,42,.95) 0%,rgba(11,24,42,0) 38%)}
+.cv-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cv-confetti i{position:absolute;top:-4%;left:var(--x);width:9px;height:15px;border-radius:2px;background:var(--c);opacity:.9;transform:rotate(var(--r));animation:cvFall var(--d) linear var(--w) infinite;will-change:transform}
+.cv-confetti i:nth-child(3n){width:7px;height:7px;border-radius:50%}
+.cv-confetti i:nth-child(4n){width:5px;height:20px}
+@keyframes cvFall{from{transform:translate3d(0,-6vh,0) rotate(var(--r))}to{transform:translate3d(6vw,108vh,0) rotate(calc(var(--r) + 540deg))}}
+.cv-hero-in{padding-top:130px;padding-bottom:44px;flex:0 1 auto}
+.cv-pill{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;padding:8px 14px;border-radius:999px;background:rgba(255,208,138,.16);border:1px solid rgba(255,208,138,.5);color:#FFD08A}
+.cv-h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2vw,92px);line-height:.98;letter-spacing:-.02em;max-width:11.5em;margin:18px 0 0;text-wrap:balance}
+.cv-h1 span{color:var(--k1)}
+.cv-lead{font-size:clamp(17px,1.5vw,21px);max-width:28em;margin:20px 0 28px;opacity:.92}
+.cv-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.cv-cta .btn,.cv-bag .btn{padding:16px 28px;font-size:16px}
+.cv-more{color:#fff;font-weight:600;text-underline-offset:4px}
+.cv-facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0 clamp(24px,4vw,56px);margin:44px 0 0;padding-top:22px;border-top:1px solid rgba(255,255,255,.22)}
+.cv-facts dt{font-size:13px;opacity:.7}
+.cv-facts dd{font-family:var(--display);font-weight:700;font-size:clamp(15px,1.3vw,19px);margin:4px 0 0}
+/* el plan de vuelo */
+.cv-story{padding:clamp(64px,8vw,112px) 0;background:radial-gradient(60vw 50vw at 100% 0%,rgba(230,57,70,.22),rgba(230,57,70,0) 60%),radial-gradient(50vw 40vw at 0% 100%,rgba(43,182,115,.18),rgba(43,182,115,0) 60%),var(--cv-navy)}
+.cv-kick{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--k1)}
+.cv-h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,4.4vw,60px);line-height:1.02;letter-spacing:-.015em;margin:10px 0 0;text-wrap:balance}
+.cv-h2 span{color:var(--k3)}
+.cv-h2.dark{color:#fff}
+.cv-h2.dark span{color:var(--k1)}
+.cv-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2vw,30px);margin:clamp(30px,4vw,52px) 0 0;padding:0}
+.cv-steps figure{margin:0;border-radius:26px;overflow:hidden;aspect-ratio:4/5;background:#14233b}
+.cv-steps img,.cv-bag img{width:100%;height:100%;object-fit:cover;display:block}
+.cv-steps li:nth-child(2){margin-top:clamp(0px,4vw,56px)}
+.cv-steps li:nth-child(3){margin-top:clamp(0px,8vw,112px)}
+.cv-steps figure{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cv-steps li:hover figure{transform:translateY(-6px) rotate(-1deg)}
+.cv-n{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--k1);margin:18px 0 0}
+.cv-steps h3{font-family:var(--display);font-weight:800;font-size:clamp(22px,2.1vw,30px);margin:6px 0 0}
+.cv-steps li>p:last-child{opacity:.82;margin:8px 0 0;max-width:24em}
+/* vuelos */
+/* fondo violeta del home (el mismo degradado del BEE CLUB) */
+.cv-fl{background:radial-gradient(70vw 120% at 78% 0%,rgba(118,120,220,.6),rgba(118,120,220,0) 70%),linear-gradient(115deg,#39397E 0%,#4C4FA3 48%,#7A5F9F 100%);color:#fff;padding:clamp(60px,7vw,100px) 0;position:relative}
+.cv-fl::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--k0) 0 60px,var(--k1) 60px 120px,var(--k2) 120px 180px)}
+.cv-fl-head{display:grid;grid-template-columns:1.2fr 1fr;gap:20px 48px;align-items:end}
+.cv-fl-head p{color:rgba(255,255,255,.88);font-size:17px;margin:0}
+.cv-passes{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0 0;padding:0}
+.cv-passes li{background:#fff;color:var(--cv-navy);border-radius:24px;padding:26px 28px;box-shadow:0 18px 40px -22px rgba(11,24,42,.35);border:1px solid rgba(11,24,42,.08);position:relative;overflow:hidden}
+.cv-passes li::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;background:var(--k3)}
+.cv-passes li:nth-child(2)::after{background:var(--k1)}
+.cv-fl .fine{color:rgba(255,255,255,.8)}
+/* maleta */
+.cv-bag{padding:clamp(64px,8vw,112px) 0;background:var(--cv-navy)}
+.cv-bag-in{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
+.cv-bag figure{margin:0;border-radius:28px;overflow:hidden;aspect-ratio:3/2;transform:rotate(-2deg);box-shadow:0 30px 70px -30px rgba(0,0,0,.7)}
+.cv-list{list-style:none;margin:26px 0 30px;padding:0;border-top:1px solid rgba(255,255,255,.18)}
+.cv-list li{display:flex;justify-content:space-between;gap:20px;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+.cv-list b{font-family:var(--display);font-weight:700;font-size:18px}
+.cv-list span{opacity:.85;text-align:right}
+.cv-note{font-size:12px;opacity:.55;margin:18px 0 0}
+@media (max-width:860px){
+  .cv-hero{min-height:92svh}
+  .cv-poster,.cv-video{object-position:72% 40%}
+  .cv-shade{background:linear-gradient(0deg,rgba(11,24,42,.97) 0%,rgba(11,24,42,.82) 42%,rgba(11,24,42,.15) 72%,rgba(11,24,42,.35) 100%)}
+  .cv-hero-in{padding-top:96px;padding-bottom:30px}
+  .cv-facts{grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:30px}
+  .cv-steps{grid-template-columns:1fr;gap:34px}
+  .cv-steps li:nth-child(n){margin-top:0}
+  .cv-steps figure{aspect-ratio:5/4}
+  .cv-fl-head,.cv-passes,.cv-bag-in{grid-template-columns:1fr}
+  .cv-list li{flex-direction:column;gap:2px}
+  .cv-list span{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.cv-confetti{display:none}.cv-steps figure{transition:none}}
