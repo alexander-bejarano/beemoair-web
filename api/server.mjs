@@ -26,10 +26,13 @@ const DEV_STATIC = process.env.DEV_STATIC || ''; // local testing: serve the pub
 const PORTAL_DIR = path.join(HERE, 'public');
 
 /* ============ commercial rules (mirror beemoair.com) ============ */
-const SALES_FROM = '2026-12-14', SALES_TO = '2027-06-15';
+// Programación (9 dic 2026): las 11 fechas del contrato y ese mismo bloque repetido cada 13 semanas (mismos días de la semana) hasta completar un año.
+const OPS_BLOCK = ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-08', '2027-01-15', '2027-01-25', '2027-02-08', '2027-02-12', '2027-02-19', '2027-02-26', '2027-03-01'];
+const OPS_DATES = [0, 1, 2, 3].flatMap(k => OPS_BLOCK.map(d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 91 * k); return x.toISOString().slice(0, 10) }));
+const SALES_FROM = OPS_DATES[0], SALES_TO = OPS_DATES[OPS_DATES.length - 1];
 const SCHED = {
-  'MIA-AXM': { no: 'BM 701', days: [1, 5], dep: '09:40', arr: '13:15' },
-  'AXM-MIA': { no: 'BM 702', days: [1, 5], dep: '14:45', arr: '18:20' },
+  'MIA-AXM': { no: 'BM 701', only: OPS_DATES, dep: '09:40', arr: '13:15' },
+  'AXM-MIA': { no: 'BM 702', only: OPS_DATES, dep: '14:45', arr: '18:20' },
   'MIA-BAQ': { no: 'BM 731', dates: ['2027-02-06'], dep: '08:30', arr: '11:05' },
   'BAQ-MIA': { no: 'BM 732', dates: ['2027-02-10'], dep: '12:30', arr: '15:05' },
 };
@@ -40,7 +43,7 @@ const TAX_RT = 219.5, TAX_LEG = TAX_RT / 2;
 const famP = () => Object.fromEntries(Object.entries(FAMILIES).map(([k, v]) => [k, Math.round((v.rt / 2 + TAX_LEG) * 100) / 100]));
 const SEASONS = [
   { from: '2026-12-01', to: '2027-01-31', name: 'Temporada alta', p: famP() },
-  { from: '2027-02-01', to: '2027-06-15', name: 'Temporada regular', p: famP() },
+  { from: '2027-02-01', to: SALES_TO, name: 'Temporada regular', p: famP() },
 ];
 // Seis familias de tarifa (23 nov 2026). Precio ida y vuelta sin tasas; cada trayecto vale la mitad más las tasas.
 const FARE_NAME = Object.fromEntries(Object.entries(FAMILIES).map(([k, v]) => [k, v.name]));
@@ -69,7 +72,7 @@ let FO = null;
 const flightOps = () => FO || (FO = new Map(db.prepare('SELECT * FROM flight_ops').all().map(r => [r.flight, r])));
 const flightOp = (route, date) => flightOps().get(route + '|' + date) || null;
 const okDay = date => /^\d{4}-\d{2}-\d{2}$/.test(date);
-function inPattern(route, date) { const s = SCHED[route]; if (s.dates) return s.dates.includes(date); return date >= SALES_FROM && date <= SALES_TO && s.days.includes(new Date(date + 'T12:00:00Z').getUTCDay()) }
+function inPattern(route, date) { const s = SCHED[route]; if (s.dates) return s.dates.includes(date); if (s.only) return s.only.includes(date); return date >= SALES_FROM && date <= SALES_TO && s.days.includes(new Date(date + 'T12:00:00Z').getUTCDay()) }
 // a la venta: en la programación (o adicional), sin cancelar y sin haber pasado
 function operates(route, date) {
   if (!SCHED[route] || !okDay(date) || date < todayISO()) return false;
@@ -419,6 +422,16 @@ function sweep() {
   try { promoteStandby() } catch (e) { console.error('standby', e.message) }
 }
 setInterval(sweep, 60e3).unref();
+// ajuste único (9 dic 2026): la programación pasa a las fechas del contrato. Un vuelo que ya tiene sillas ocupadas y quedó fuera
+// sale de la venta pero sigue visible en el portal (como cancelado) para reacomodar a sus pasajeros.
+try { if (!q1("SELECT 1 FROM settings WHERE key='sched_2026_12_09'")) {
+  const out = [];
+  for (const { flight } of q('SELECT DISTINCT flight FROM seat_inv')) { const [route, date] = flight.split('|');
+    if (!SCHED[route] || SCHED[route].dates || !okDay(date) || date < todayISO() || inPattern(route, date) || flightOp(route, date)) continue;
+    run('INSERT INTO flight_ops(flight,status,dep,arr,note,updated,by) VALUES(?,?,?,?,?,?,?)', flight, 'cancelled', null, null, 'Fuera de la programación desde el 9 de diciembre de 2026: reacomodar a sus pasajeros.', now(), 'sistema'); out.push(flight) }
+  FO = null; console.log('sched_2026_12_09', out.length, out.join(' '));
+  run("INSERT INTO settings(key,value) VALUES('sched_2026_12_09',?)", JSON.stringify({ at: now(), flights: out }));
+} } catch (e) { console.error('sched_2026_12_09', e.message) }
 // ajuste único pedido por Beemo Air (23 nov 2026): la reserva de Cartagena Travel no se ha cobrado, queda apartada sin pago
 try { if (!q1("SELECT 1 FROM settings WHERE key='fix_cartagena_hold'")) {
   const ag = q1("SELECT id FROM agencies WHERE name LIKE 'Cartagena Travel%'"), rows = ag ? q("SELECT * FROM bookings WHERE agency_id=? AND status IN ('confirmed','pending')", ag.id) : [];
@@ -516,7 +529,7 @@ on('GET', '/api/config', () => ({ stripe: !!STRIPE_KEY, hold_hours: STRIPE_KEY ?
 on('GET', '/api/flights', ({ url }) => {
   const route = url.searchParams.get('route'), from = url.searchParams.get('from') || todayISO(), n = Math.min(+url.searchParams.get('n') || 8, 40);
   if (!SCHED[route]) bad('Ruta no válida.');
-  return opDates(route, from, n).map(date => ({ date, route, ...SCHED[route], ...flightTimes(route, date), days: undefined, dates: undefined, season: seasonOf(date).name, prices: seasonOf(date).p, tax: TAX_LEG, avail: availability(route, date), left: fareLeft(route, date) }));
+  return opDates(route, from, n).map(date => ({ date, route, ...SCHED[route], ...flightTimes(route, date), days: undefined, dates: undefined, only: undefined, season: seasonOf(date).name, prices: seasonOf(date).p, tax: TAX_LEG, avail: availability(route, date), left: fareLeft(route, date) }));
 });
 on('GET', '/api/seats', ({ url }) => {
   const route = url.searchParams.get('route'), date = url.searchParams.get('date');
