@@ -636,6 +636,8 @@ function enterWindow(){
   // el zoom mueve las capas enteras (lo resuelve la tarjeta gráfica) en vez de redibujar el dibujo en cada cuadro
   const zx=vw/2+(ZX+dxU-CX)*sU, zy=vh/2+(ZY+dyU-CY)*sU;
   window.__cl&&window.__cl();
+  // el ala termina siempre igual de grande y a la misma altura respecto al alto de la pantalla, sea cual sea el ancho
+  const ih=Math.min(vh,window.innerHeight), wS=.64*ih/(250.4*KU*sU), wY=.768*ih-vh/2-wS*65.4*KU*sU;
   const wmW=big.offsetWidth, sc=(mobile?24:34)/fit;
   const logo=mobile?{x:-(cx-18-wmW*sc/2),y:-(cy-32)}:{x:vw/2-cx,y:-(cy-36)};
   tl=G.timeline({onComplete(){ state='results'; window.__cl&&window.__cl() }, onReverseComplete(){ resetHero() }})
@@ -643,7 +645,7 @@ function enterWindow(){
     .to('#tint',{autoAlpha:0,duration:1.15,ease:'power1.inOut'},.05)
     .to('#cabin',{scale:mobile?16:11,transformOrigin:`${zx}px ${zy}px`,force3D:true,duration:1.15,ease:'power2.in'},.05)
     .to('#sky',mobile?{scale:1.18/KU,y:-dyU*sU,transformOrigin:`${zx}px ${zy}px`,force3D:true,duration:1.15,ease:'power2.in'}:{scale:1.18,transformOrigin:'50% 50%',force3D:true,duration:1.15,ease:'power1.in'},.05)
-    .to('#wingL',mobile?{x:700*sU,y:620*sU,force3D:true,duration:1.05,ease:'power2.in'}:{scale:2.1,transformOrigin:`${zx}px ${vh/2+(ZY-CY)*sU}px`,x:-40*sU,y:90*sU,force3D:true,duration:1.15,ease:'power2.inOut'},.05)
+    .to('#wingL',mobile?{x:700*sU,y:620*sU,force3D:true,duration:1.05,ease:'power2.in'}:{scale:wS,transformOrigin:`${zx}px ${vh/2}px`,x:-40*sU,y:wY,force3D:true,duration:1.15,ease:'power2.inOut'},.05)
     .to(big,{x:logo.x,y:logo.y,scale:sc,duration:.95,ease:'power2.inOut'},.2)
     .to('#cabin',{opacity:0,duration:.35,ease:'none'},.85)
     .to({},{duration:.4},1.2);
