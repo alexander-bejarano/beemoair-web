@@ -639,3 +639,6 @@ body.m .field .dbtn{font-size:17px}
 body:not(.m) #intro{height:calc(100svh - 146px);min-height:620px;overflow:visible;z-index:2}
 body:not(.m) #reveal{bottom:auto;height:100svh;min-height:560px;overflow:hidden;-webkit-clip-path:inset(0 0 var(--cut,12svh) 0);clip-path:inset(0 0 var(--cut,12svh) 0);transition:opacity .9s ease-out,clip-path .35s ease,-webkit-clip-path .35s ease}
 body.res:not(.m) #reveal{-webkit-clip-path:inset(0);clip-path:inset(0)}
+
+/* la letra pequeña del titular del BEE CLUB */
+.bclub .h2note{font-size:14px;color:rgba(255,255,255,.82);margin:8px 0 0;letter-spacing:.01em}
