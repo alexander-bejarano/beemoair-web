@@ -1035,7 +1035,7 @@ $('#paxPlus').onclick=()=>{S.pax=Math.min(6,S.pax+1);paxOut.value=S.pax};
 $('#search').onsubmit=e=>{
   e.preventDefault(); const err=$('#searchErr');
   if(!S.dep){err.textContent='Elige la fecha de ida.';err.hidden=false;return}
-  if(S.trip==='rt'&&(!S.ret||S.ret<=S.dep)){err.textContent='La fecha de vuelta debe ser posterior a la de ida.';err.hidden=false;return}
+  if(S.trip==='rt'&&(!S.ret||S.ret<=S.dep)){err.textContent='La vuelta tiene que ser después de la ida. Todavía no volamos al pasado.';err.hidden=false;return}
   if(!SCHED[`${S.from}-${S.to}`].season&&S.dep>SALES_TO){err.textContent='Por ahora vendemos vuelos hasta el 29 de noviembre de 2027. Elige una fecha anterior.';err.hidden=false;return}
   if(!opDates(`${S.from}-${S.to}`,today,1).length){err.textContent='Ya no hay vuelos disponibles en esta ruta de temporada.';err.hidden=false;return}
   err.hidden=true; enterWindow();
@@ -1108,7 +1108,7 @@ function rFlights(){
     const start = l.key==='back' ? addDays(B.sel.out.date,1) : (addDays(s.date,-7)<today?today:addDays(s.date,-7));
     let dates=opDates(l.route,start,8); if(!dates.includes(s.date)){dates=opDates(l.route,s.date,8)}
     return `<div class="leg">
-      <h3>${l.key==='out'?'Ida':'Vuelta'}: ${AIRPORTS[o]} a ${AIRPORTS[d]}<small>Elige el día y la tarifa</small></h3>
+      <h3>${l.key==='out'?'Ida':'Vuelta'}: ${AIRPORTS[o]} a ${AIRPORTS[d]}<small>Elige el día y la tarifa. El abrazo de llegada va incluido en todas.</small></h3>
       <div class="dates" role="group" aria-label="Fechas disponibles">${dates.map(x=>`<button data-leg="${l.key}" data-date="${x}" aria-pressed="${x===s.date}"><b>${fmt(x)}</b><i>desde ${money(price(x,l.route,'light'))}</i></button>`).join('')}</div>
       <div class="flight">
         <div class="times"><div class="t"><b>${sc.dep}</b><span>${o}</span></div><div class="dur">${sc.dur}<br>Directo · ${sc.no}</div><div class="t"><b>${sc.arr}</b><span>${d}</span></div></div>
@@ -1123,7 +1123,7 @@ function rFlights(){
 }
 /* step 2 */
 function rPax(){
-  body.innerHTML=`<h3>Pasajeros<small>Escribe los nombres tal como aparecen en el pasaporte.</small></h3><p class="formerr" id="paxErr" role="alert" hidden></p>`+
+  body.innerHTML=`<h3>Pasajeros<small>Escribe los nombres tal como aparecen en el pasaporte. Sí, también el segundo nombre que solo usa tu mamá cuando está brava.</small></h3><p class="formerr" id="paxErr" role="alert" hidden></p>`+
   B.pax.map((p,i)=>`<div class="paxcard"><h4>Pasajero ${i+1}${i===0?' (titular)':''}</h4><div class="grid2">
     <label class="in">Nombre<input data-i="${i}" data-k="first" value="${esc(p.first)}" autocomplete="${i===0?'given-name':'off'}"></label>
     <label class="in">Apellido<input data-i="${i}" data-k="last" value="${esc(p.last)}" autocomplete="${i===0?'family-name':'off'}"></label>
@@ -1138,7 +1138,7 @@ function validatePax(){
   let first=null,msg='';
   $$('input:not([type=checkbox])',body).forEach(x=>{const v=x.value.trim();if(x.hasAttribute('data-opt'))return;let bad=!v;if(x.type==='email')bad=!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
     if(bad){x.setAttribute('aria-invalid','true');if(!first){first=x;const lab=x.parentElement.firstChild.textContent.trim();
-      msg=x.type==='email'&&v?'Revisa el correo electrónico: falta la @ o el dominio.':`Falta ${lab.toLowerCase()} del pasajero ${(+x.dataset.i||0)+1}.`}}});
+      msg=x.type==='email'&&v?'A ese correo le falta la @ o el dominio. Sin eso no te llega el pase de abordar.':`Falta ${lab.toLowerCase()} del pasajero ${(+x.dataset.i||0)+1}.`}}});
   const e=$('#paxErr'); if(first){e.textContent=msg;e.hidden=false;first.focus();return false} e.hidden=true;return true}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* step 3 */
@@ -1170,12 +1170,12 @@ function rSeats(){
       map+=`<button class="${cls}" data-seat="${id}" ${taken?'disabled':''} ${blocked?'aria-disabled="true"':''} aria-label="Asiento ${id}${taken?', ocupado':blocked?(biz?', solo tarifa Flex BC':', cabina económica'):owner>=0?`, pasajero ${owner+1}`:', libre'}${pr}" title="${id}${pr}">${owner>=0?owner+1:''}</button>`});
     map+=`</div>`}
   map+=`</div>`;
-  body.innerHTML=`<h3>Asientos<small>Elige un pasajero y toca un asiento libre. El precio depende de la zona.</small></h3>
+  body.innerHTML=`<h3>Asientos<small>Elige un pasajero y toca un asiento libre. Ventana para ver las montañas, pasillo para salir primero. El precio depende de la zona.</small></h3>
    ${L.length>1?`<div class="tabs" role="group" aria-label="Tramo">${L.map(l=>`<button data-legtab="${l.key}" aria-pressed="${l.key===lk}">${l.key==='out'?'Ida':'Vuelta'} ${l.route.replace('-',' a ')}</button>`).join('')}</div>`:''}
    <div class="seatwrap"><div><ul class="paxlist">${B.pax.map((p,i)=>`<li><button data-pax="${i}" aria-pressed="${i===B.activePax}"><span>${esc(p.first||'Pasajero')} ${esc(p.last||i+1)}</span><span class="pick"><b>${mine[i]||'—'}</b>${mine[i]?`<small>${seatTag(s.fare,mine[i])}</small>`:''}</span></button></li>`).join('')}</ul>
    ${s.fare==='bc'?'':`<ul class="zones">${[1,2,3,4,5].map(z=>{const pz=SEAT_INC(s.fare)&&z>2?0:ZONES[z].p;
      return `<li><i class="z${z}"></i><span><b>${ZONES[z].n}</b><small>Filas ${ZONES[z].rows}</small></span><em>${pz?moneyS(pz):SEAT_INC(s.fare)?'Incluido':'Sin costo'}</em></li>`}).join('')}</ul>
-   <p class="meta zn">${SEAT_INC(s.fare)?`Tu tarifa ${FARES[s.fare].name} incluye la selección de asiento estándar. Los asientos preferentes y de salida de emergencia, con más espacio, tienen cargo.`:'Si no eliges, asignamos un asiento sin costo en la zona trasera o central al continuar.'} En salida de emergencia viajan solo adultos que puedan ayudar en una evacuación.</p>`}
+   <p class="meta zn">${SEAT_INC(s.fare)?`Tu tarifa ${FARES[s.fare].name} incluye la selección de asiento estándar. Los asientos preferentes y de salida de emergencia, con más espacio, tienen cargo.`:'Si no eliges, te asignamos uno sin costo en la zona trasera o central. Llega a la misma hora que la fila 1.'} En salida de emergencia viajan solo adultos que puedan ayudar en una evacuación.</p>`}
    <div class="legend"><span><i class="occ"></i>Ocupado</span><span><i class="biz"></i>Business</span><span><i class="mine"></i>Tu selección</span></div>
    <p class="meta" style="margin-top:14px">Tarifa ${FARES[s.fare].name} · ${s.fare==='bc'?'filas 1 a 3':'filas 4 a 26'} · ${fmt(s.date,{weekday:'long',day:'numeric',month:'long'})}</p></div>${map}</div>`;
   $$('[data-legtab]',body).forEach(b=>b.onclick=()=>{B.activeLeg=b.dataset.legtab;rSeats()});
@@ -1205,14 +1205,14 @@ function extrasCost(){let t=0;legs().forEach(l=>{const s=B.sel[l.key];if(!s||!s.
   for(const k in EXTRAS) if(ex[k]&&extraState(s.fare,k,ex)==='opt') t+=EXTRAS[k].p})});return t}
 function rExtras(){
   const L=legs();
-  body.innerHTML=`<h3>Extras<small>Agrégalos ahora: es el precio más bajo. Después del pago suben a medida que se acerca el vuelo.</small></h3>`+
+  body.innerHTML=`<h3>Extras<small>Agrégalos ahora: es el precio más bajo y sube al acercarse el vuelo. Los encargos de la familia no van a pesar menos después.</small></h3>`+
   L.map(l=>{const s=B.sel[l.key],[o,d]=l.route.split('-'),xs=B.extras[l.key];
    return `<div class="xleg"><h4>${l.key==='out'?'Ida':'Vuelta'}: ${AIRPORTS[o]} a ${AIRPORTS[d]} · ${FARES[s.fare].name}</h4>`+
    B.pax.map((p,i)=>{const ex=xs[i]||{};return `<div class="xpax"><p class="xn">${esc(p.first)} ${esc(p.last)}</p><div class="xopts">`+
      Object.keys(EXTRAS).map(k=>{const st=extraState(s.fare,k,ex),on=st==='inc'||(st==='opt'&&!!ex[k]);
-       return `<button type="button" class="xopt${st==='inc'?' inc':''}" data-x="${k}" data-leg="${l.key}" data-i="${i}" aria-pressed="${on}" ${st!=='opt'?'disabled':''}><span>${EXTRAS[k].n}</span><b>${st==='inc'?'Incluido':st==='off'?'Primero agrega una maleta':moneyS(EXTRAS[k].p)}</b></button>`}).join('')+`</div></div>`}).join('')+`</div>`}).join('')+
+       return `<button type="button" class="xopt${st==='inc'?' inc':''}" data-x="${k}" data-leg="${l.key}" data-i="${i}" aria-pressed="${on}" ${st!=='opt'?'disabled':''}><span>${EXTRAS[k].n}</span><b>${st==='inc'?'Incluido':st==='off'?'La segunda maleta necesita una primera.':moneyS(EXTRAS[k].p)}</b></button>`}).join('')+`</div></div>`}).join('')+`</div>`}).join('')+
   `<p class="meta xlater">Precios por pasajero y por trayecto. Si los agregas después: maleta ${EXTRAS.bag.later}.</p>
-   <div class="xsoon"><p class="xsoon-t">Muy pronto en tu reserva</p><ul><li>Seguro de viaje</li><li>Experiencia Quindío a bordo: cata de café y kit de recuerdo</li><li>Menú a bordo</li><li>Hotel y tours en el Eje Cafetero</li></ul></div>`;
+   <div class="xsoon"><p class="xsoon-t">Muy pronto en tu reserva. Estamos en eso, palabra.</p><ul><li>Seguro de viaje</li><li>Experiencia Quindío a bordo: cata de café y kit de recuerdo</li><li>Menú a bordo</li><li>Hotel y tours en el Eje Cafetero</li></ul></div>`;
   $$('.xopt',body).forEach(b=>b.onclick=()=>{const xs=B.extras[b.dataset.leg],i=+b.dataset.i,k=b.dataset.x;xs[i]=xs[i]||{};xs[i][k]=!xs[i][k];
     if(k==='bag'&&!xs[i].bag)xs[i].bag2=false; const y=body.scrollTop; render(); body.scrollTop=y;
     const nb=$(`.xopt[data-x="${k}"][data-leg="${b.dataset.leg}"][data-i="${i}"]`,body); nb&&nb.focus({preventScroll:true})});
@@ -1221,7 +1221,7 @@ const extrasList=(l,i)=>{const s=B.sel[l.key],ex=(B.extras[l.key]||[])[i]||{};re
 /* step 4 */
 function rReview(){
   const t=totals();
-  body.innerHTML=`<h3>Revisión y pago<small>Confirma que todo esté bien antes de reservar.</small></h3>
+  body.innerHTML=`<h3>Revisión y pago<small>Revisa que todo esté bien. Es más fácil corregir aquí que en el mostrador.</small></h3>
   <div class="sum"><h4>Itinerario</h4><table>${legs().map(l=>{const s=B.sel[l.key],sc=SCHED[l.route],[o,d]=l.route.split('-');
     return `<tr><td><b>${AIRPORTS[o]} (${o}) a ${AIRPORTS[d]} (${d})</b><br>${fmt(s.date,{weekday:'long',day:'numeric',month:'long'})}, ${sc.dep}–${sc.arr} · ${sc.no}</td><td>${FARES[s.fare].name}</td></tr>`}).join('')}</table></div>
   <div class="sum"><h4>Pasajeros y asientos</h4><table>${B.pax.map((p,i)=>`<tr><td>${esc(p.first)} ${esc(p.last)}${i===0?`<br><span class="demo-tag">${[B.contact.email,B.contact.phone].filter(Boolean).map(esc).join(' · ')}</span>`:''}</td><td>${B.inf[i]?'<span class="demo-tag">Bebé en brazos</span><br>':''}${legs().map(l=>{const x=extrasList(l,i);return `${l.key==='out'?'Ida':'Vuelta'} ${B.seats[l.key][i]}`+(x.length?`<br>${x.map(n=>`<span class="demo-tag">${n}</span>`).join(' ')}`:'')}).join('<br>')}</td></tr>`).join('')}</table></div>
@@ -1264,7 +1264,7 @@ function qr(seed){let s=hash(seed),out='';const N=21,cell=(x,y)=>out+=`<rect x="
 function rDone(){
   const p=B.pax[0];
   const R=B.srv||{status:'confirmed'}, pend=R.status==='pending';
-  body.innerHTML=`<h3>${pend?'Tus sillas están apartadas':'Reserva confirmada'}<small>Guarda tu código. Lo usarás para pagar, hacer check-in y gestionar el viaje.</small></h3>
+  body.innerHTML=`<h3>${pend?'Tus sillas están apartadas':'Reserva confirmada. Ese «un día de estos» ya tiene fecha.'}<small>Guarda tu código como la receta de la abuela: lo usarás para pagar, hacer check-in y gestionar el viaje.</small></h3>
   <div class="pnr"><b>${B.pnr}</b></div>
   ${B.passUsed?`<p class="pass-used">Usaste ${B.passUsed} ${B.passUsed>1?'trayectos':'trayecto'} de tu pase.</p>`:''}
   ${pend?`<div class="pendbox"><p><b>Falta el pago: ${money(R.total)}</b></p><p>Tus sillas quedan apartadas hasta el <span>${fmt(iso(new Date(R.expires)),{weekday:'long',day:'numeric',month:'long'})}</span>. Si no se paga a tiempo, la reserva vence y las sillas se liberan.</p>
@@ -1806,6 +1806,8 @@ Object.assign(EN,{"Mi reserva": "My booking", "¿Cuántos puntos": "How high", "
   RX.push([/^¡Pase armado, (.+)!$/,'Pass ready, $1!'],
     [/^· (\d+) días en casa$/,'· $1 days at home'],
     [/^([a-záé]{3}), (\d+) ([a-z]{3,4}), día con vuelo(, tu ida|, tu vuelta)?$/,(m,w,d,mo,x)=>`${WDX[w]||w}, ${MOX[mo]||mo} ${d}, flight day`+(!x?'':x===', tu ida'?', your departure':', your return')]); }
+/* textos con humor (dic 2026): el remate en inglés es un chiste equivalente, no una traducción */
+Object.assign(EN,{"Si no eliges, te asignamos uno sin costo en la zona trasera o central. Llega a la misma hora que la fila 1. En salida de emergencia viajan solo adultos que puedan ayudar en una evacuación.": "Skip this and we'll assign a free seat in the back or middle. It lands at the same time as row 1. Exit rows are for adults who can help in an evacuation.", "Reserva confirmada. Ese «un día de estos» ya tiene fecha.": "Booking confirmed. “Someday” just got a date.", "Guarda tu código como la receta de la abuela: lo usarás para pagar, hacer check-in y gestionar el viaje.": "Guard this code like your Wi-Fi password: you'll need it to pay, check in and manage your trip.", "Elige el día y la tarifa. El abrazo de llegada va incluido en todas.": "Pick your day and fare. Legroom varies. The view of the Andes doesn't.", "Escribe los nombres tal como aparecen en el pasaporte. Sí, también el segundo nombre que solo usa tu mamá cuando está brava.": "Enter names exactly as they appear on the passport. Yes, including the middle name you only hear when you're in trouble.", "A ese correo le falta la @ o el dominio. Sin eso no te llega el pase de abordar.": "That email is missing an @ or a domain. Your boarding pass has nowhere to go.", "Elige un pasajero y toca un asiento libre. Ventana para ver las montañas, pasillo para salir primero. El precio depende de la zona.": "Pick a passenger and tap an open seat. Window for the mountains, aisle for the quick exit. Price depends on the zone.", "Si no eliges, te asignamos uno sin costo en la zona trasera o central. Llega a la misma hora que la fila 1.": "Skip this and we'll assign a free seat in the back or middle. It lands at the same time as row 1.", "Agrégalos ahora: es el precio más bajo y sube al acercarse el vuelo. Los encargos de la familia no van a pesar menos después.": "Add them now: it's the lowest price, and it goes up closer to the flight. That coffee you'll bring back isn't getting any lighter.", "La segunda maleta necesita una primera.": "A second bag needs a first one. We checked.", "Muy pronto en tu reserva. Estamos en eso, palabra.": "Coming soon to your booking. We're on it, scout's honor.", "Revisa que todo esté bien. Es más fácil corregir aquí que en el mostrador.": "Check that everything's right. It's easier to fix here than at the counter.", "La vuelta tiene que ser después de la ida. Todavía no volamos al pasado.": "Your return has to be after your departure. We don't fly to the past. Yet.", "«un día de estos voy».": "“someday.”", "Ponle fecha a ese «un día de estos voy».": "Put a date on that “someday.”"});
 function trCore(s){
   if(EN[s]!=null) return EN[s];
   let out=null;
