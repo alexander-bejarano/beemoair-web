@@ -651,7 +651,8 @@ function enterWindow(){
 }
 function leaveWindow(){
   if(state==='home') return;
-  if(tl&&!reduce&&!stale){ state='busy'; window.__cl&&window.__cl(); tl.timeScale(1.3).reverse() }
+  // el regreso arranca donde la ventana ya está por asomar: sin esto, el primer medio segundo no se veía ningún cambio y parecía trabado
+  if(tl&&!reduce&&!stale){ state='busy'; window.__cl&&window.__cl(); if(tl.time()>1) tl.time(1); tl.timeScale(1.3).reverse() }
   else resetHero();
 }
 
