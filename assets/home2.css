@@ -599,10 +599,14 @@ body.m .nav .home .wordmark{font-size:22px}
 /* zoom de la ventana: las capas se mueven enteras, sin redibujarse */
 #wingL{will-change:transform;backface-visibility:hidden}
 
-/* nubes en su propia capa: se mueven enteras, sin redibujar el cielo */
+/* el cielo, las nubes, la cabina y el ala ya pintados como imágenes: solo se desplazan, no se redibujan */
 #sky{overflow:hidden}
-#cloudsL{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(2);will-change:transform;backface-visibility:hidden;pointer-events:none;animation:cloudsRun 60s linear infinite}
-#cloudsL svg{display:block;width:auto;height:auto}
+canvas.baked{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.layer.baked>svg{display:none}
+#cloudsL{position:absolute;left:0;top:0;will-change:transform;backface-visibility:hidden;pointer-events:none;animation:cloudsRun 60s linear infinite}
+#cloudsL canvas.baked{position:static;width:auto;height:auto}
 #cloudsL.paused{animation-play-state:paused}
-@keyframes cloudsRun{from{transform:translate3d(0,0,0) scale(2)}to{transform:translate3d(var(--cl,0px),0,0) scale(2)}}
+@keyframes cloudsRun{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--cl,0px),0,0)}}
 @media (prefers-reduced-motion:reduce){#cloudsL{animation:none}}
+#wingI{position:absolute;display:none;max-width:none}
+#wingL.baked #wingI{display:block}
