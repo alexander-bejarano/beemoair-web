@@ -638,7 +638,7 @@ function enterWindow(){
   window.__clouds&&window.__clouds.pause();
   const wmW=big.offsetWidth, sc=(mobile?24:34)/fit;
   const logo=mobile?{x:-(cx-18-wmW*sc/2),y:-(cy-32)}:{x:vw/2-cx,y:-(cy-36)};
-  tl=G.timeline({onComplete(){ state='results' }, onReverseComplete(){ resetHero() }})
+  tl=G.timeline({onComplete(){ state='results'; window.__cl&&window.__cl() }, onReverseComplete(){ resetHero() }})
     .to(after,{autoAlpha:0,x:mobile?0:50,y:mobile?30:0,duration:.32,ease:'power2.in'},0)
     .to('#cabin .graf, #cabin .hex, #tint',{autoAlpha:0,duration:.35,ease:'none'},0)
     .to('#cabin',{scale:mobile?16:11,transformOrigin:`${zx}px ${zy}px`,force3D:true,duration:1.15,ease:'power2.in'},.05)
@@ -651,14 +651,14 @@ function enterWindow(){
 }
 function leaveWindow(){
   if(state==='home') return;
-  if(tl&&!reduce&&!stale){ state='busy'; tl.timeScale(1.3).reverse() }
+  if(tl&&!reduce&&!stale){ state='busy'; window.__cl&&window.__cl(); tl.timeScale(1.3).reverse() }
   else resetHero();
 }
 
 function reveal(){
   layoutIntro(); $('#reveal').classList.add('on');
   if(G&&!reduce){ window.__clouds=G.to('#clouds',{x:-1700,duration:60,ease:'none',repeat:-1});
-    const cl=()=>{ (window.scrollY>8||state!=='home')?window.__clouds.pause():window.__clouds.resume() }; window.__cl=cl; window.addEventListener('scroll',cl,{passive:true}); cl() }   // las nubes se mueven solo con la página arriba: al bajar, la ventana queda quieta y el scroll va liviano
+    const cl=()=>{ (window.scrollY>8||state==='busy'||(state==='results'&&mobile))?window.__clouds.pause():window.__clouds.resume() }; window.__cl=cl; window.addEventListener('scroll',cl,{passive:true}); cl() }   // las nubes se mueven solo con la página arriba: al bajar, la ventana queda quieta y el scroll va liviano
 }
 (document.fonts? document.fonts.ready : Promise.resolve()).then(reveal);
 layoutIntro();
