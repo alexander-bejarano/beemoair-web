@@ -595,3 +595,6 @@ body.m .nav .home .wordmark{font-size:22px}
 /* BEE CLUB: el morado con un poco más de azul */
 .bclub{background:radial-gradient(60vw 90% at 100% 100%,rgba(247,185,121,.55),rgba(247,185,121,0) 65%),radial-gradient(70vw 120% at 78% 0%,rgba(118,120,220,.75),rgba(118,120,220,0) 70%),linear-gradient(115deg,#39397E 0%,#4C4FA3 42%,#7A5F9F 78%,#B0718F 100%)}
 .bclub .club-photo::after{background:linear-gradient(180deg,rgba(57,57,126,0) 40%,rgba(57,57,126,.6) 100%)}
+
+/* zoom de la ventana: las capas se mueven enteras, sin redibujarse */
+#wingL{will-change:transform;backface-visibility:hidden}
