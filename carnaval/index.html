@@ -16,11 +16,12 @@
 <meta property="og:description" content="Vuelo directo Miami–Barranquilla para el Carnaval 2027: ida el 6 y regreso el 10 de febrero.">
 <meta property="og:url" content="https://beemoair.com/carnaval/">
 <link rel="preconnect" href="https://d8j0ntlcm91z4.cloudfront.net">
+<link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css?v=52">
-<link rel="stylesheet" href="../assets/carnaval.css?v=8">
+<link rel="stylesheet" href="../assets/carnaval.css?v=9">
 </head>
 <body class="page" data-page="carnaval">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -71,16 +72,14 @@
       </article>
     </div>
 
-    <section class="cp-queen" aria-labelledby="cpQ">
-      <div class="cp-photos">
-        <img class="cp-ph1" src="../assets/carnaval/vanessa-retrato.webp" alt="Vanessa con traje de Carnaval y un tocado de flores de lentejuelas" width="900" height="1350" loading="lazy" decoding="async">
-        <img class="cp-ph2" src="../assets/carnaval/vanessa-baile.webp" alt="Vanessa baila y abre la pollera de su vestido de Carnaval" width="600" height="900" loading="lazy" decoding="async">
-      </div>
-      <div>
-        <p class="cp-tag">Te invita</p>
-        <h2 class="cp-h2" id="cpQ">Vanessa, Reina del Carnaval de Miami, <span>te espera a bordo.</span></h2>
-        <p class="cp-quote">Aquí va el mensaje de Vanessa.</p>
-        <div class="cp-cta"><a class="btn btn-lime" href="../?ruta=carnaval">Reservar mi silla</a></div>
+    <section class="cp-banner" aria-labelledby="cpQ">
+      <img class="cp-bn-bg" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/a350a8b8-6102-4332-aa72-3558d70c0863.webp" alt="" width="1344" height="752" loading="lazy" decoding="async">
+      <img class="cp-bn-cut" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/98007cd0-b28c-4cc3-a9bd-5ba57c327ee3.webp" alt="Vanessa Peñaranda baila con su traje de Carnaval" width="589" height="592" loading="lazy" decoding="async">
+      <div class="cp-bn-copy">
+        <p class="cp-bn-k">Vanessa Peñaranda · Reina del Carnaval de Miami</p>
+        <h2 class="cp-bn-h" id="cpQ">Te invita al <span>Carnaval a bordo.</span></h2>
+        <p class="cp-bn-s">Menú caliente, fiesta a bordo y el desfile a solo 2 h 35 min.</p>
+        <a class="btn btn-lime" href="../?ruta=carnaval">Reservar mi silla</a>
       </div>
     </section>
   </div>
@@ -165,7 +164,7 @@
       </footer>
     </div>
   </div>
-<script src="../assets/site.js?v=50"></script>
+<script src="../assets/site.js?v=51"></script>
 <script>
 (function(){
 const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -173,6 +172,8 @@ const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySele
   // confeti una sola vez al entrar; cuenta regresiva al despegue (hora de Miami)
   const root=$('.cp'); if(!root) return;
   requestAnimationFrame(()=>root.classList.add('in'));
+  const bn=$('.cp-banner');
+  if(bn&&'IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ bn.classList.add('on'); io.disconnect() } }),{threshold:.3}); io.observe(bn) } else if(bn) bn.classList.add('on');
   const c=$('.cp-count'); if(!c) return;
   const to=new Date(c.dataset.to).getTime(), pad=n=>String(n).padStart(2,'0');
   const tick=()=>{ let s=Math.max(0,Math.floor((to-Date.now())/1000)); const d=Math.floor(s/86400); s%=86400;
