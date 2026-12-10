@@ -55,7 +55,7 @@ body[data-page="grupos"] .sky{display:none}
 
 /* cabina de 150 sillas */
 .gc-cabin{margin:0;padding:clamp(20px,3vw,32px);border-radius:32px;background:var(--navy);color:#fff;box-shadow:0 40px 80px -48px rgba(16,27,54,.7)}
-.gc-seats{display:grid;grid-template-columns:repeat(25,1fr);grid-template-rows:repeat(3,1fr) 14px repeat(3,1fr);gap:5px;padding:18px 18px;border-radius:999px 60px 60px 999px / 50% 40% 40% 50%;background:rgba(255,255,255,.06)}
+.gc-seats{display:grid;grid-template-columns:repeat(25,1fr);grid-template-rows:repeat(3,1fr) 14px repeat(3,1fr);gap:5px;padding:18px 22px 18px 56px;border-radius:999px 60px 60px 999px / 50% 40% 40% 50%;background:rgba(255,255,255,.06)}
 .gc-seat{aspect-ratio:1;border-radius:30%;background:rgba(255,255,255,.14);transition:background-color 220ms var(--ease-out),transform 220ms var(--ease-out);transition-delay:var(--d,0ms)}
 .gc-cabin.lit .gc-seat.on{background:var(--lime);transform:scale(1.06)}
 .gc-cabin figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:20px}
