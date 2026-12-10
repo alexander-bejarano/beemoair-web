@@ -41,7 +41,12 @@ const FAMILIES = { light: { name: 'Light', rt: 699 }, basic: { name: 'Basic', rt
 // tasas e impuestos: US$219,50 por pasajero en ida y vuelta, la mitad por trayecto (corregido el 28 nov 2026; antes se cobraban US$219,50 por trayecto)
 const TAX_RT = 219.5, TAX_LEG = TAX_RT / 2;
 const famP = () => Object.fromEntries(Object.entries(FAMILIES).map(([k, v]) => [k, Math.round((v.rt / 2 + TAX_LEG) * 100) / 100]));
+// Carnaval de Barranquilla 2027 (9 dic 2026): solo tres tarifas, ida y vuelta sin tasas 599 / 750 / 1.450. Las otras familias no se venden en esos dos vuelos.
+const CARNAVAL_RT = { light: 599, classic: 750, bc: 1450 };
+const carnavalP = () => Object.fromEntries(Object.entries(CARNAVAL_RT).map(([k, rt]) => [k, Math.round((rt / 2 + TAX_LEG) * 100) / 100]));
 const SEASONS = [
+  { from: '2027-02-06', to: '2027-02-06', name: 'Carnaval', p: carnavalP() },
+  { from: '2027-02-10', to: '2027-02-10', name: 'Carnaval', p: carnavalP() },
   { from: '2026-12-01', to: '2027-01-31', name: 'Temporada alta', p: famP() },
   { from: '2027-02-01', to: SALES_TO, name: 'Temporada regular', p: famP() },
 ];
@@ -63,7 +68,9 @@ const LADDER = { hand: [25, 30, 35], bag: [55, 65, 75], bag2: [65, 75, 90], fron
 const HOLD_WEB_H = 24, HOLD_CARD_MIN = 45;
 
 const seasonOf = d => SEASONS.find(s => d >= s.from && d <= s.to) || SEASONS[SEASONS.length - 1];
-const priceOf = (d, f) => seasonOf(d).p[f];
+// Una familia que no se vende en una fecha conserva el precio general: así las reservas ya emitidas siguen teniendo cálculo de puntos y reembolsos.
+const fareOn = (d, f) => seasonOf(d).p[f] != null;
+const priceOf = (d, f) => seasonOf(d).p[f] ?? famP()[f];
 const r2 = n => Math.round(n * 100) / 100;
 const iso = d => d.toISOString().slice(0, 10);
 const todayISO = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); // Miami time, close enough
@@ -312,6 +319,7 @@ function quote(body, channel, opts = {}) {
     if (!operates(route, date)) bad(`No hay vuelo ${route} el ${date}.`);
     { const h = getOps().close_hours, left = (depTime(route, date) - Date.now()) / 36e5; if (left <= h) bad(left <= 0 ? `El vuelo ${route} del ${date} ya salió.` : `Las ventas del vuelo ${route} del ${date} ya cerraron: se cierran ${h} ${h === 1 ? 'hora' : 'horas'} antes de la salida.`, { code: 'sales_closed' }) }
     if (!FARE_NAME[fare]) bad('Tarifa no válida.');
+    if (!fareOn(date, fare) && !opts.skip) bad(`La tarifa ${FARE_NAME[fare]} no se vende en el vuelo ${route} del ${date}. Elige ${Object.keys(seasonOf(date).p).map(k => FARE_NAME[k]).join(', ')}.`, { code: 'fare_not_sold', fare });
     if (li === 1 && date <= legsIn[0].date) bad('El regreso debe ser después de la ida.');
     const seats = pax.map((_, i) => { const s = l.seats?.[i]; if (s == null || s === '') return null; const id = String(s).toUpperCase(); if (opts.skip && isSB(id)) return id; const r = parseInt(id), c = id.slice(-1);
       if (!isSeat(r, c) || String(r) + c !== id) bad(`Asiento ${id} no válido.`); if (!cabinOk(fare, r)) bad(`El asiento ${id} no corresponde a la tarifa ${FARE_NAME[fare]}.`); return id });
@@ -2014,8 +2022,11 @@ function fareSold(flight, skip) { const sold = Object.fromEntries([...ECO_FARES,
 function fareLeft(route, date, skip) {
   const f = route + '|' + date, C = flightCaps(route, date), S = fareSold(f, skip), av = availability(route, date), room = av.eco + S.skipped + Math.max(0, C.overbook - S.standby), left = { bc: av.biz };
   // tope acumulado de cada tarifa; una tarifa cara que usa cupo de las baratas también se lo quita a ellas
-  let cap = 0, sold = 0; const lim = ECO_FARES.map(k => { cap += C.caps[k] || 0; sold += S.sold[k]; return !C.on || k === 'flex' ? room : cap - sold });
+  // la familia de economía más alta que se vende ese día no tiene tope propio: usa todo el cupo que quede (Flex en la ruta regular, Classic en Carnaval)
+  const top = [...ECO_FARES].reverse().find(k => fareOn(date, k)) || 'flex';
+  let cap = 0, sold = 0; const lim = ECO_FARES.map(k => { cap += C.caps[k] || 0; sold += S.sold[k]; return !C.on || k === top || ECO_FARES.indexOf(k) > ECO_FARES.indexOf(top) ? room : cap - sold });
   ECO_FARES.forEach((k, i) => { left[k] = Math.max(0, Math.min(room, ...lim.slice(i))) });
+  if (!skip) for (const k of Object.keys(left)) if (!fareOn(date, k)) left[k] = 0;   // familia que no se vende en esa fecha (una reserva ya emitida conserva la suya)
   return left;
 }
 // silla para un pasajero sin silla elegida: una libre de su cabina o, si la cabina está llena y hay sobreventa, un puesto en espera

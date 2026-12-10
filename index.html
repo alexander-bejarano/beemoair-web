@@ -924,7 +924,10 @@ const SEAT_INC=f=>f==='plus'||f==='flex'||f==='bc', NO_BAG=f=>f==='light'||f==='
 // Seasons from the Beemo Air fare sheets (PVP / 2 = trayecto)
 // Seis familias (23 nov 2026): ida y vuelta sin tasas 699 / 799 / 850 / 980 / 1.050 / 1.550; por trayecto, la mitad más las tasas.
 const FAM_P={light:459.25,basic:509.25,classic:534.75,plus:599.75,flex:634.75,bc:884.75};   // mitad de la tarifa ida y vuelta + US$109,75 de tasas por trayecto
-const SEASONS=[{from:'2026-12-01',to:'2027-01-31',name:'Temporada alta',p:FAM_P},
+// Carnaval de Barranquilla 2027: solo Light, Classic y Flex BC; ida y vuelta sin tasas 599 / 750 / 1.450.
+const CARN_P={light:409.25,classic:484.75,bc:834.75};
+const SEASONS=[{from:'2027-02-06',to:'2027-02-06',name:'Carnaval',p:CARN_P},{from:'2027-02-10',to:'2027-02-10',name:'Carnaval',p:CARN_P},
+               {from:'2026-12-01',to:'2027-01-31',name:'Temporada alta',p:FAM_P},
                {from:'2027-02-01',to:'2027-11-29',name:'Temporada regular',p:FAM_P}];
 const SALES_FROM='2026-12-14', // first Miami–Armenia flight
        SALES_TO=SEASONS[SEASONS.length-1].to;
@@ -937,9 +940,9 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 window.__beemoPrice=(d)=>money(Math.ceil(price(d,'MIA-AXM','light')));   // vitrina sin decimales, redondeado hacia arriba para no anunciar menos del total   // precio total con tasas: regla del precio completo (14 CFR 399.84)
-window.__beemoFrom=()=>money(Math.ceil(Math.min(...SEASONS.map(x=>x.p.light))));
+window.__beemoFrom=()=>money(Math.ceil(Math.min(...SEASONS.filter(x=>x.name!=='Carnaval').map(x=>x.p.light))));
 // vitrina: la tarifa va primero y el total con tasas queda al lado, con el mismo tamaño
-window.__beemoFare=(d)=>money(Math.ceil((d?price(d,'MIA-AXM','light'):Math.min(...SEASONS.map(x=>x.p.light)))-TAX_LEG));
+window.__beemoFare=(d)=>money(Math.ceil((d?price(d,'MIA-AXM','light'):Math.min(...SEASONS.filter(x=>x.name!=='Carnaval').map(x=>x.p.light)))-TAX_LEG));
 window.__beemoTax=()=>money(Math.ceil(TAX_LEG));
 const fmt=(s,o={weekday:'short',day:'numeric',month:'short'})=>new Intl.DateTimeFormat('es',o).format(parse(s));
 const money=n=>'US$'+n.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1113,7 +1116,7 @@ function rFlights(){
       <div class="dates" role="group" aria-label="Fechas disponibles">${dates.map(x=>`<button data-leg="${l.key}" data-date="${x}" aria-pressed="${x===s.date}"><b>${fmt(x)}</b><i>desde ${money(price(x,l.route,'light'))}</i></button>`).join('')}</div>
       <div class="flight">
         <div class="times"><div class="t"><b>${sc.dep}</b><span>${o}</span></div><div class="dur">${sc.dur}<br>Directo · ${sc.no}</div><div class="t"><b>${sc.arr}</b><span>${d}</span></div></div>
-        ${FARE_ORDER.map(f=>`<button class="fare" data-leg="${l.key}" data-fare="${f}" aria-pressed="${s.fare===f}"><span class="n">${FARES[f].name}</span><span class="p">${money(price(s.date,l.route,f))}</span><span class="px">incluye ${money(TAX_LEG)} de tasas</span><ul>${FARES[f].perks.map(p=>`<li>${p}</li>`).join('')}</ul><span class="pick">Elegir ${FARES[f].name}</span></button>`).join('')}
+        ${FARE_ORDER.filter(f=>price(s.date,l.route,f)!=null).map(f=>`<button class="fare" data-leg="${l.key}" data-fare="${f}" aria-pressed="${s.fare===f}"><span class="n">${FARES[f].name}</span><span class="p">${money(price(s.date,l.route,f))}</span><span class="px">incluye ${money(TAX_LEG)} de tasas</span><ul>${FARES[f].perks.map(p=>`<li>${p}</li>`).join('')}</ul><span class="pick">Elegir ${FARES[f].name}</span></button>`).join('')}
       </div>
       <p class="meta">Precio total por pasajero y por trayecto, con ${money(TAX_LEG)} de tasas e impuestos incluidos. ${seasonOf(s.date).name}. Horarios en hora local.</p>
     </div>`}).join('');
