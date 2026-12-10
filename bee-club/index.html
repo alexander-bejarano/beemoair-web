@@ -60,7 +60,7 @@
       <button class="bc-tab" role="tab" id="tab-explora" aria-controls="explora" aria-selected="true" data-tab="explora">Explora el club</button>
       <button class="bc-tab" role="tab" id="tab-usar" aria-controls="usar" aria-selected="false" tabindex="-1" data-tab="usar">Usar puntos</button>
       <button class="bc-tab" role="tab" id="tab-ganar" aria-controls="ganar" aria-selected="false" tabindex="-1" data-tab="ganar">Ganar puntos</button>
-      <div class="bc-tabs-on" aria-hidden="true"><span>Explora el club</span><span>Usar puntos</span><span>Ganar puntos</span></div>
+      <span class="bc-tabs-on" aria-hidden="true"></span>
     </div>
   </div>
 </div>
@@ -205,8 +205,7 @@
 var tabs=[].slice.call(document.querySelectorAll('.bc-tab')),bar=document.querySelector('.bc-tabs'),on=document.querySelector('.bc-tabs-on');
 var ids=tabs.map(function(t){return t.dataset.tab});
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var spans=[].slice.call(on.children);
-function clip(i){spans.forEach(function(s,j){s.style.width=tabs[j].offsetWidth+'px'});var t=tabs[i],w=bar.clientWidth-10;var l=t.offsetLeft-5,r=w-(l+t.offsetWidth);on.style.setProperty('--l',l+'px');on.style.setProperty('--r',Math.max(r,0)+'px');}
+function clip(i){var t=tabs[i];if(!t)return;on.style.width=t.offsetWidth+'px';on.style.transform='translateX('+(t.offsetLeft-5)+'px)';}
 function play(scope){[].forEach.call(scope.querySelectorAll('video[data-src]'),function(v){if(reduce)return;if(!v.src){v.src=v.dataset.src}var p=v.play();if(p&&p.catch)p.catch(function(){})})}
 function show(id,focus,anim){var i=ids.indexOf(id);if(i<0){i=0;id=ids[0]}
  tabs.forEach(function(t,j){var s=j===i;t.setAttribute('aria-selected',s);t.tabIndex=s?0:-1;var p=document.getElementById(ids[j]);p.hidden=!s;if(s&&anim){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter')}
@@ -221,6 +220,7 @@ var hv=document.querySelector('.bc-hero-vid');if(hv&&!reduce){hv.src=hv.dataset.
 var h=(location.hash||'').slice(1);if(h==='canje')h='usar';bar.classList.add('no-anim');show(ids.indexOf(h)>-1?h:'explora',false,false);requestAnimationFrame(function(){bar.classList.remove('no-anim')});
 if(location.hash==='#canje'){var c=document.getElementById('canje');if(c)setTimeout(function(){c.scrollIntoView()},50)}
 addEventListener('hashchange',function(){var x=location.hash.slice(1);if(ids.indexOf(x)>-1)show(x,false,true)});
+if('ResizeObserver' in window)new ResizeObserver(function(){var i=tabs.findIndex(function(t){return t.getAttribute('aria-selected')==='true'});bar.classList.add('no-anim');clip(i);requestAnimationFrame(function(){bar.classList.remove('no-anim')})}).observe(tabs[0]);
 addEventListener('resize',function(){var i=tabs.findIndex(function(t){return t.getAttribute('aria-selected')==='true'});bar.classList.add('no-anim');clip(i);requestAnimationFrame(function(){bar.classList.remove('no-anim')})});
 /* calculadora */
 var RT=2*175.5,R1=document.getElementById('cTripsR'),R2=document.getElementById('cPaxR');

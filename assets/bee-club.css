@@ -38,8 +38,9 @@ body[data-page="club"] .sky{display:none}
 .bc-tabs{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:max-content;margin:12px 0;padding:5px;border-radius:999px;background:#fff;box-shadow:0 10px 30px -20px rgba(27,22,64,.5)}
 .bc-tab{position:relative;z-index:1;border:0;background:none;padding:11px 20px;border-radius:999px;font:700 15px var(--display);color:var(--v2);cursor:pointer}
 .bc-tab:focus-visible{outline:2px solid var(--v2);outline-offset:2px}
-.bc-tabs-on{position:absolute;inset:5px;z-index:2;display:grid;grid-auto-flow:column;grid-auto-columns:max-content;pointer-events:none;border-radius:999px;clip-path:inset(0 var(--r,100%) 0 var(--l,0) round 999px);transition:clip-path 260ms var(--ease-out)}
-.bc-tabs-on span{box-sizing:border-box;text-align:center;white-space:nowrap;padding:11px 0;background:var(--v1);color:#fff;font:700 15px var(--display)}
+.bc-tabs-on{position:absolute;left:5px;top:5px;bottom:5px;z-index:0;width:0;border-radius:999px;background:var(--v1);pointer-events:none;transition:transform 260ms var(--ease-out),width 260ms var(--ease-out)}
+.bc-tab{transition:color 200ms var(--ease-out)}
+.bc-tab[aria-selected="true"]{color:#fff}
 .bc-tabs.no-anim .bc-tabs-on{transition:none}
 
 /* paneles */
@@ -143,7 +144,7 @@ body[data-page="club"] .sky{display:none}
 .bc-help h2{margin:0 0 16px;font-family:var(--display);font-weight:800;font-size:26px}
 .bc-help ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0}
 .bc-help li a{display:inline-flex;padding:10px 16px;border-radius:999px;background:var(--lav);color:var(--v1);font-weight:600;text-decoration:none}
-@media (hover:hover) and (pointer:fine){.bc-help li a:hover{background:var(--lav2)}.bc-tab:hover{color:var(--v1)}}
+@media (hover:hover) and (pointer:fine){.bc-help li a:hover{background:var(--lav2)}.bc-tab[aria-selected="false"]:hover{color:var(--v1)}}
 
 @media (max-width:900px){
   .bc-hero{min-height:0}
@@ -157,7 +158,7 @@ body[data-page="club"] .sky{display:none}
   .bc-fields .btn{grid-column:1/-1}
   .bc-wide{aspect-ratio:4/3}
   .bc-tabbar .wrap{overflow-x:auto;scrollbar-width:none}
-  .bc-tab,.bc-tabs-on span{padding:10px 14px;font-size:14px}
+  .bc-tab{padding:10px 14px;font-size:14px}
 }
 @media (max-width:480px){.bc-ways{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){
