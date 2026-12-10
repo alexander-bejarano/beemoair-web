@@ -4,6 +4,7 @@
   padding-top:0;background:var(--lav);color:var(--v0)}
 body[data-page="club"] .sky{display:none}
 .bc .wrap{position:relative}
+.bc a.btn{text-decoration:none}
 .bc-press{transition:transform 160ms var(--ease-out)}
 .bc-press:active{transform:scale(.97)}
 
@@ -70,7 +71,8 @@ body[data-page="club"] .sky{display:none}
 
 .bc-tiers-head{position:relative;margin-bottom:20px}
 .bc-wide{aspect-ratio:16/7}
-.bc-tiers-head .bc-head-copy{position:absolute;left:clamp(20px,4vw,48px);bottom:clamp(18px,3vw,36px);margin:0;color:#fff}
+.bc-tiers-head .bc-head-copy{opacity:0;transition:opacity 400ms var(--ease-out) 350ms;position:absolute;left:clamp(20px,4vw,48px);bottom:clamp(18px,3vw,36px);margin:0;color:#fff}
+.bc-tiers-head:has(.seen) .bc-head-copy{opacity:1}
 .bc-tiers-head .bc-h2,.bc-tiers-head .bc-h2 span{color:#fff}
 .bc-tiers-head .bc-p{color:rgba(255,255,255,.88)}
 .bc-tiers-head .bc-fig{position:relative}
@@ -163,6 +165,7 @@ body[data-page="club"] .sky{display:none}
 @media (max-width:480px){.bc-ways{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){
   .bc-reveal{clip-path:none;transition:none}
+  .bc-tiers-head .bc-head-copy{opacity:1;transition:none}
   .bc-tabs-on{transition:none}
   .bc-panel.enter{animation:bcFade 160ms ease}
   @keyframes bcFade{from{opacity:0}}
