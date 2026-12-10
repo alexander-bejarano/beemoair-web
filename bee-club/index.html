@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css?v=52">
+<link rel="stylesheet" href="../assets/bee-club.css?v=1">
 </head>
 <body class="page" data-page="club">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -30,71 +31,206 @@
   <div class="right"><button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mnav" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="lang-btn" type="button" data-lang>EN</button><button class="nav-acct" id="navAcct" data-login><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></svg><span>Mi cuenta</span></button><a class="btn btn-lime" href="../#reservar">Reservar</a></div>
 </nav>
 <div class="sky" aria-hidden="true"><svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="wskyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sk1)"/><stop offset=".55" stop-color="var(--sk2)"/><stop offset="1" stop-color="var(--sk3)"/></linearGradient><radialGradient id="wglowG" cx=".62" cy=".52" r=".42"><stop offset="0" stop-color="var(--glow)" stop-opacity=".55"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient><filter id="wsb1" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="14"/></filter><filter id="wsb2" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><filter id="wsb3" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect width="1600" height="1000" fill="url(#wskyG)"/><rect width="1600" height="1000" fill="url(#wglowG)"/><path d="M-40,1020 L-40,478 L-24,482 L-8,487 L8,493 L24,499 L40,505 L56,512 L72,518 L88,524 L104,529 L120,533 L136,536 L152,538 L168,538 L184,537 L200,536 L216,533 L232,530 L248,526 L264,523 L280,519 L296,517 L312,514 L328,513 L344,512 L360,512 L376,513 L392,515 L408,517 L424,519 L440,522 L456,524 L472,526 L488,528 L504,530 L520,531 L536,531 L552,531 L568,531 L584,530 L600,530 L616,530 L632,531 L648,532 L664,535 L680,538 L696,543 L712,549 L728,556 L744,564 L760,573 L776,582 L792,592 L808,602 L824,611 L840,620 L856,628 L872,635 L888,641 L904,645 L920,648 L936,650 L952,651 L968,651 L984,650 L1000,649 L1016,648 L1032,646 L1048,645 L1064,644 L1080,643 L1096,643 L1112,643 L1128,643 L1144,644 L1160,644 L1176,644 L1192,643 L1208,642 L1224,640 L1240,638 L1256,634 L1272,629 L1288,623 L1304,617 L1320,610 L1336,603 L1352,596 L1368,589 L1384,583 L1400,577 L1416,572 L1432,569 L1448,567 L1464,566 L1480,566 L1496,567 L1512,570 L1528,573 L1544,576 L1560,579 L1576,583 L1592,586 L1608,588 L1624,589 L1640,590 L1640,1020 Z" fill="var(--m1)" filter="url(#wsb1)"/><path d="M-40,1020 L-40,638 L-24,645 L-8,651 L8,656 L24,661 L40,665 L56,669 L72,674 L88,679 L104,684 L120,690 L136,697 L152,704 L168,710 L184,717 L200,722 L216,727 L232,730 L248,731 L264,731 L280,729 L296,726 L312,722 L328,717 L344,711 L360,706 L376,701 L392,698 L408,695 L424,695 L440,695 L456,698 L472,701 L488,706 L504,711 L520,716 L536,721 L552,725 L568,729 L584,731 L600,733 L616,733 L632,733 L648,732 L664,731 L680,730 L696,729 L712,729 L728,729 L744,730 L760,731 L776,733 L792,734 L808,736 L824,736 L840,735 L856,733 L872,729 L888,723 L904,716 L920,706 L936,695 L952,683 L968,671 L984,658 L1000,646 L1016,634 L1032,623 L1048,614 L1064,607 L1080,601 L1096,597 L1112,593 L1128,591 L1144,589 L1160,588 L1176,586 L1192,584 L1208,582 L1224,580 L1240,577 L1256,574 L1272,571 L1288,569 L1304,568 L1320,567 L1336,568 L1352,571 L1368,575 L1384,580 L1400,586 L1416,593 L1432,601 L1448,608 L1464,615 L1480,621 L1496,625 L1512,628 L1528,629 L1544,629 L1560,627 L1576,625 L1592,621 L1608,617 L1624,613 L1640,609 L1640,1020 Z" fill="var(--m2)" filter="url(#wsb2)"/><path d="M-40,1020 L-40,862 L-24,861 L-8,860 L8,859 L24,858 L40,858 L56,858 L72,858 L88,858 L104,858 L120,856 L136,855 L152,853 L168,851 L184,849 L200,848 L216,849 L232,850 L248,851 L264,853 L280,853 L296,853 L312,850 L328,846 L344,840 L360,833 L376,825 L392,817 L408,810 L424,804 L440,799 L456,795 L472,792 L488,789 L504,786 L520,784 L536,781 L552,779 L568,778 L584,778 L600,780 L616,783 L632,788 L648,793 L664,800 L680,805 L696,810 L712,814 L728,815 L744,815 L760,814 L776,811 L792,809 L808,806 L824,804 L840,803 L856,802 L872,801 L888,799 L904,798 L920,795 L936,792 L952,789 L968,786 L984,784 L1000,782 L1016,782 L1032,782 L1048,784 L1064,785 L1080,785 L1096,785 L1112,782 L1128,777 L1144,771 L1160,763 L1176,754 L1192,745 L1208,736 L1224,727 L1240,720 L1256,712 L1272,706 L1288,699 L1304,692 L1320,686 L1336,679 L1352,673 L1368,667 L1384,663 L1400,661 L1416,661 L1432,663 L1448,667 L1464,671 L1480,676 L1496,681 L1512,684 L1528,686 L1544,687 L1560,687 L1576,687 L1592,687 L1608,687 L1624,688 L1640,690 L1640,1020 Z" fill="var(--m3)" filter="url(#wsb3)"/><path d="M-40,1020 L-40,823 L-24,821 L-8,821 L8,822 L24,824 L40,828 L56,834 L72,841 L88,850 L104,858 L120,867 L136,875 L152,882 L168,889 L184,894 L200,899 L216,903 L232,906 L248,910 L264,913 L280,916 L296,920 L312,923 L328,926 L344,929 L360,932 L376,933 L392,933 L408,932 L424,930 L440,927 L456,922 L472,918 L488,914 L504,910 L520,907 L536,905 L552,904 L568,905 L584,907 L600,910 L616,913 L632,916 L648,919 L664,921 L680,922 L696,922 L712,922 L728,921 L744,919 L760,917 L776,915 L792,914 L808,913 L824,911 L840,910 L856,909 L872,906 L888,903 L904,899 L920,894 L936,887 L952,879 L968,871 L984,861 L1000,852 L1016,844 L1032,836 L1048,830 L1064,825 L1080,822 L1096,820 L1112,819 L1128,820 L1144,821 L1160,823 L1176,824 L1192,826 L1208,827 L1224,828 L1240,829 L1256,830 L1272,831 L1288,833 L1304,836 L1320,840 L1336,844 L1352,848 L1368,853 L1384,858 L1400,861 L1416,864 L1432,866 L1448,867 L1464,866 L1480,864 L1496,862 L1512,859 L1528,856 L1544,854 L1560,853 L1576,853 L1592,854 L1608,856 L1624,860 L1640,864 L1640,1020 Z" fill="var(--m4)"/></svg></div>
-<main id="main" class="pg glass">
-<nav class="crumbs" aria-label="Ruta de navegación"><div class="wrap"><a href="../">Inicio</a> <span aria-hidden="true">/</span> <span aria-current="page">BEE CLUB</span></div></nav><nav class="subnav" aria-label="BEE CLUB"><div class="wrap"><a href="../bee-club/" aria-current="page">Explora el club</a><a href="../bee-club/usar-puntos/">Usar puntos</a><a href="../bee-club/ganar-puntos/">Ganar puntos</a></div></nav><section class="block club" id="club">
-    <div class="wrap">
-      <div class="club-top">
-        <div>
-          <p class="pill">Programa de puntos gratuito</p>
-          <h1 class="h2 hive">BEE CLUB</h1>
-          <p class="hive-slogan">Sé parte de nuestra colmena.</p>
-          <p class="club-hook">Cada mes, alguien de la colmena vuela gratis a casa.</p>
-          <p class="club-lead">Únete sin costo y entra al sorteo mensual de un vuelo ida y vuelta Miami–Armenia. Además, cada dólar que vuelas con Beemo Air se convierte en Puntos Miel.</p>
-          <div class="club-ctas"><button class="btn btn-lime" data-club style="padding:15px 26px;font-size:16px">Quiero entrar al sorteo</button><button class="linkbtn" data-login>¿Ya eres miembro? Inicia sesión</button></div>
-        </div>
-        <div class="prize" aria-label="Premio del mes: vuelo ida y vuelta Miami–Armenia">
-          <svg class="prize-comb" viewBox="0 0 400 460" aria-hidden="true">
-            <defs><path id="hx" d="M50 0 L100 28.9 L100 86.6 L50 115.5 L0 86.6 L0 28.9 Z"/></defs>
-            <use href="#hx" x="150" y="0" class="hx2"/><use href="#hx" x="95" y="95" class="hx3"/><use href="#hx" x="205" y="95" class="hx4"/>
-            <use href="#hx" x="40" y="190" class="hx3"/><use href="#hx" x="260" y="190" class="hx2"/>
-            <use href="#hx" x="95" y="285" class="hx4"/><use href="#hx" x="205" y="285" class="hx3"/><use href="#hx" x="150" y="380" class="hx2"/>
-          </svg>
-          <div class="ticket">
-            <div class="tk-main">
-              <div class="tk-head"><span>Premio del mes</span><svg class="tk-bee"><use href="#bee"/></svg></div>
-              <div class="tk-route"><div><b>MIA</b><small>Miami</small></div><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 5h32l-5-4M38 11H6l5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>AXM</b><small>Armenia</small></div></div>
-              <div class="tk-meta"><div><small>Tipo</small><b>Ida y vuelta</b></div><div><small>Pasajero</small><b>¿Tú?</b></div><div><small>Costo</small><b>US$0</b></div></div>
-            </div>
-            <div class="tk-stub"><span>BEE CLUB</span></div>
-          </div>
-        </div>
-      </div>
-      
-      <ol class="club-steps">
-        <li><b>Únete gratis</b><span>Te registras en un minuto, sin costo ni tarjeta.</span></li>
-        <li><b>Vuela y suma</b><span>Sumas Puntos Miel por cada dólar de tarifa: 0,5 con el plan Free y 2 con BEE CLUB Pro.</span></li>
-        <li><b>Canjea o gana</b><span>Usa tus puntos en vuelos y beneficios, y entra al sorteo mensual.</span></li>
-      </ol>
-      <div class="tiers">
-        <article class="tier">
-          <h3>BEE CLUB Free</h3><p class="req">Gratis</p>
-          <ul><li>0,5 Puntos Miel por dólar de tarifa</li><li>Entradas al sorteo mensual</li><li>Ofertas antes que nadie</li></ul>
-        </article>
-        <article class="tier tier-top">
-          <h3>BEE CLUB Pro</h3><p class="req">US$49 al año</p>
-          <ul><li>2 Puntos Miel por dólar de tarifa</li><li>Cuatro veces más puntos en cada vuelo</li><li>Todo lo del plan Free</li></ul>
-        </article>
-      </div>
-      <div class="tiers">
-        <article class="tier">
-          <h3>BumbleBee</h3><p class="req">Al unirte</p>
-          <ul><li>Puntos según tu plan</li><li>1 entrada al sorteo mensual</li><li>Ofertas antes que nadie</li></ul>
-        </article>
-        <article class="tier">
-          <h3>HoneyBee</h3><p class="req">Desde 3 vuelos al año</p>
-          <ul><li>25% más puntos</li><li>Embarque prioritario</li><li>2 entradas al sorteo mensual</li></ul>
-        </article>
-        <article class="tier tier-top">
-          <h3>GoldenBee</h3><p class="req">Desde 6 vuelos al año</p>
-          <ul><li>50% más puntos</li><li>Maleta adicional sin costo</li><li>Ascenso a Flex BC según disponibilidad</li><li>3 entradas al sorteo mensual</li></ul>
-        </article>
-      </div>
-      <p class="club-note">Beneficios y niveles sujetos a los términos del BEE CLUB. Los sorteos se rigen por sus bases oficiales.</p>
+<main id="main" class="pg bc">
+<!-- BEE CLUB · una sola página con pestañas: Explora el club, Usar puntos y Ganar puntos. Imágenes y videos hechos en Higgsfield (se cargan desde su servidor). -->
+<section class="bc-hero" id="club" aria-labelledby="bcH">
+  <div class="bc-media" aria-hidden="true">
+    <video class="bc-hero-vid" muted loop playsinline preload="metadata" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/35b84974-cae6-4b24-9d9a-3268a3c4f655.webp" data-src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/7a2e75a0-d886-4fd2-acee-9feacd865e2a.mp4"></video>
+    <div class="bc-shade"></div>
+  </div>
+  <div class="wrap bc-hero-in">
+    <div class="bc-hero-copy">
+      <p class="bc-pill">Programa de puntos gratuito</p>
+      <p class="bc-brand"><svg class="bc-bee" aria-hidden="true"><use href="#bee"/></svg>BEE CLUB</p>
+      <h1 class="bc-h1" id="bcH">Cada mes, alguien de la colmena vuela gratis a casa.</h1>
+      <p class="bc-lead">Únete sin costo y entra al sorteo mensual de un vuelo ida y vuelta Miami–Armenia. Además, cada dólar que vuelas con Beemo Air se convierte en Puntos Miel.</p>
+      <div class="bc-cta"><button class="btn btn-lime bc-press" type="button" data-club>Quiero entrar al sorteo</button><button class="bc-link" type="button" data-login>¿Ya eres miembro? Inicia sesión</button></div>
     </div>
-  </section><section class="block clublinks"><div class="wrap"><div class="sec-head"><div><h2 class="h2">Tus puntos, tu manera.</h2></div><p class="sec-lead">Suma con cada vuelo y úsalos en lo que más te sirva para volver a casa.</p></div>
-<ul class="cl-grid"><li><a href="usar-puntos/"><span class="cl-k">Usar puntos</span><span class="cl-t">Convierte tus Puntos Miel en viajes.</span><span class="cl-d">Vuelos, ascensos a Business, maletas y más.</span><span class="k-l">Ver formas de usar <svg class="arr" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h17M13 1l5 5-5 5"/></svg></span></a></li>
-<li><a href="ganar-puntos/"><span class="cl-k">Ganar puntos</span><span class="cl-t">Cada dólar que vuelas suma.</span><span class="cl-d">Calcula cuánto suma tu familia en un año.</span><span class="k-l">Calcular mis puntos <svg class="arr" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h17M13 1l5 5-5 5"/></svg></span></a></li></ul></div></section>
+    <aside class="bc-prize" aria-label="Premio del mes">
+      <p class="bc-prize-k">Premio del mes</p>
+      <div class="bc-prize-od"><div><b>MIA</b><small>Miami</small></div><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg><div class="r"><b>AXM</b><small>Armenia</small></div></div>
+      <dl class="bc-prize-dl"><div><dt>Tipo</dt><dd>Ida y vuelta</dd></div><div><dt>Pasajero</dt><dd>¿Tú?</dd></div><div><dt>Costo</dt><dd>US$0</dd></div></dl>
+    </aside>
+  </div>
+</section>
+
+<div class="bc-tabbar">
+  <div class="wrap">
+    <div class="bc-tabs" role="tablist" aria-label="BEE CLUB">
+      <button class="bc-tab" role="tab" id="tab-explora" aria-controls="explora" aria-selected="true" data-tab="explora">Explora el club</button>
+      <button class="bc-tab" role="tab" id="tab-usar" aria-controls="usar" aria-selected="false" tabindex="-1" data-tab="usar">Usar puntos</button>
+      <button class="bc-tab" role="tab" id="tab-ganar" aria-controls="ganar" aria-selected="false" tabindex="-1" data-tab="ganar">Ganar puntos</button>
+      <div class="bc-tabs-on" aria-hidden="true"><span>Explora el club</span><span>Usar puntos</span><span>Ganar puntos</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Explora el club -->
+<section class="bc-panel" id="explora" role="tabpanel" aria-labelledby="tab-explora" tabindex="-1">
+  <div class="wrap">
+    <ol class="bc-steps">
+      <li><span class="bc-n">1</span><b>Únete gratis</b><span>Te registras en un minuto, sin costo ni tarjeta.</span></li>
+      <li><span class="bc-n">2</span><b>Vuela y suma</b><span>Sumas Puntos Miel por cada dólar de tarifa: 0,5 con el plan Free y 2 con BEE CLUB Pro.</span></li>
+      <li><span class="bc-n">3</span><b>Canjea o gana</b><span>Usa tus puntos en vuelos y beneficios, y entra al sorteo mensual.</span></li>
+    </ol>
+
+    <div class="bc-split bc-prize-sec">
+      <figure class="bc-fig bc-reveal"><video class="bc-loop" muted loop playsinline preload="none" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/14295ee4-5c20-4641-9076-dffcfdfca97f.webp" data-src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/2ee8cb6d-f97d-4d44-99bd-43f044e6d97b.mp4"></video></figure>
+      <div>
+        <p class="bc-k">Premio del mes</p>
+        <h2 class="bc-h2">Un vuelo ida y vuelta Miami–Armenia, <span>cada mes.</span></h2>
+        <p class="bc-p">Mientras más vuelas, más entradas tienes: 1 con BumbleBee, 2 con HoneyBee y 3 con GoldenBee. Cada miembro de tu familia suma las suyas.</p>
+        <button class="btn btn-lime bc-press" type="button" data-club>Quiero entrar al sorteo</button>
+      </div>
+    </div>
+
+    <div class="bc-tiers-head">
+      <figure class="bc-fig bc-wide bc-reveal"><video class="bc-loop" muted loop playsinline preload="none" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/ac86b4f9-f7e3-451b-ab6c-8e350a9f366e.webp" data-src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/a2c24175-1112-4dd6-91a7-61eb2d0b133a.mp4"></video></figure>
+      <div class="bc-head-copy">
+        <h2 class="bc-h2">Tres niveles, <span>una colmena.</span></h2>
+        <p class="bc-p">Mientras más vuelas al año, más rinden tus puntos.</p>
+      </div>
+    </div>
+    <div class="bc-tiers">
+      <article class="bc-tier t1"><h3>BumbleBee</h3><p class="bc-tier-k">Al unirte</p><ul><li>Puntos según tu plan</li><li>1 entrada al sorteo mensual</li><li>Ofertas antes que nadie</li></ul></article>
+      <article class="bc-tier t2"><h3>HoneyBee</h3><p class="bc-tier-k">Desde 3 vuelos al año</p><ul><li>25% más puntos</li><li>Embarque prioritario</li><li>2 entradas al sorteo mensual</li></ul></article>
+      <article class="bc-tier t3"><h3>GoldenBee</h3><p class="bc-tier-k">Desde 6 vuelos al año</p><ul><li>50% más puntos</li><li>Maleta adicional sin costo</li><li>Ascenso a Flex BC según disponibilidad</li><li>3 entradas al sorteo mensual</li></ul></article>
+    </div>
+
+    <h2 class="bc-h2 bc-center">Elige tu plan.</h2>
+    <div class="bc-plans">
+      <article class="bc-plan"><h3>BEE CLUB Free</h3><p class="bc-price">Gratis</p><ul><li>0,5 Puntos Miel por dólar de tarifa</li><li>Entradas al sorteo mensual</li><li>Ofertas antes que nadie</li></ul><button class="bc-ghost bc-press" type="button" data-club>Únete gratis</button></article>
+      <article class="bc-plan pro"><h3>BEE CLUB Pro</h3><p class="bc-price">US$49 al año</p><ul><li>2 Puntos Miel por dólar de tarifa</li><li>Cuatro veces más puntos en cada vuelo</li><li>Todo lo del plan Free</li></ul><a class="btn btn-lime bc-press" href="mailto:management@beemoair.com">Pídelo al equipo del club</a></article>
+    </div>
+    <p class="bc-fine">Beneficios y niveles sujetos a los términos del BEE CLUB. Los sorteos se rigen por sus bases oficiales.</p>
+  </div>
+</section>
+
+<!-- Usar puntos -->
+<section class="bc-panel" id="usar" role="tabpanel" aria-labelledby="tab-usar" tabindex="-1" hidden>
+  <div class="wrap">
+    <div class="bc-split">
+      <figure class="bc-fig bc-reveal"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/e849af41-e7d5-4943-bf30-c867fe575cda.webp" alt="Una joven abraza a su abuela al llegar al aeropuerto mientras su abuelo sonríe" width="1168" height="880" loading="lazy" decoding="async"></figure>
+      <div>
+        <p class="bc-k">Usar puntos</p>
+        <h2 class="bc-h2">Formas de usar tus <span>Puntos Miel.</span></h2>
+        <p class="bc-p">No hay nada como convertir lo que vuelas en el próximo abrazo.</p>
+      </div>
+    </div>
+
+    <div class="bc-table" id="canje">
+      <div class="bc-head-copy"><h2 class="bc-h2">Tabla de canje.</h2><p class="bc-p">Lo que necesitas para cada recompensa.</p></div>
+      <ul class="bc-rewards">
+        <li style="--p:.1"><b>1.200 puntos</b><span>Selección de asiento estándar.</span><i aria-hidden="true"></i></li>
+        <li style="--p:.15"><b>1.800 puntos</b><span>Equipaje de mano.</span><i aria-hidden="true"></i></li>
+        <li style="--p:.25"><b>3.000 puntos</b><span>Bono de US$25 en tu tarifa.</span><i aria-hidden="true"></i></li>
+        <li style="--p:.46"><b>5.500 puntos</b><span>Maleta de bodega.</span><i aria-hidden="true"></i></li>
+        <li style="--p:.5"><b>6.000 puntos</b><span>Bono de US$50 en tu tarifa.</span><i aria-hidden="true"></i></li>
+        <li style="--p:1"><b>12.000 puntos</b><span>Bono de US$100 en tu tarifa.</span><i aria-hidden="true"></i></li>
+      </ul>
+    </div>
+
+    <div class="bc-how">
+      <div class="bc-head-copy"><p class="bc-k">Cómo canjear</p><h2 class="bc-h2">Tres pasos.</h2></div>
+      <ol class="bc-steps">
+        <li><span class="bc-n">1</span><span>Reserva tu vuelo y ten a la mano tu número de socio.</span></li>
+        <li><span class="bc-n">2</span><span>Escríbenos o pídelo a tu agencia hasta 72 horas antes del vuelo.</span></li>
+        <li><span class="bc-n">3</span><span>Aplicamos la recompensa a tu reserva y descontamos los puntos.</span></li>
+      </ol>
+    </div>
+
+    <form class="bc-search" id="ptsSearch" novalidate>
+      <div><h2>¿A dónde vuelas?</h2><p class="ps-note">Reserva tu vuelo y luego pide tu canje con tu número de socio.</p></div>
+      <div class="bc-fields"><label class="in">Ruta<select name="ruta"><option value="MIA-AXM">Miami (MIA) → Armenia (AXM)</option><option value="AXM-MIA">Armenia (AXM) → Miami (MIA)</option></select></label><label class="in">Fecha<input type="date" name="fecha" min="2026-12-14" max="2027-11-29" value="2026-12-14"></label><label class="in">Pasajeros<select name="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><button class="btn btn-lime bc-press" type="submit">Buscar vuelos</button></div>
+    </form>
+    <p class="bc-fine">Para canjear, escríbenos a <a href="mailto:management@beemoair.com">management@beemoair.com</a> o pídelo a tu agencia con tu número de socio y tu reserva, hasta 72 horas antes del vuelo. Los bonos de tarifa aplican desde la tarifa Basic, uno por tiquete; los impuestos y tasas siempre se pagan en dinero. Los puntos no se transfieren ni se cambian por efectivo y vencen a los 12 meses sin actividad.</p>
+
+    <article class="bc-pro">
+      <div><p class="bc-k">BEE CLUB Pro</p><h2 class="bc-h2">Llega cuatro veces más rápido.</h2><p class="bc-p">Por US$49 al año sumas 2 Puntos Miel por cada dólar de tarifa, en lugar de 0,5. Pídelo al escribirnos o con tu agencia.</p></div>
+      <a class="btn btn-lime bc-press" href="mailto:management@beemoair.com">Escríbele al equipo del club</a>
+    </article>
+
+    <div class="bc-soon">
+      <p class="bc-k">Próximamente</p>
+      <h2 class="bc-h2">Más formas de usar tus puntos.</h2>
+      <p class="bc-p">Estamos sumando aliados en el Eje Cafetero para que tus Puntos Miel rindan también en tierra.</p>
+      <ul><li><b>Hoteles y fincas</b><span>Noches en hoteles y fincas cafeteras del Quindío.</span></li><li><b>Salud y bienestar</b><span>Clínicas y especialistas aliados del Eje Cafetero.</span></li><li><b>Experiencias</b><span>Recorridos de café, parques y naturaleza.</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- Ganar puntos -->
+<section class="bc-panel" id="ganar" role="tabpanel" aria-labelledby="tab-ganar" tabindex="-1" hidden>
+  <div class="wrap">
+    <div class="bc-split">
+      <figure class="bc-fig bc-reveal"><video class="bc-loop" muted loop playsinline preload="none" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/cc17029b-40b5-4298-b37d-9721436c5216.webp" data-src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/6f4a4da8-7254-4cc7-97f7-303307eb2ee7.mp4"></video></figure>
+      <div>
+        <p class="bc-k">Ganar puntos</p>
+        <h2 class="bc-h2">Gana <span>Puntos Miel.</span></h2>
+        <p class="bc-p">Cada vez que vuelas a casa, la colmena te lo devuelve.</p>
+      </div>
+    </div>
+
+    <div class="bc-head-copy"><h2 class="bc-h2">Así se suman los Puntos Miel.</h2><p class="bc-p">Sin letra pequeña: vuelas, sumas y subes de nivel.</p></div>
+    <ul class="bc-ways">
+      <li><b>Al volar</b><span>0,5 Puntos Miel por cada dólar de tarifa con el plan Free y 2 con BEE CLUB Pro (US$49 al año). Sin contar impuestos, tasas ni extras; se acreditan después de volar.</span></li>
+      <li><b>Al subir de nivel</b><span>HoneyBee suma 25% más puntos y GoldenBee 50% más.</span></li>
+      <li><b>Con tu familia</b><span>Cada miembro suma sus propios puntos y sus propias entradas al sorteo.</span></li>
+      <li><b>Con aliados</b><span>Muy pronto: hoteles, clínicas y experiencias del Eje Cafetero.</span></li>
+    </ul>
+
+    <div class="bc-calc" id="beeCalc">
+      <div class="bc-calc-in">
+        <h3>¿Cuánto suma tu familia?</h3>
+        <label><span>Viajes ida y vuelta al año <output id="cTrips">2</output></span><input type="range" min="1" max="8" value="2" id="cTripsR"></label>
+        <label><span>Personas por viaje <output id="cPax">2</output></span><input type="range" min="1" max="6" value="2" id="cPaxR"></label>
+      </div>
+      <div class="bc-calc-out">
+        <div class="big"><b id="cPts">0</b><small>Puntos Miel al año</small></div>
+        <div><b id="cTier">BumbleBee</b><small>tu nivel</small></div>
+        <div><b id="cEnt">1</b><small>entradas de tu familia al sorteo mensual</small></div>
+      </div>
+      <p class="bc-fine">Con BEE CLUB Pro: <b id="cPro">0</b> puntos. Estimado con el plan Free y la tarifa Classic de temporada regular, sin impuestos ni tasas. El nivel se calcula por los vuelos de cada miembro.</p>
+    </div>
+    <div class="bc-center"><button class="btn btn-lime bc-press" type="button" data-club>Únete gratis</button></div>
+  </div>
+</section>
+
+<section class="bc-help">
+  <div class="wrap"><h2>¿Necesitas una mano?</h2><ul><li><a href="../ayuda/#faq">Preguntas frecuentes del BEE CLUB</a></li><li><a href="../ayuda/#pqrs">Reclamar puntos que faltan</a></li><li><a href="mailto:management@beemoair.com">Escríbele al equipo del club</a></li></ul><p class="bc-fine">Consulta la <a href="#usar" data-go="usar">tabla de canje</a> para saber cuántos puntos pide cada recompensa.</p></div>
+</section>
 </main>
+<script>
+(function(){
+var tabs=[].slice.call(document.querySelectorAll('.bc-tab')),bar=document.querySelector('.bc-tabs'),on=document.querySelector('.bc-tabs-on');
+var ids=tabs.map(function(t){return t.dataset.tab});
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clip(i){var t=tabs[i],w=bar.clientWidth-10;var l=t.offsetLeft-5,r=w-(l+t.offsetWidth);on.style.setProperty('--l',l+'px');on.style.setProperty('--r',Math.max(r,0)+'px');}
+function play(scope){[].forEach.call(scope.querySelectorAll('video[data-src]'),function(v){if(reduce)return;if(!v.src){v.src=v.dataset.src}var p=v.play();if(p&&p.catch)p.catch(function(){})})}
+function show(id,focus,anim){var i=ids.indexOf(id);if(i<0){i=0;id=ids[0]}
+ tabs.forEach(function(t,j){var s=j===i;t.setAttribute('aria-selected',s);t.tabIndex=s?0:-1;var p=document.getElementById(ids[j]);p.hidden=!s;if(s&&anim){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter')}
+  if(!s)[].forEach.call(p.querySelectorAll('video'),function(v){v.pause()})});
+ clip(i);var p=document.getElementById(id);watch(p);if(focus)tabs[i].focus();}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){var id=t.dataset.tab;history.replaceState(null,'','#'+id);show(id,false,true);var y=document.querySelector('.bc-tabbar').getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo({top:y,behavior:reduce?'auto':'smooth'})});
+ t.addEventListener('keydown',function(e){var k=e.key,n=null;if(k==='ArrowRight')n=(i+1)%tabs.length;else if(k==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;else if(k==='Home')n=0;else if(k==='End')n=tabs.length-1;if(n===null)return;e.preventDefault();bar.classList.add('no-anim');history.replaceState(null,'','#'+ids[n]);show(ids[n],true,false);requestAnimationFrame(function(){bar.classList.remove('no-anim')})})});
+[].forEach.call(document.querySelectorAll('[data-go]'),function(a){a.addEventListener('click',function(e){e.preventDefault();var id=a.dataset.go;history.replaceState(null,'','#'+id);show(id,false,true);var c=document.getElementById('canje');if(c)c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})})});
+var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){var el=e.target;if(e.isIntersecting){el.classList.add('seen');play(el)}else{[].forEach.call(el.querySelectorAll('video'),function(v){v.pause()})}})},{rootMargin:'-60px 0px'}):null;
+function watch(p){[].forEach.call(p.querySelectorAll('.bc-reveal'),function(f){if(io)io.observe(f);else{f.classList.add('seen');play(f)}})}
+var hv=document.querySelector('.bc-hero-vid');if(hv&&!reduce){hv.src=hv.dataset.src;var hp=hv.play();if(hp&&hp.catch)hp.catch(function(){})}
+var h=(location.hash||'').slice(1);if(h==='canje')h='usar';bar.classList.add('no-anim');show(ids.indexOf(h)>-1?h:'explora',false,false);requestAnimationFrame(function(){bar.classList.remove('no-anim')});
+if(location.hash==='#canje'){var c=document.getElementById('canje');if(c)setTimeout(function(){c.scrollIntoView()},50)}
+addEventListener('hashchange',function(){var x=location.hash.slice(1);if(ids.indexOf(x)>-1)show(x,false,true)});
+addEventListener('resize',function(){var i=tabs.findIndex(function(t){return t.getAttribute('aria-selected')==='true'});bar.classList.add('no-anim');clip(i);requestAnimationFrame(function(){bar.classList.remove('no-anim')})});
+/* calculadora */
+var RT=2*175.5,R1=document.getElementById('cTripsR'),R2=document.getElementById('cPaxR');
+function fmt(n){return Math.round(n).toLocaleString((document.documentElement.lang||'es').indexOf('en')===0?'en-US':'es-CO')}
+function calc(){var t=+R1.value,p=+R2.value,f=t*2,tier=f>=6?['GoldenBee',1.5,3]:f>=3?['HoneyBee',1.25,2]:['BumbleBee',1,1];var pts=t*p*RT*tier[1]*0.5;
+ document.getElementById('cTrips').textContent=t;document.getElementById('cPax').textContent=p;document.getElementById('cPts').textContent=fmt(pts);document.getElementById('cTier').textContent=tier[0];document.getElementById('cEnt').textContent=tier[2]*p;document.getElementById('cPro').textContent=fmt(pts*4);}
+if(R1){R1.addEventListener('input',calc);R2.addEventListener('input',calc);calc()}
+/* búsqueda */
+var f=document.getElementById('ptsSearch');if(f)f.addEventListener('submit',function(e){e.preventDefault();var b=document.querySelector('[data-login]');if(b)b.click()});
+})();
+</script>
 <footer class="ft">
   <div class="wrap ft-top ft-4">
     <div class="ft-brand"><div class="wordmark"><svg class="wm" role="img" aria-label="Beemo Air"><use href="#wm"/></svg></div><p class="slogan">El milagro que nos une.</p><p class="ft-txt">Vuelos chárter directos entre Miami y Armenia, Quindío.</p><a class="ft-mail" href="mailto:management@beemoair.com">management@beemoair.com</a></div>
@@ -174,7 +310,7 @@
       </footer>
     </div>
   </div>
-<script src="../assets/site.js?v=47"></script>
+<script src="../assets/site.js?v=52"></script>
 <script src="../assets/consent.js?v=1"></script>
 </body>
 </html>
