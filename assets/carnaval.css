@@ -65,8 +65,8 @@
 
 /* Vanessa */
 .cp-photos{position:relative;padding:0 14% 9% 0}
-.cp-ph1{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 22%;border-radius:22px}
-.cp-ph2{position:absolute;right:0;bottom:0;width:40%;aspect-ratio:2/3;object-fit:cover;object-position:50% 30%;border-radius:16px;border:5px solid #fff;box-shadow:0 20px 40px -20px rgba(16,27,54,.55);transform:rotate(4deg)}
+.cp-ph1{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 22%;border-radius:22px}
+.cp-ph2{position:absolute;right:0;bottom:0;width:40%;height:auto;aspect-ratio:2/3;object-fit:cover;object-position:50% 30%;border-radius:16px;border:5px solid #fff;box-shadow:0 20px 40px -20px rgba(16,27,54,.55);transform:rotate(4deg)}
 .cp-queen{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(40px,5vw,64px);padding:clamp(18px,2vw,26px);border-radius:30px;background:#fff;box-shadow:0 30px 60px -40px rgba(16,27,54,.45)}
 .cp-quote{margin:14px 0 0;font-size:18px;line-height:1.5;color:#3B4660;font-style:italic;max-width:30em}
 
