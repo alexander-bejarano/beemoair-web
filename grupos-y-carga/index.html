@@ -123,19 +123,18 @@
 </main>
 <script>
 (function(){
-var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,narrow=matchMedia('(max-width:900px)');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var tabs=[].slice.call(document.querySelectorAll('.gc-tab')),seg=document.querySelector('.gc-seg'),on=document.querySelector('.gc-seg-on'),ids=tabs.map(function(t){return t.dataset.tab});
 function pill(i){var t=tabs[i];if(!t)return;on.style.width=t.offsetWidth+'px';on.style.transform='translateX('+(t.offsetLeft-4)+'px)'}
 function cur(){return tabs.findIndex(function(t){return t.getAttribute('aria-selected')==='true'})}
 function still(f){seg.classList.add('no-anim');f();requestAnimationFrame(function(){seg.classList.remove('no-anim')})}
 /* cabina: 25 filas x 6 sillas */
-function build(fig){var g=fig.querySelector('.gc-seats'),n=narrow.matches,mode=fig.dataset.fill,h='';
+function build(fig){var g=fig.querySelector('.gc-seats'),n=false,mode=fig.dataset.fill,h='';
  for(var r=0;r<25;r++){for(var c=0;c<6;c++){var lane=c<3?c+1:c+2,on=mode==='all'||(r>=7&&r<=8)?' on':'';
   var d=mode==='all'?(r*14+c*6):((r-7)*60+c*30);
   h+='<i class="gc-seat'+on+'" style="grid-'+(n?'row':'column')+':'+(r+1)+';grid-'+(n?'column':'row')+':'+lane+';--d:'+Math.max(d,0)+'ms"></i>'}}
  g.innerHTML=h}
 var cabins=[].slice.call(document.querySelectorAll('.gc-cabin'));cabins.forEach(build);
-narrow.addEventListener&&narrow.addEventListener('change',function(){cabins.forEach(function(f){var l=f.classList.contains('lit');build(f);if(l)f.classList.add('lit')})});
 var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('lit');io.unobserve(e.target)}})},{threshold:.35}):null;
 function watch(p){var f=p.querySelector('.gc-cabin');if(!f||f.classList.contains('lit'))return;if(io)io.observe(f);else f.classList.add('lit')}
 function show(id,focus,anim){var i=ids.indexOf(id);if(i<0){i=0;id=ids[0]}

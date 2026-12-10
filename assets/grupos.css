@@ -86,7 +86,8 @@ body[data-page="grupos"] .sky{display:none}
   .gc-tile b{font-size:52px}
   .gc-split{grid-template-columns:1fr}
   .gc-tab{min-width:0;padding:10px 16px;font-size:14px}
-  .gc-seats{grid-template-columns:repeat(3,1fr) 10px repeat(3,1fr);grid-template-rows:none;grid-auto-flow:row;max-width:300px;margin:0 auto;border-radius:120px 120px 40px 40px / 90px 90px 40px 40px;padding:56px 18px 22px;gap:4px}
+  .gc-seats{gap:3px;grid-template-rows:repeat(3,1fr) 8px repeat(3,1fr);padding:12px 12px 12px 30px}
+  .gc-cabin{padding:16px;border-radius:24px}
 }
 @media (prefers-reduced-motion:reduce){
   .gc-seg-on,.gc-dir-on{transition:none}
