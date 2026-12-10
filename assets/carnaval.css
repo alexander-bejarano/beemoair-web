@@ -81,7 +81,7 @@
   .cp-perks{grid-template-columns:1fr;gap:10px}
   .cp-banner{aspect-ratio:auto;padding-top:340px}
   .cp-bn-bg{height:340px}
-  .cp-bn-cut{left:50%;height:330px;margin-left:-165px}
+  .cp-bn-cut{left:50%;top:8px;bottom:auto;height:330px;margin-left:-165px}
   .cp-banner.on .cp-bn-cut{transform:none}
   .cp-bn-copy{position:relative;left:auto;right:auto;top:auto;transform:none;padding:24px 22px 26px;background:#fff}
 }
