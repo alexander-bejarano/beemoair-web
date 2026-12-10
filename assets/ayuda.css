@@ -11,7 +11,7 @@ body[data-page="ayuda"] .sky{display:none}
 .hc-pill{display:inline-block;margin:0 0 20px;padding:6px 14px;border-radius:999px;background:var(--navy);color:var(--lime);font:600 13px var(--body)}
 .hc-h1{margin:0 auto;max-width:12ch;font-family:var(--display);font-weight:800;font-size:clamp(46px,7.4vw,104px);line-height:.98;letter-spacing:-.035em;text-wrap:balance}
 .hc-lead{margin:20px auto 0;max-width:34em;font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--ink);text-wrap:balance}
-.hc-search{position:relative;max-width:640px;margin:32px auto 0;text-align:left}
+.hc-search{position:relative;z-index:5;max-width:640px;margin:32px auto 0;text-align:left}
 .hc-search>svg{position:absolute;left:22px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:var(--soft);pointer-events:none}
 .hc-search input{width:100%;height:64px;padding:0 22px 0 58px;border-radius:999px;border:1px solid var(--edge);background:#fff;font:500 17px var(--body);color:var(--navy);box-shadow:0 1px 2px rgba(16,27,54,.04),0 24px 48px -32px rgba(16,27,54,.4);outline:none;transition:box-shadow 200ms var(--ease-out),border-color 200ms var(--ease-out)}
 .hc-search input::placeholder{color:#8A93A8}
