@@ -64,8 +64,10 @@
 .cp-seats .cp-fine{margin:12px 0 0;font-size:13px;color:rgba(255,255,255,.75)}
 
 /* Vanessa */
+.cp-photos{position:relative;padding:0 14% 9% 0}
+.cp-ph1{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 22%;border-radius:22px}
+.cp-ph2{position:absolute;right:0;bottom:0;width:40%;aspect-ratio:2/3;object-fit:cover;object-position:50% 30%;border-radius:16px;border:5px solid #fff;box-shadow:0 20px 40px -20px rgba(16,27,54,.55);transform:rotate(4deg)}
 .cp-queen{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(40px,5vw,64px);padding:clamp(18px,2vw,26px);border-radius:30px;background:#fff;box-shadow:0 30px 60px -40px rgba(16,27,54,.45)}
-.cp-photo{aspect-ratio:1/1;max-height:340px;border-radius:22px;display:grid;place-items:center;background:repeating-linear-gradient(135deg,#F1EEFA 0 14px,#E9E3FA 14px 28px);border:1.5px dashed rgba(91,74,156,.45);color:#5B4A9C;font-weight:700}
 .cp-quote{margin:14px 0 0;font-size:18px;line-height:1.5;color:#3B4660;font-style:italic;max-width:30em}
 
 @media (max-width:860px){
@@ -73,7 +75,7 @@
   .cp-hero,.cp-row,.cp-queen{grid-template-columns:1fr}
   .cp-media{aspect-ratio:4/3;order:-1}
   .cp-perks{grid-template-columns:1fr;gap:10px}
-  .cp-photo{aspect-ratio:4/3}
+  .cp-photos{max-width:420px;margin:0 auto;width:100%}
 }
 @media (prefers-reduced-motion:reduce){
   .cp-burst{display:none}
