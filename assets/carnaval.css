@@ -1,4 +1,91 @@
-/* Carnaval de Barranquilla 2027 · en blanco para diseñar de cero */
-/* mismo fondo que la vista Ofertas del home (.cal2 en home2.css) */
-.cv{padding-top:0;background:linear-gradient(180deg,#F6F8FC 0%,var(--cloud) 100%)}
-.cv-blank{min-height:100vh;min-height:100svh;padding:112px 0 clamp(56px,7vw,96px)}
+/* Carnaval de Barranquilla 2027 · sección corta y liviana, sobre el fondo de la vista Ofertas del home */
+.cv{padding-top:0;background:linear-gradient(180deg,#F6F8FC 0%,var(--cloud) 100%);color:var(--navy)}
+.cp{position:relative;min-height:100vh;min-height:100svh;padding:112px 0 clamp(64px,8vw,112px);overflow:hidden}
+.cp .wrap{position:relative;z-index:1}
+
+/* confeti: cae una sola vez al entrar */
+.cp-burst{position:absolute;inset:0 0 auto 0;height:100vh;height:100svh;pointer-events:none;overflow:hidden;z-index:2}
+.cp-burst i{position:absolute;top:-24px;left:var(--x);width:8px;height:13px;border-radius:2px;background:var(--c);opacity:0;transform:rotate(var(--r))}
+.cp-burst i:nth-child(3n){width:7px;height:7px;border-radius:50%}
+.cp-burst i:nth-child(4n){width:4px;height:16px}
+.cp.in .cp-burst i{animation:cpFall var(--d) cubic-bezier(.25,.6,.4,1) var(--w) forwards}
+@keyframes cpFall{0%{opacity:1;transform:translate3d(0,0,0) rotate(var(--r))}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),105vh,0) rotate(calc(var(--r) + 420deg))}}
+
+/* entrada: de arriba hacia abajo, corta */
+.cp-hero>*,.cp-perks li,.cp-row>*{opacity:0;transform:translateY(14px)}
+.cp.in .cp-hero>*,.cp.in .cp-perks li,.cp.in .cp-row>*{opacity:1;transform:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1)}
+.cp.in .cp-hero>:nth-child(2){transition-delay:.08s}
+.cp.in .cp-perks li:nth-child(1){transition-delay:.16s}
+.cp.in .cp-perks li:nth-child(2){transition-delay:.21s}
+.cp.in .cp-perks li:nth-child(3){transition-delay:.26s}
+.cp.in .cp-row>*{transition-delay:.3s}
+
+/* gancho */
+.cp-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);align-items:center}
+.cp-tag{display:inline-block;margin:0 0 16px;font-size:13px;font-weight:600;color:var(--navy);background:var(--lime);border-radius:999px;padding:5px 12px}
+.cp-h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(42px,5.6vw,80px);line-height:.98;letter-spacing:-.025em;text-wrap:balance}
+.cp-h1 span{color:#5B4A9C}
+.cp-lead{margin:20px 0 0;max-width:30em;font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:#3B4660}
+.cp-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:28px}
+.cp-cta .btn{padding:16px 28px;font-size:16px;text-decoration:none}
+.cp-from{margin:0;font-size:15px;line-height:1.35;color:#3B4660}
+.cp-from b{color:var(--navy);font-family:var(--display);font-size:18px}
+.cp-from small{font-size:12.5px;color:#5C6880}
+.cp-media{position:relative;margin:0;border-radius:28px;overflow:hidden;aspect-ratio:4/3;background:#DCE3EE;box-shadow:0 40px 70px -40px rgba(16,27,54,.55)}
+.cp-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%;display:block}
+.cp-pass{position:absolute;left:14px;bottom:14px;display:grid;grid-template-columns:auto auto;gap:2px 12px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:13px;color:#3B4660;box-shadow:0 14px 30px -18px rgba(16,27,54,.6)}
+.cp-pass b{font-family:var(--display);font-size:15px;color:var(--navy)}
+
+/* tres pruebas de lo premium */
+.cp-perks{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:clamp(40px,5vw,64px) 0 0;padding:0}
+.cp-perks li{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;padding:20px 22px;border-radius:22px;background:rgba(255,255,255,.75);border:1px solid rgba(91,74,156,.12)}
+.cp-perks i{grid-row:span 2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#E9E3FA;color:#5B4A9C}
+.cp-perks li:nth-child(2) i{background:#FFEFD6;color:#B4661A}
+.cp-perks li:nth-child(3) i{background:#EAF7C9;color:#3E5A00}
+.cp-perks svg{width:22px;height:22px}
+.cp-perks b{font-family:var(--display);font-weight:700;font-size:18px}
+.cp-perks span{font-size:14.5px;color:#5C6880}
+
+/* palco opcional y cupos */
+.cp-row{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:16px}
+.cp-palco,.cp-seats{padding:26px 28px;border-radius:24px}
+.cp-palco{background:#fff;border:1.5px dashed rgba(91,74,156,.35)}
+.cp-soon{display:inline-block;margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5B4A9C;background:#F1EEFA;border-radius:999px;padding:4px 10px}
+.cp-h2{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(24px,2.4vw,34px);line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+.cp-h2 span{color:#5B4A9C}
+.cp-palco>p:last-child{margin:10px 0 0;color:#3B4660;max-width:34em}
+.cp-seats{background:var(--navy);color:#fff}
+.cp-n{margin:0;font-weight:700;color:var(--lime);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.cp-count{display:flex;gap:14px;margin-top:14px}
+.cp-count div{min-width:72px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);text-align:center}
+.cp-count b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(28px,3vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.cp-count small{display:block;margin-top:4px;font-size:12px;color:rgba(255,255,255,.7)}
+.cp-seats .cp-fine{margin:12px 0 0;font-size:13px;color:rgba(255,255,255,.75)}
+
+/* Vanessa: banner con su foto recortada sobre el fondo de Carnaval */
+.cp-banner{position:relative;margin-top:clamp(40px,5vw,64px);border-radius:30px;overflow:hidden;aspect-ratio:1344/752;background:#BFD6F6;box-shadow:0 40px 70px -40px rgba(16,27,54,.5)}
+.cp-bn-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cp-bn-cut{position:absolute;left:1%;bottom:0;height:96%;width:auto;opacity:0;transform:translateY(28px) scale(.97);transform-origin:50% 100%;transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.cp-banner.on .cp-bn-cut{opacity:1;transform:none}
+.cp-bn-copy{position:absolute;left:51%;right:5%;top:50%;transform:translateY(-50%)}
+.cp-bn-k{margin:0;font-size:clamp(13px,1.1vw,16px);font-weight:700;color:#5B4A9C}
+.cp-bn-h{margin:10px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(32px,4.2vw,62px);line-height:1;letter-spacing:-.025em;color:var(--navy);text-wrap:balance}
+.cp-bn-h span{color:#D0257A}
+.cp-bn-s{margin:16px 0 24px;max-width:26em;font-size:clamp(15px,1.25vw,18px);line-height:1.45;color:#2E3A55}
+.cp-banner .btn{padding:16px 28px;font-size:16px;text-decoration:none}
+
+@media (max-width:860px){
+  .cp{padding-top:96px}
+  .cp-hero,.cp-row{grid-template-columns:1fr}
+  .cp-media{aspect-ratio:4/3;order:-1}
+  .cp-perks{grid-template-columns:1fr;gap:10px}
+  .cp-banner{aspect-ratio:auto;padding-top:340px}
+  .cp-bn-bg{height:340px}
+  .cp-bn-cut{left:50%;top:8px;bottom:auto;height:330px;margin-left:-165px}
+  .cp-banner.on .cp-bn-cut{transform:none}
+  .cp-bn-copy{position:relative;left:auto;right:auto;top:auto;transform:none;padding:24px 22px 26px;background:#fff}
+}
+@media (prefers-reduced-motion:reduce){
+  .cp-burst{display:none}
+  .cp-hero>*,.cp-perks li,.cp-row>*,.cp-bn-cut{opacity:1;transform:none;transition:none!important}
+}
