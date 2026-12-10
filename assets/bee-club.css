@@ -34,12 +34,12 @@ body[data-page="club"] .sky{display:none}
 .bc-prize-fine{margin:12px 0 0;font-size:11.5px;color:rgba(255,255,255,.7);line-height:1.4}
 
 /* pestañas: la lista activa duplicada y recortada sobre la pestaña elegida */
-.bc-tabbar{position:sticky;top:0;z-index:30;background:rgba(246,243,254,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bc-tabbar{position:sticky;top:var(--bc-top,72px);z-index:30;background:rgba(246,243,254,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .bc-tabs{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:max-content;margin:12px 0;padding:5px;border-radius:999px;background:#fff;box-shadow:0 10px 30px -20px rgba(27,22,64,.5)}
 .bc-tab{position:relative;z-index:1;border:0;background:none;padding:11px 20px;border-radius:999px;font:700 15px var(--display);color:var(--v2);cursor:pointer}
 .bc-tab:focus-visible{outline:2px solid var(--v2);outline-offset:2px}
 .bc-tabs-on{position:absolute;inset:5px;z-index:2;display:grid;grid-auto-flow:column;grid-auto-columns:max-content;pointer-events:none;border-radius:999px;clip-path:inset(0 var(--r,100%) 0 var(--l,0) round 999px);transition:clip-path 260ms var(--ease-out)}
-.bc-tabs-on span{padding:11px 20px;background:var(--v1);color:#fff;font:700 15px var(--display)}
+.bc-tabs-on span{box-sizing:border-box;text-align:center;white-space:nowrap;padding:11px 0;background:var(--v1);color:#fff;font:700 15px var(--display)}
 .bc-tabs.no-anim .bc-tabs-on{transition:none}
 
 /* paneles */

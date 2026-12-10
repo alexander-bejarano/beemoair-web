@@ -205,7 +205,8 @@
 var tabs=[].slice.call(document.querySelectorAll('.bc-tab')),bar=document.querySelector('.bc-tabs'),on=document.querySelector('.bc-tabs-on');
 var ids=tabs.map(function(t){return t.dataset.tab});
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function clip(i){var t=tabs[i],w=bar.clientWidth-10;var l=t.offsetLeft-5,r=w-(l+t.offsetWidth);on.style.setProperty('--l',l+'px');on.style.setProperty('--r',Math.max(r,0)+'px');}
+var spans=[].slice.call(on.children);
+function clip(i){spans.forEach(function(s,j){s.style.width=tabs[j].offsetWidth+'px'});var t=tabs[i],w=bar.clientWidth-10;var l=t.offsetLeft-5,r=w-(l+t.offsetWidth);on.style.setProperty('--l',l+'px');on.style.setProperty('--r',Math.max(r,0)+'px');}
 function play(scope){[].forEach.call(scope.querySelectorAll('video[data-src]'),function(v){if(reduce)return;if(!v.src){v.src=v.dataset.src}var p=v.play();if(p&&p.catch)p.catch(function(){})})}
 function show(id,focus,anim){var i=ids.indexOf(id);if(i<0){i=0;id=ids[0]}
  tabs.forEach(function(t,j){var s=j===i;t.setAttribute('aria-selected',s);t.tabIndex=s?0:-1;var p=document.getElementById(ids[j]);p.hidden=!s;if(s&&anim){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter')}
