@@ -1,0 +1,79 @@
+/* Páginas legales · estilo claro, mismo lenguaje que Ayuda, Grupos y BEE CLUB */
+.lgx{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#3A4560;--soft:#6B7690;--edge:rgba(16,27,54,.08);
+  padding-top:0;color:var(--navy);background:linear-gradient(180deg,#F6F8FC 0%,var(--cloud) 100%)}
+body:has(main.lgx) .sky{display:none}
+.lgx a.btn{text-decoration:none}
+.lgx-press{transition:transform 140ms var(--ease-out)}
+.lgx-press:active{transform:scale(.97)}
+
+/* portada */
+.lgx-hero{padding:clamp(120px,13vw,160px) 0 clamp(32px,4vw,48px);text-align:center}
+.lgx-pill{display:inline-block;margin:0 0 18px;padding:6px 14px;border-radius:999px;background:var(--navy);color:var(--lime);font:600 13px var(--body)}
+.lgx-h1{margin:0 auto;max-width:14ch;font-family:var(--display);font-weight:800;font-size:clamp(44px,7vw,96px);line-height:.98;letter-spacing:-.035em;text-wrap:balance}
+.lgx-lead{margin:20px auto 0;max-width:34em;font-size:clamp(17px,1.45vw,20px);line-height:1.5;color:var(--ink);text-wrap:balance}
+.lgx-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.lgx-acts .btn{padding:14px 24px}
+.lgx-print{padding:13px 20px;border-radius:999px;border:1.5px solid rgba(16,27,54,.22);background:#fff;color:var(--navy);font:600 14.5px var(--body);cursor:pointer}
+.lgx-meta{margin:16px 0 0;font-size:13.5px;color:var(--soft)}
+.lgx-sum{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:clamp(32px,4vw,48px) 0 0;padding:0;text-align:left}
+.lgx-sum li{display:grid;gap:6px;align-content:start;padding:22px;border-radius:24px;background:#fff;border:1px solid var(--edge);box-shadow:0 1px 2px rgba(16,27,54,.04),0 24px 48px -36px rgba(16,27,54,.35)}
+.lgx-ico{display:grid;place-items:center;width:42px;height:42px;margin-bottom:6px;border-radius:14px;background:var(--lime);color:var(--navy)}
+.lgx-ico svg{width:22px;height:22px}
+.lgx-sum b{font:800 18px var(--display);letter-spacing:-.01em}
+.lgx-c{color:var(--ink);font-size:14.5px;line-height:1.45}
+
+/* índice y documento */
+.lgx .help-page{background:none;padding:clamp(20px,3vw,40px) 0 clamp(72px,8vw,120px)}
+.lgx .hp-grid{grid-template-columns:240px minmax(0,1fr)}
+.lgx .help-page .help-nav{top:92px;padding:10px;border-radius:24px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--edge)}
+.lgx .help-nav a{padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.3;color:var(--ink);text-decoration:none;transition:background-color 160ms var(--ease-out),color 160ms var(--ease-out)}
+.lgx .help-nav a.on{background:var(--navy);color:#fff;font-weight:600}
+@media (hover:hover) and (pointer:fine){
+  .lgx .help-nav a:not(.on):hover{background:rgba(16,27,54,.06);color:var(--navy)}
+  .lgx-print:hover{border-color:var(--navy)}
+}
+.lgx .lg-doc{padding:clamp(24px,3.6vw,48px);border-radius:32px;background:#fff;border:1px solid var(--edge);box-shadow:0 1px 2px rgba(16,27,54,.04),0 40px 80px -60px rgba(16,27,54,.45)}
+.lgx .lg-doc [data-l]>p:first-child{font-size:clamp(17px,1.4vw,19px);line-height:1.55;color:var(--navy)}
+.lgx .lg-doc h2{margin:48px 0 10px;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;scroll-margin-top:100px}
+.lgx .lg-doc p,.lgx .lg-doc li{color:var(--ink);font-size:16px}
+.lgx .lg-doc code{background:#F1F4F9;color:var(--navy);font-size:13px;padding:3px 8px;border-radius:8px}
+
+/* tabla */
+.lgx .lg-tw{max-width:none;margin-top:18px;border:1px solid var(--edge);border-radius:20px;overflow:hidden}
+.lgx .lg-tbl{min-width:0;font-size:14.5px}
+.lgx .lg-tbl th{padding:14px 16px;background:#F6F8FC;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--edge)}
+.lgx .lg-tbl td{padding:16px;border-bottom:1px solid var(--edge);color:var(--ink)}
+.lgx .lg-tbl tr:last-child td{border-bottom:0}
+.lgx .lg-tbl td:nth-child(3){white-space:nowrap}
+.lgx .lg-tbl td:nth-child(3)::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--lime);vertical-align:1px}
+
+/* preferencias */
+.lgx .lg-prefs{max-width:none;margin-top:18px;padding:clamp(20px,2.6vw,28px);border-radius:24px;background:#F1FBDD;border:1px solid #D9F0A8}
+.lgx .lg-state{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:16px!important}
+.lgx [data-ck-state]{display:inline-block;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid var(--edge);font-weight:700;color:var(--navy)}
+.lgx .lg-acts{margin-top:16px}
+.lgx .lg-acts .btn{padding:13px 20px;font-size:14.5px;text-decoration:none}
+.lgx .lg-acts .btn:active{transform:scale(.97)}
+.lgx .lg-acts .btn-ghost{border-color:rgba(16,27,54,.22)}
+.lgx .lg-fine:empty{display:none}
+.lgx .lg-others{border-top:1px solid var(--edge)}
+
+@media (max-width:900px){.lgx-sum{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .lgx .hp-grid{grid-template-columns:1fr;gap:14px}
+  .lgx .help-page .help-nav{position:sticky;top:80px;z-index:20;padding:6px;border-radius:999px;max-height:none;overflow-x:auto;scrollbar-width:none;margin:0 -4px}
+  .lgx .help-page .help-nav::-webkit-scrollbar{display:none}
+  .lgx .help-nav>[data-l]{display:flex;gap:2px}
+  .lgx .help-nav a{white-space:nowrap;flex:none;border-radius:999px;padding:9px 14px;font-size:14px}
+  .lgx .lg-doc{border-radius:24px}
+  /* la tabla pasa a tarjetas */
+  .lgx .lg-tw{border:0;border-radius:0;overflow:visible}
+  .lgx .lg-tbl,.lgx .lg-tbl tbody,.lgx .lg-tbl tr,.lgx .lg-tbl td{display:block;width:100%}
+  .lgx .lg-tbl thead{display:none}
+  .lgx .lg-tbl tr{margin-bottom:12px;padding:6px 16px;border:1px solid var(--edge);border-radius:20px}
+  .lgx .lg-tbl td{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--edge);white-space:normal!important}
+  .lgx .lg-tbl tr td:last-child{border-bottom:0}
+  .lgx .lg-tbl td::before{content:attr(data-label);display:block;margin:0 0 2px;width:auto;height:auto;border-radius:0;background:none;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+}
+@media (prefers-reduced-transparency:reduce){.lgx .help-page .help-nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media print{.lgx{background:#fff}.lgx-hero{padding:12px 0!important;text-align:left}.lgx-acts,.lgx-sum{display:none!important}.lgx .lg-doc{border:0;box-shadow:none;padding:0}}
