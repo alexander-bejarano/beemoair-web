@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css?v=52">
 <link rel="stylesheet" href="/assets/menu.css?v=4">
-<link rel="stylesheet" href="../assets/carnaval.css?v=16">
+<link rel="stylesheet" href="../assets/carnaval.css?v=17">
 </head>
 <body class="page" data-page="carnaval">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -46,10 +46,13 @@
         <p class="cp-lead">Vuelo premium de Miami a Barranquilla: la fiesta empieza en la puerta de embarque y no para hasta el desfile.</p>
         <div class="cp-cta"><a class="btn btn-lime" href="../?ruta=carnaval">Reservar mi silla</a><p class="cp-from"><b>Desde US$599</b> ida y vuelta<br><small>Más US$219,50 de tasas e impuestos</small></p></div>
       </div>
-      <figure class="cp-media">
-        <video class="cp-vid" muted loop playsinline autoplay preload="metadata" poster="https://d8j0ntlcm91z4.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/hf_20261209_224832_13a976d9-0404-4f89-993a-f16992dc9d44.png" src="https://d8j0ntlcm91z4.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/hf_20261209_225013_36c8ded6-05d6-4390-9779-2871c0448c52.mp4"></video>
-        <figcaption class="cp-pass"><b>MIA → BAQ</b><span>Sáb 6 feb · 8:30 a. m.</span><b>BAQ → MIA</b><span>Mié 10 feb · 12:30 p. m.</span></figcaption>
-      </figure>
+      <div class="cp-mw">
+        <figure class="cp-media">
+          <video class="cp-vid" muted loop playsinline autoplay preload="metadata" poster="https://d8j0ntlcm91z4.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/hf_20261209_224832_13a976d9-0404-4f89-993a-f16992dc9d44.png" src="https://d8j0ntlcm91z4.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/hf_20261209_225013_36c8ded6-05d6-4390-9779-2871c0448c52.mp4"></video>
+          <figcaption class="cp-pass"><b>MIA → BAQ</b><span>Sáb 6 feb · 8:30 a. m.</span><b>BAQ → MIA</b><span>Mié 10 feb · 12:30 p. m.</span></figcaption>
+        </figure>
+        <img class="cp-stk cp-stk-a" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/0aaa8d2e-b59d-4666-b630-627163e8821a.webp" alt="¡Tronco 'e vuelo!" width="760" height="501" loading="lazy" decoding="async">
+      </div>
     </div>
 
   </div>
@@ -59,6 +62,7 @@
       <img class="cp-bn-bg" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/d9b2f02b-6fbd-4561-a1f3-a087cdd95d13.webp" alt="" width="2688" height="1152" loading="lazy" decoding="async">
       <img class="cp-bn-cut" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/3415359e-a55b-4407-92d4-cd6d7ba5d97b.webp" alt="Vanessa Peñaranda sonríe con su tocado y su traje de Carnaval" width="1200" height="1800" loading="lazy" decoding="async">
     </div>
+    <img class="cp-stk cp-stk-b" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/4cc925c3-6918-4984-8832-0a3b37ce2325.webp" alt="¡Cule bollito!" width="760" height="492" loading="lazy" decoding="async">
     <div class="cp-bn-copy">
       <p class="cp-bn-k">Reina del Carnaval de Miami</p>
       <h2 class="cp-bn-h" id="cpQ"><span>Vanessa Peñaranda</span> te invita a bordo.</h2>
@@ -76,6 +80,7 @@
 
     <div class="cp-row">
       <article class="cp-palco">
+        <img class="cp-stk cp-stk-c" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3AuMvxvHIv6TskZsRdJUoneb0mw/ab4aebc6-d414-48a5-840f-c8cd44a435b7.webp" alt="¡Erda, qué nota!" width="760" height="497" loading="lazy" decoding="async">
         <p class="cp-soon">Próximamente</p>
         <h2 class="cp-h2">¿Lo quieres vivir desde el palco?</h2>
         <p>Agrégalo a tu reserva si quieres. Es opcional: tu silla en el avión no depende de él.</p>
@@ -182,6 +187,18 @@ const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySele
   // confeti una sola vez al entrar; cuenta regresiva al despegue (hora de Miami)
   const root=$('.cp'); if(!root) return;
   requestAnimationFrame(()=>root.classList.add('in'));
+  // rótulos flotantes: aparecen al entrar en pantalla y siguen un poco al cursor
+  const stk=$$('.cp-stk');
+  if('IntersectionObserver' in window){ const so=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); so.unobserve(e.target) } }),{threshold:.4}); stk.forEach(e=>so.observe(e)) } else stk.forEach(e=>e.classList.add('show'));
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+    let raf=0, ev=null;
+    root.addEventListener('pointermove',e=>{ ev=e; if(raf) return; raf=requestAnimationFrame(()=>{ raf=0;
+      root.style.setProperty('--mx',(ev.clientX/innerWidth*2-1).toFixed(3)); root.style.setProperty('--my',(ev.clientY/innerHeight*2-1).toFixed(3));
+      const b=$('.cp-banner'); if(!b) return; const r=b.getBoundingClientRect();
+      if(ev.clientY>=r.top&&ev.clientY<=r.bottom){ b.style.setProperty('--px',((ev.clientX-r.left)/r.width*2-1).toFixed(3)); b.style.setProperty('--py',((ev.clientY-r.top)/r.height*2-1).toFixed(3)) }
+      else { b.style.setProperty('--px',0); b.style.setProperty('--py',0) } }) });
+    root.addEventListener('pointerleave',()=>{ ['--mx','--my'].forEach(v=>root.style.setProperty(v,0)); const b=$('.cp-banner'); if(b){ b.style.setProperty('--px',0); b.style.setProperty('--py',0) } });
+  }
   const bn=$('.cp-banner');
   if(bn&&'IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ bn.classList.add('on'); io.disconnect() } }),{threshold:.3}); io.observe(bn) } else if(bn) bn.classList.add('on');
   const c=$('.cp-count'); if(!c) return;
