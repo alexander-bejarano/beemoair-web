@@ -11,7 +11,7 @@ const ROUTE_NO={'MIA-AXM':'BM701','AXM-MIA':'BM702','MIA-BAQ':'BM731','BAQ-MIA':
 const ROUTES=[['MIA-AXM','Miami → Armenia'],['AXM-MIA','Armenia → Miami'],['MIA-BAQ','Miami → Barranquilla (Carnaval)'],['BAQ-MIA','Barranquilla → Miami (Carnaval)']];
 const FARE={light:'Light',basic:'Basic',classic:'Classic',plus:'Plus',flex:'Flex',bc:'Flex BC'}, FARE_KEYS=Object.keys(FARE), FRANK={light:0,basic:1,classic:2,plus:3,flex:4,bc:5};
 const SEAT_INC=f=>['plus','flex','bc'].includes(f), NO_BAG=f=>['light','basic'].includes(f);
-const FARE_INFO={light:'Solo artículo personal 6 kg · sin cambios',basic:'Personal + mano 10 kg · cambio US$175',classic:'Mano 10 kg + maleta 23 kg · cambio US$175',plus:'Maleta 23 kg · asiento estándar · 1 cambio',flex:'Maleta 30 kg · asiento estándar · cambios sin cargo',bc:'Business · 2 maletas 30 kg · cambios sin cargo'};
+const FARE_INFO={light:'Solo artículo personal 6 kg · sin cambios',basic:'Personal + mano 10 kg · cambio US$175',classic:'Mano 10 kg + maleta 23 kg · cambio US$175',plus:'Maleta 23 kg · asiento estándar · 1 cambio',flex:'Maleta 30 kg · asiento estándar · cambios sin cargo',bc:'Business · 2 maletas 23 kg · cambios sin cargo'};
 const ST={pending:'Pendiente de pago',confirmed:'Emitida',cancelled:'Anulada',expired:'Vencida'};
 const ZP={1:25,2:30,3:15,4:12,5:0}, ROWS=26, BIZ=3, COLS=['A','B','C','D','E','F'], EXIT=[13,14];
 const isSeat=(r,c)=>!(r<=BIZ&&(c==='B'||c==='E'));
@@ -890,7 +890,7 @@ function bookingUpgrade(b){
   const box=$('#bed'),FNm=FARE,R=FRANK;
   const legs=b.legs.map((l,i)=>({...l,i})).filter(l=>l.fare!=='bc'&&new Date(`${l.date}T${l.dep||'00:00'}:00-05:00`)-Date.now()>24*36e5);
   let li=legs[0].i, fare=null, chosen=null, pay='cash';
-  const DESC={basic:'Suma el equipaje de mano de 10 kg.',classic:'Suma equipaje de mano y una maleta de 23 kg.',plus:'Maleta de 23 kg, asiento incluido y un cambio sin penalidad.',flex:'Maleta de 30 kg, asiento incluido y cambios sin cargo.',bc:'Cabina Business de 12 asientos, dos maletas de 30 kg y cambios sin cargo.'};
+  const DESC={basic:'Suma el equipaje de mano de 10 kg.',classic:'Suma equipaje de mano y una maleta de 23 kg.',plus:'Maleta de 23 kg, asiento incluido y un cambio sin penalidad.',flex:'Maleta de 30 kg, asiento incluido y cambios sin cargo.',bc:'Cabina Business de 12 asientos, dos maletas de 23 kg y cambios sin cargo.'};
   async function draw(){const l=b.legs[li];
     box.innerHTML=`<section class="card bedit"><div class="hd"><div><h2>Mejorar tarifa · ${b.pnr}</h2><p class="muted">Se cobra la diferencia entre la tarifa actual y la nueva, por pasajero y por tramo. Se puede hasta 24 horas antes de la salida.${b.status==='pending'?' Como la reserva aún no está pagada, la mejora se suma a su total y al enlace de pago.':''}</p></div><button class="btn ghost sm" id="upX">Cerrar</button></div>
      ${b.legs.length>1?`<div class="seg" role="group" aria-label="Tramo">${b.legs.map((x,i)=>`<button type="button" data-lg="${i}" aria-pressed="${i===li}" ${legs.some(y=>y.i===i)?'':'disabled'}>${i?'Regreso':'Ida'} · ${legTxt(x)} · ${FNm[x.fare]}</button>`).join('')}</div>`:''}
