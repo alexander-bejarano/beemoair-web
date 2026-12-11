@@ -75,7 +75,8 @@ body:has(main.lgx) .sky{display:none}
   .lgx .lg-tbl tr{margin-bottom:12px;padding:6px 16px;border:1px solid var(--edge);border-radius:20px}
   .lgx .lg-tbl td{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--edge);white-space:normal!important}
   .lgx .lg-tbl tr td:last-child{border-bottom:0}
-  .lgx .lg-tbl td::before{content:attr(data-label);display:block;margin:0 0 2px;width:auto;height:auto;border-radius:0;background:none;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+  .lgx .lg-tbl td:nth-child(n){width:100%}
+  .lgx .lg-tbl td::before,.lgx .lg-tbl td:nth-child(3)::before{content:attr(data-label);display:block;margin:0 0 2px;width:auto;height:auto;border-radius:0;background:none;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 }
 @media (prefers-reduced-transparency:reduce){.lgx .help-page .help-nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media print{.lgx{background:#fff}.lgx-hero{padding:12px 0!important;text-align:left}.lgx-acts,.lgx-sum{display:none!important}.lgx .lg-doc{border:0;box-shadow:none;padding:0}}
