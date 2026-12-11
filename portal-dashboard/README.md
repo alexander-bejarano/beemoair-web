@@ -1,6 +1,6 @@
 # Tablero del portal (React + TypeScript)
 
-Fuente del Tablero de agencias.beemoair.com. Recharts para los gráficos y Framer Motion para las animaciones.
+Fuente del Tablero de headquartersradar.beemoair.com. Recharts para los gráficos y Framer Motion para las animaciones.
 
 ```
 npm install
