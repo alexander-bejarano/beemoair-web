@@ -1,0 +1,46 @@
+/* Menú principal: pestañas con paneles claros (computador), acordeón (celular) y pie */
+.nav{--mm-ease:cubic-bezier(.23,1,.32,1)}
+.nav .mm-tabs{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.mm-tab{position:relative;padding:8px 12px;border:0;border-radius:999px;background:none;color:inherit;font:500 15px var(--body);opacity:.85;cursor:pointer;transition:opacity 160ms var(--mm-ease),background-color 160ms var(--mm-ease)}
+.mm-tab[aria-expanded="true"],.mm-tab.cur{opacity:1}
+.mm-tab.cur::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;border-radius:2px;background:var(--lime)}
+.mm-tab[aria-expanded="true"]{background:rgba(255,255,255,.12)}
+.mm-tab:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.mm-tab:hover{opacity:1}}
+.nav.mm-on{background:var(--navy)}
+
+.mm{position:absolute;left:0;right:0;top:100%;z-index:-1;padding:0 clamp(16px,3vw,40px)}
+.mm.in{animation:mmIn 180ms var(--mm-ease)}
+@keyframes mmIn{from{opacity:0;transform:translateY(-6px)}}
+.mm-in{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(24px,3vw,48px);max-width:1240px;margin:10px auto 0;padding:clamp(24px,2.6vw,36px);border-radius:28px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(16,27,54,.08);box-shadow:0 30px 70px -30px rgba(16,27,54,.45);color:var(--navy);text-align:left}
+.mm-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(16px,2.2vw,32px)}
+.mm-h{margin:0 0 10px;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#6B7690}
+.nav .mm ul,.mm-acc ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.nav .mm-a,.mm-a{display:block;width:100%;padding:7px 10px;margin:0 -10px;border:0;border-radius:10px;background:none;color:var(--navy);font:500 15.5px/1.35 var(--body);text-align:left;text-decoration:none;opacity:1;cursor:pointer;transition:background-color 140ms var(--mm-ease)}
+.mm-a:focus-visible{outline:2px solid var(--navy);outline-offset:0}
+@media (hover:hover) and (pointer:fine){.mm-a:hover{background:rgba(16,27,54,.06)}}
+.mm-card{display:grid;align-content:start;gap:8px;padding:22px;border-radius:22px;background:#F1FBDD;border:1px solid #D9F0A8}
+.mm-k{margin:0;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#4D6B12}
+.mm-t{margin:0;font:800 20px/1.2 var(--display);letter-spacing:-.01em;color:var(--navy)}
+.nav .mm-cta{justify-self:start;margin-top:8px;padding:12px 18px;font-size:14.5px;text-decoration:none;opacity:1}
+.mm-cta:active{transform:scale(.97)}
+@media (max-width:1100px){.mm{display:none!important}}
+@media (prefers-reduced-motion:reduce){.mm.in{animation:mmFade 140ms ease}@keyframes mmFade{from{opacity:0}}}
+
+/* acordeón del menú lateral (celular) */
+.mnav-in .mm-acc{list-style:none;display:grid;gap:0;margin:0;padding:0}
+.mm-acc details{border-bottom:1px solid rgba(255,255,255,.12)}
+.mm-acc summary{display:flex;justify-content:space-between;align-items:center;padding:14px 0;list-style:none;font:700 22px var(--display);color:#fff;cursor:pointer}
+.mm-acc summary::-webkit-details-marker{display:none}
+.mm-acc summary::after{content:"";width:9px;height:9px;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.mm-acc details[open] summary::after{transform:rotate(-135deg) translateY(-3px)}
+.mm-acc-in{padding:0 0 16px}
+.mm-acc .mm-h{margin:12px 0 6px;color:rgba(255,255,255,.55)}
+.mm-acc .mm-a{margin:0;padding:8px 0;color:#fff;font-size:16px;border-radius:0}
+.mm-acc .mm-a:focus-visible{outline-color:var(--lime)}
+
+/* pie de página generado */
+footer.ft .wrap.ft-top.ft-gen{grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 24px}
+footer.ft .ft-top.ft-gen .ft-brand{grid-column:1/-1;max-width:520px}
+@media (max-width:1000px){footer.ft .wrap.ft-top.ft-gen{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){footer.ft .wrap.ft-top.ft-gen{grid-template-columns:repeat(2,minmax(0,1fr))}}

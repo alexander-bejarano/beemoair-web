@@ -28,6 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hero-ventana.webp?v=2" fetchpriority="high">
 <link rel="stylesheet" href="assets/site.css?v=53">
+<link rel="stylesheet" href="/assets/menu.css?v=1">
 <link rel="stylesheet" href="assets/home2.css?v=10">
 </head>
 <body data-view="home">
@@ -483,6 +484,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/assets/menu.js?v=1"></script>
 <script>
 (function(){
 const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1815,6 +1817,7 @@ Object.assign(EN,{"Si no eliges, te asignamos uno sin costo en la zona trasera o
 /* humor en la app y el BEE CLUB (dic 2026) */
 Object.assign(EN,{"Gratis · sin descargas · sin jefe mirando": "Free · no download · no boss watching", "La app llega pronto a ambas tiendas. Directo, sin escalas.": "The app lands soon in both stores. Nonstop, like us.", "Abre 72 horas antes. Pijama permitida.": "Opens 72 hours before. Pajamas welcome.", "Sin imprimir. La impresora descansa.": "No printing. Your printer can stay broken.", "Puerta y hora, antes de que mamá pregunte": "Gate and time, before anyone asks", "Nivel de prueba · el completo, en la app": "Trial level · full game in the app", "y entra al sorteo mensual de un ida y vuelta.": "and enter the monthly round-trip drawing.", "Cada mes sorteamos un ida y vuelta entre Estados Unidos y Colombia.": "Every month we raffle a round trip between the United States and Colombia.", "Unirte es gratis y, si ganas, la tarifa también. Las tasas no perdonan a nadie. ¿Otra forma de ganar?": "Joining is free and, if you win, so is the fare. Taxes and fees spare no one. Another way to win?", "Jugada 1: tu nombre. El del pasaporte, no el de la casa.": "Move 1: your name. Passport, not nickname.", "Imagen ilustrativa. Todos los pases revelan lo mismo: una entrada al sorteo, no un premio. Hoy el premio es un Miami–Armenia ida y vuelta. El premio cubre la tarifa; tasas e impuestos los paga el ganador.": "Illustrative image. Every pass reveals the same thing: one entry in the drawing, not a prize. Today's prize is a Miami–Armenia round trip. The prize covers the fare; the winner pays taxes and fees."});
 Object.assign(EN,{"El tiquete más barato del mundo:": "Introducing the world's cheapest ticket:", "gratis.*": "free.*", "*Tasas no incluidas. Abrazo de llegada, sí.": "*Taxes and fees not included. Bragging rights are.", "Unirte es gratis. ¿Otra forma de ganar?": "Joining is free. Another way to win?"});
+Object.assign(EN,{"Reservar vuelos": "Book flights", "Horarios de vuelos": "Flight schedules", "Grupos y empresas": "Groups and businesses", "Calcula tu carga": "Estimate your cargo", "Tarifas y asientos": "Fares and seats", "Qué incluye cada tarifa": "What each fare includes", "Elige tu asiento": "Choose your seat", "La app de Beemo Air": "The Beemo Air app", "Directo a casa": "Straight home", "Miami–Armenia directo · 3 h 35 min": "Miami–Armenia nonstop · 3 h 35 min", "Gestionar": "Manage", "Tu reserva": "Your booking", "Cambios y cancelaciones": "Changes and cancellations", "Agregar equipaje": "Add baggage", "Check-in y estado del vuelo": "Check-in and flight status", "Check-in en línea": "Online check-in", "Estado de tu vuelo": "Your flight status", "Si tu vuelo cambia": "If your flight changes", "Antes de volar": "Before you fly", "Viajar con menores": "Traveling with minors", "Aeropuertos": "Airports", "Check-in": "Check-in", "El check-in en línea abre 72 horas antes del vuelo.": "Online check-in opens 72 hours before the flight.", "Tarifas": "Fares", "Cambios según tu tarifa": "Changes by fare", "Viajar en familia": "Family travel", "Sobre Beemo Air": "About Beemo Air", "Ver la experiencia": "See the experience", "Nuestra ruta": "Our route", "Miami": "Miami", "Armenia, Quindío": "Armenia, Quindío", "Temporadas y eventos": "Seasons and events", "Próximas rutas": "Upcoming routes", "Bucaramanga, Pereira y Montería": "Bucaramanga, Pereira and Montería", "Aterrizas en el aeropuerto El Edén, a minutos del Quindío.": "You land at El Edén airport, minutes from Quindío.", "Ver destinos": "See destinations", "Tabla de canje": "Redemption table", "Sorteo mensual": "Monthly drawing", "Ayuda y contacto": "Help and contact", "Si algo cambia": "If something changes", "Derechos del pasajero": "Passenger rights", "Equipaje dañado o demorado": "Damaged or delayed baggage", "Respondemos en un plazo máximo de 15 días hábiles.": "We reply within 15 business days at most."});
 function trCore(s){
   if(EN[s]!=null) return EN[s];
   let out=null;
