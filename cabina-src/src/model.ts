@@ -13,7 +13,7 @@ export const FAMS: FamInfo[] = [
   { key: "classic", name: "Classic", services: ["Equipaje de mano de 10 kg", "Maleta de 23 kg", "Cambio con cargo de US$175"] },
   { key: "plus", name: "Plus", services: ["Maleta de 23 kg", "Asiento estándar incluido", "1 cambio sin cargo"] },
   { key: "flex", name: "Flex", services: ["Maleta de 30 kg", "Asiento estándar incluido", "Cambios sin cargo"] },
-  { key: "bc", name: "Flex BC", services: ["Business Class", "2 maletas de 30 kg", "Cambios sin cargo", "Embarque prioritario"] },
+  { key: "bc", name: "Flex BC", services: ["Business Class", "2 maletas de 23 kg", "Cambios sin cargo", "Embarque prioritario"] },
 ];
 export const FAM: Record<Fam, FamInfo> = Object.fromEntries(FAMS.map((f) => [f.key, f])) as Record<Fam, FamInfo>;
 const SEAT_INC = new Set<Fam>(["plus", "flex", "bc"]);

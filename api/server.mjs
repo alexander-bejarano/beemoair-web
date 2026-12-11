@@ -2652,7 +2652,7 @@ const UCP_FARE = {   // lo mismo que muestra beemoair.com en cada familia
   classic: { es: ['Mano 10 kg y maleta de 23 kg', 'Cambio con penalidad de US$175', 'Reembolso parcial de la tarifa'], en: ['10 kg carry-on and 23 kg checked bag', 'Changes with a US$175 fee', 'Partial fare refund'] },
   plus: { es: ['Mano 10 kg y maleta de 23 kg', 'Asiento incluido', 'Un cambio sin penalidad'], en: ['10 kg carry-on and 23 kg checked bag', 'Seat included', 'One change with no fee'] },
   flex: { es: ['Mano 10 kg y maleta de 30 kg', 'Asiento incluido', 'Cambios sin cargo'], en: ['10 kg carry-on and 30 kg checked bag', 'Seat included', 'Free changes'] },
-  bc: { es: ['Cabina Business (12 asientos)', '2 maletas de 30 kg', 'Cambios sin cargo'], en: ['Business cabin (12 seats)', 'Two 30 kg checked bags', 'Free changes'] } };
+  bc: { es: ['Cabina Business (12 asientos)', '2 maletas de 23 kg', 'Cambios sin cargo'], en: ['Business cabin (12 seats)', 'Two 23 kg checked bags', 'Free changes'] } };
 const UCP_FLIGHT = Object.fromEntries(Object.entries(SCHED).map(([r, s]) => [s.no.replace(/\s/g, ''), r]));
 const ucpProductId = (route, date) => SCHED[route].no.replace(/\s/g, '') + '-' + date.replace(/-/g, '');   // BM701-20261214
 const ucpItemId = (route, date, fare) => ucpProductId(route, date) + '-' + fare;                           // BM701-20261214-classic
