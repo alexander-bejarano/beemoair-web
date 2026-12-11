@@ -73,16 +73,16 @@
 @media (prefers-reduced-motion:reduce){.cp-count div.pop{animation:none}}
 
 /* Vanessa: banner con su foto recortada sobre el fondo de Carnaval */
-/* banner de la reina: a todo el ancho de la pantalla, justo debajo del video */
-.cp-banner{position:relative;width:100%;margin:clamp(40px,5vw,72px) 0 clamp(8px,1vw,16px);overflow:hidden;aspect-ratio:1344/752;max-height:min(86vh,900px);background:#BFD6F6}
-.cp-bn-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cp-bn-cut{position:absolute;left:1%;bottom:0;height:96%;width:auto;opacity:0;transform:translateY(28px) scale(.97);transform-origin:50% 100%;transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+/* banner de la reina: franja ancha y baja a todo el ancho, con la reina grande y recortada por abajo */
+.cp-banner{position:relative;width:100%;margin:clamp(32px,4vw,56px) 0 clamp(8px,1vw,16px);overflow:hidden;height:clamp(300px,27vw,400px);background:#BFD6F6}
+.cp-bn-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.cp-bn-cut{position:absolute;left:max(1%,calc((100vw - 1240px)/2 - 30px));top:4%;height:158%;width:auto;opacity:0;transform:translateY(28px) scale(.97);transform-origin:50% 100%;transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
 .cp-banner.on .cp-bn-cut{opacity:1;transform:none}
-.cp-bn-copy{position:absolute;left:51%;right:max(5%,calc((100vw - 1240px)/2));top:50%;transform:translateY(-50%)}
-.cp-bn-k{margin:0;font-size:clamp(13px,1.1vw,16px);font-weight:700;color:#5B4A9C}
-.cp-bn-h{margin:10px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(32px,4.2vw,62px);line-height:1;letter-spacing:-.025em;color:var(--navy);text-wrap:balance}
+.cp-bn-copy{position:absolute;left:max(47%,calc((100vw - 1240px)/2 + 600px));right:max(4%,calc((100vw - 1240px)/2));top:50%;transform:translateY(-50%)}
+.cp-bn-k{margin:0;font-size:clamp(13px,1.05vw,15px);font-weight:700;color:#5B4A9C}
+.cp-bn-h{margin:8px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(30px,3.6vw,54px);line-height:1;letter-spacing:-.025em;color:var(--navy);text-wrap:balance}
 .cp-bn-h span{color:#D0257A}
-.cp-bn-s{margin:16px 0 24px;max-width:26em;font-size:clamp(15px,1.25vw,18px);line-height:1.45;color:#2E3A55}
+.cp-bn-s{margin:12px 0 18px;max-width:26em;font-size:clamp(15px,1.15vw,17px);line-height:1.4;color:#2E3A55}
 .cp-banner .btn{padding:16px 28px;font-size:16px;text-decoration:none}
 
 @media (max-width:860px){
@@ -90,11 +90,11 @@
   .cp-hero,.cp-row{grid-template-columns:1fr}
   .cp-media{aspect-ratio:4/3;order:-1}
   .cp-perks{grid-template-columns:1fr;gap:10px}
-  .cp-banner{aspect-ratio:auto;max-height:none;padding-top:340px}
-  .cp-bn-bg{height:340px}
-  .cp-bn-cut{left:50%;top:8px;bottom:auto;height:330px;margin-left:-165px}
+  .cp-banner{height:auto;padding-top:230px}
+  .cp-bn-bg{height:230px}
+  .cp-bn-cut{left:50%;top:6px;bottom:auto;height:330px;margin-left:-165px;clip-path:inset(0 0 32% 0)}
   .cp-banner.on .cp-bn-cut{transform:none}
-  .cp-bn-copy{position:relative;left:auto;right:auto;top:auto;transform:none;padding:24px 22px 26px;background:#fff}
+  .cp-bn-copy{position:relative;left:auto;right:auto;top:auto;transform:none;padding:20px 22px 24px;background:#fff}
 }
 @media (prefers-reduced-motion:reduce){
   .cp-burst{display:none}
