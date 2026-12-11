@@ -642,3 +642,13 @@ body.res:not(.m) #reveal{-webkit-clip-path:inset(0);clip-path:inset(0)}
 
 /* la letra pequeña del titular del BEE CLUB */
 .bclub .h2note{font-size:14px;color:rgba(255,255,255,.82);margin:8px 0 0;letter-spacing:.01em}
+/* aviso de pocas sillas por tarifa */
+#book .fare .low{align-self:flex-start;margin:2px 0 2px;padding:3px 9px;border-radius:999px;background:#FFF1E0;color:#9A4A00;font:700 12px/1.3 var(--body)}
+#book .fare[aria-pressed="true"] .low{background:var(--navy);color:var(--lime)}
+#book .fare .low.out{background:#F1F3F7;color:var(--ink-soft)}
+#book .fare.off{cursor:not-allowed}
+#book .fare.off .n,#book .fare.off .p,#book .fare.off .px,#book .fare.off ul{opacity:.45}
+#book .fare.off::after{opacity:.4}
+#book .fare.off .pick{display:none}
+@media (prefers-reduced-motion:no-preference){#book .fare .low:not(.out){animation:lowIn .3s cubic-bezier(.23,1,.32,1)}}
+@keyframes lowIn{from{opacity:0;transform:translateY(3px)}}
