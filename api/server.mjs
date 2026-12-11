@@ -539,6 +539,15 @@ on('GET', '/api/flights', ({ url }) => {
   if (!SCHED[route]) bad('Ruta no válida.');
   return opDates(route, from, n).map(date => ({ date, route, ...SCHED[route], ...flightTimes(route, date), days: undefined, dates: undefined, only: undefined, season: seasonOf(date).name, prices: seasonOf(date).p, tax: TAX_LEG, avail: availability(route, date), left: fareLeft(route, date) }));
 });
+// estado público de un vuelo para la familia que espera (Bienvenida a casa): horario, cambios de hora o cancelación hechos desde el portal
+on('GET', '/api/flight-status', ({ url }) => {
+  const route = url.searchParams.get('route'), date = url.searchParams.get('date') || '';
+  if (!SCHED[route] || !okDay(date)) bad('Vuelo no válido.');
+  if (!scheduled(route, date)) bad('No hay vuelo programado ese día.');
+  const o = flightOp(route, date), s = SCHED[route], t = flightTimes(route, date), at = h => new Date(`${date}T${h}:00-05:00`).toISOString();
+  return { route, date, no: s.no, dep: t.dep, arr: t.arr, sched_dep: s.dep, sched_arr: s.arr, dep_at: at(t.dep), arr_at: at(t.arr),
+    status: o && o.status === 'cancelled' ? 'cancelled' : (t.dep !== s.dep || t.arr !== s.arr ? 'retimed' : 'scheduled') };
+});
 on('GET', '/api/seats', ({ url }) => {
   const route = url.searchParams.get('route'), date = url.searchParams.get('date');
   if (!SCHED[route]) bad('Ruta no válida.');
