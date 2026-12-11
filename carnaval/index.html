@@ -79,9 +79,11 @@
         <p>Agrégalo a tu reserva si quieres. Es opcional: tu silla en el avión no depende de él.</p>
       </article>
       <article class="cp-seats">
+        <i class="cp-flags" aria-hidden="true"></i>
         <p class="cp-n">150 sillas · una sola salida</p>
-        <div class="cp-count" data-to="2027-02-06T08:30:00-05:00" aria-label="Tiempo para el despegue">
-          <div><b data-u="d">--</b><small>días</small></div><div><b data-u="h">--</b><small>horas</small></div><div><b data-u="m">--</b><small>min</small></div>
+        <h2 class="cp-cd-h">Falta poco para <span>la fiesta.</span></h2>
+        <div class="cp-count" data-to="2027-02-06T08:30:00-05:00" role="timer" aria-label="Tiempo para el despegue">
+          <div><b data-u="d">--</b><small>días</small></div><div><b data-u="h">--</b><small>horas</small></div><div><b data-u="m">--</b><small>min</small></div><div><b data-u="s">--</b><small>seg</small></div>
         </div>
         <p class="cp-fine">para el despegue del sábado 6 de febrero</p>
       </article>
@@ -170,7 +172,7 @@
     </div>
   </div>
 <script src="/assets/menu.js?v=5"></script>
-<script src="../assets/site.js?v=58"></script>
+<script src="../assets/site.js?v=59"></script>
 <script>
 (function(){
 const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -182,9 +184,10 @@ const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySele
   if(bn&&'IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ bn.classList.add('on'); io.disconnect() } }),{threshold:.3}); io.observe(bn) } else if(bn) bn.classList.add('on');
   const c=$('.cp-count'); if(!c) return;
   const to=new Date(c.dataset.to).getTime(), pad=n=>String(n).padStart(2,'0');
+  const set=(u,v)=>{ const e=$('[data-u='+u+']',c); if(e.textContent===String(v)) return; e.textContent=v; const t=e.parentNode; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop') };
   const tick=()=>{ let s=Math.max(0,Math.floor((to-Date.now())/1000)); const d=Math.floor(s/86400); s%=86400;
-    $('[data-u=d]',c).textContent=d; $('[data-u=h]',c).textContent=pad(Math.floor(s/3600)); $('[data-u=m]',c).textContent=pad(Math.floor(s%3600/60)) };
-  tick(); setInterval(tick,30000);
+    set('d',d); set('h',pad(Math.floor(s/3600))); set('m',pad(Math.floor(s%3600/60))); set('s',pad(s%60)) };
+  tick(); setInterval(tick,1000);
 })();
 })();
 </script>
