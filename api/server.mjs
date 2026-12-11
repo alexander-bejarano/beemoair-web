@@ -1,5 +1,5 @@
 // Beemo Air · booking API and agency portal
-// One inventory for beemoair.com and agencias.beemoair.com: every seat on every flight can be sold once.
+// One inventory for beemoair.com and headquartersradar.beemoair.com: every seat on every flight can be sold once.
 // Node 22.13+/24 (node:sqlite), no npm dependencies.
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -17,7 +17,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +(process.env.PORT || 8080);
 const DB_PATH = process.env.DB_PATH || '/data/beemo.db';
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://beemoair.com').replace(/\/$/, '');
-const AGENCY_URL = (process.env.AGENCY_URL || 'https://agencias.beemoair.com').replace(/\/$/, '');
+const AGENCY_URL = (process.env.AGENCY_URL || 'https://headquartersradar.beemoair.com').replace(/\/$/, '');
 const STRIPE_KEY = process.env.STRIPE_SECRET_KEY || '';
 const STRIPE_WH = process.env.STRIPE_WEBHOOK_SECRET || '';
 const STRIPE_API = (process.env.STRIPE_API_BASE || 'https://api.stripe.com').replace(/\/$/, ''); // solo cambia en pruebas locales
