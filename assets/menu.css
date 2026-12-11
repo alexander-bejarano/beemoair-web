@@ -1,7 +1,7 @@
 /* Menú principal: pestañas con paneles claros (computador), acordeón (celular) y pie */
 .nav{--mm-ease:cubic-bezier(.23,1,.32,1)}
 .nav .mm-tabs{display:flex;gap:4px;list-style:none;margin:0;padding:0}
-.mm-tab{position:relative;padding:8px 12px;border:0;border-radius:999px;background:none;color:inherit;font:500 15px var(--body);opacity:.85;cursor:pointer;transition:opacity 160ms var(--mm-ease),background-color 160ms var(--mm-ease)}
+.mm-tab{position:relative;white-space:nowrap;padding:8px 12px;border:0;border-radius:999px;background:none;color:inherit;font:500 15px var(--body);opacity:.85;cursor:pointer;transition:opacity 160ms var(--mm-ease),background-color 160ms var(--mm-ease)}
 .mm-tab[aria-expanded="true"],.mm-tab.cur{opacity:1}
 .mm-tab.cur::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;border-radius:2px;background:var(--lime)}
 .mm-tab[aria-expanded="true"]{background:rgba(255,255,255,.12)}
@@ -24,7 +24,8 @@
 .mm-t{margin:0;font:800 20px/1.2 var(--display);letter-spacing:-.01em;color:var(--navy)}
 .nav .mm-cta{justify-self:start;margin-top:8px;padding:12px 18px;font-size:14.5px;text-decoration:none;opacity:1}
 .mm-cta:active{transform:scale(.97)}
-@media (max-width:1100px){.mm,.nav .mm-tabs{display:none!important}}
+@media (max-width:1240px){.mm,.nav .mm-tabs{display:none!important}.nav .menu-btn{display:inline-flex}}
+@media (max-width:1380px){.mm-tab{padding:8px 9px;font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){.mm.in{animation:mmFade 140ms ease}@keyframes mmFade{from{opacity:0}}}
 
 /* acordeón del menú lateral (celular) */
