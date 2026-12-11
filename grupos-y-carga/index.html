@@ -39,9 +39,9 @@
     <h1 class="gc-h1" id="gcH">Más que pasajes.</h1>
     <p class="gc-lead">Cotizamos viajes en grupo, vuelos completos y envíos de carga. Te respondemos por correo con una propuesta.</p>
     <ul class="gc-tiles">
+      <li><a class="gc-tile gc-press" href="#carga" data-go="carga"><span class="gc-tile-k">Carga y encomiendas</span><b>US$2,50</b><span class="gc-tile-s">por kilo desde Armenia</span></a></li>
       <li><a class="gc-tile gc-press" href="#grupo" data-go="grupo"><span class="gc-tile-k">Viajes en grupo</span><b>10+</b><span class="gc-tile-s">personas en el mismo vuelo</span></a></li>
       <li><a class="gc-tile gc-press" href="#charter" data-go="charter"><span class="gc-tile-k">Vuelo chárter completo</span><b>150</b><span class="gc-tile-s">sillas para tu empresa, evento o equipo</span></a></li>
-      <li><a class="gc-tile gc-press" href="#carga" data-go="carga"><span class="gc-tile-k">Carga y encomiendas</span><b>US$2,50</b><span class="gc-tile-s">por kilo desde Armenia</span></a></li>
     </ul>
   </div>
 </section>
@@ -50,14 +50,14 @@
   <div class="wrap">
     <div class="gc-seg" role="tablist" aria-label="Servicios">
       <span class="gc-seg-on" aria-hidden="true"></span>
-      <button class="gc-tab" role="tab" id="t-grupo" aria-controls="grupo" aria-selected="true" data-tab="grupo">Grupos</button>
+      <button class="gc-tab" role="tab" id="t-carga" aria-controls="carga" aria-selected="true" data-tab="carga">Carga</button>
+      <button class="gc-tab" role="tab" id="t-grupo" aria-controls="grupo" aria-selected="false" tabindex="-1" data-tab="grupo">Grupos</button>
       <button class="gc-tab" role="tab" id="t-charter" aria-controls="charter" aria-selected="false" tabindex="-1" data-tab="charter">Chárter</button>
-      <button class="gc-tab" role="tab" id="t-carga" aria-controls="carga" aria-selected="false" tabindex="-1" data-tab="carga">Carga</button>
     </div>
   </div>
 </div>
 
-<section class="gc-panel" id="grupo" role="tabpanel" aria-labelledby="t-grupo" tabindex="-1">
+<section class="gc-panel" id="grupo" role="tabpanel" aria-labelledby="t-grupo" tabindex="-1" hidden>
   <div class="wrap gc-split">
     <div class="gc-copy">
       <p class="gc-k">Viajes en grupo</p>
@@ -93,7 +93,7 @@
   </div>
 </section>
 
-<section class="gc-panel" id="carga" role="tabpanel" aria-labelledby="t-carga" tabindex="-1" hidden>
+<section class="gc-panel" id="carga" role="tabpanel" aria-labelledby="t-carga" tabindex="-1">
   <div class="wrap gc-split">
     <div class="gc-copy">
       <p class="gc-k">Carga y encomiendas</p>
@@ -144,7 +144,7 @@ function top(){var y=document.querySelector('.gc-hero').offsetHeight;if(scrollY>
 tabs.forEach(function(t,i){t.addEventListener('click',function(){history.replaceState(null,'','#'+t.dataset.tab);show(t.dataset.tab,false,true);top()});
  t.addEventListener('keydown',function(e){var k=e.key,n=null;if(k==='ArrowRight')n=(i+1)%3;else if(k==='ArrowLeft')n=(i+2)%3;else if(k==='Home')n=0;else if(k==='End')n=2;if(n===null)return;e.preventDefault();history.replaceState(null,'','#'+ids[n]);still(function(){show(ids[n],true,false)})})});
 [].forEach.call(document.querySelectorAll('[data-go]'),function(a){a.addEventListener('click',function(e){e.preventDefault();var id=a.dataset.go;history.replaceState(null,'','#'+id);show(id,false,true);var y=document.querySelector('.gc-hero').offsetHeight;scrollTo({top:y,behavior:reduce?'auto':'smooth'})})});
-var h=(location.hash||'').slice(1);still(function(){show(ids.indexOf(h)>-1?h:'grupo',false,false)});
+var h=(location.hash||'').slice(1);still(function(){show(ids.indexOf(h)>-1?h:'carga',false,false)});
 if(ids.indexOf(h)>-1)setTimeout(function(){scrollTo({top:document.querySelector('.gc-hero').offsetHeight})},60);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){still(function(){pill(cur())})});
 if('ResizeObserver' in window)new ResizeObserver(function(){still(function(){pill(cur())})}).observe(tabs[0]);
