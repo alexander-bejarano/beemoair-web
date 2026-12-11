@@ -91,9 +91,9 @@
 
 /* atardecer de Miami bajo el banner: degradado suave, sol retro a rayas y palmeras muy tenues a lado y lado, detrás de los bloques */
 .cp-vice{position:relative;isolation:isolate;overflow:hidden;margin:calc(-1*clamp(8px,1vw,16px)) 0 calc(-1*clamp(64px,8vw,112px));padding-bottom:clamp(64px,8vw,112px)}
-.cp-vice::before{content:"";position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,rgba(255,244,248,0) 0%,#FFF3F8 36%,#FFF1E8 72%,#F7F0FF 100%)}
-.cp-vice::after{content:"";position:absolute;left:50%;bottom:-40%;z-index:-2;width:min(50vw,640px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(180deg,#FFC531 0%,#FF7A59 48%,#F0308C 100%);opacity:.08;-webkit-mask-image:linear-gradient(180deg,#000 0 30%,transparent 30%),repeating-linear-gradient(180deg,#000 0 18px,transparent 18px 28px);mask-image:linear-gradient(180deg,#000 0 30%,transparent 30%),repeating-linear-gradient(180deg,#000 0 18px,transparent 18px 28px)}
-.cp-palm{position:absolute;bottom:-3%;z-index:-1;height:min(112%,780px);width:auto;opacity:.08;pointer-events:none;transform-origin:50% 100%;translate:calc(var(--mx,0)*var(--pd,-8px)) 0;animation:cpSway 7s ease-in-out infinite alternate;transition:translate .8s cubic-bezier(.2,.8,.2,1)}
+.cp-vice::before{content:"";position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,rgba(255,244,248,0) 0%,#FFF8FB 36%,#FFF7F1 72%,#FAF6FF 100%)}
+.cp-vice::after{content:"";position:absolute;left:50%;bottom:-40%;z-index:-2;width:min(50vw,640px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(180deg,#FFC531 0%,#FF7A59 48%,#F0308C 100%);opacity:.045;-webkit-mask-image:linear-gradient(180deg,#000 0 30%,transparent 30%),repeating-linear-gradient(180deg,#000 0 18px,transparent 18px 28px);mask-image:linear-gradient(180deg,#000 0 30%,transparent 30%),repeating-linear-gradient(180deg,#000 0 18px,transparent 18px 28px)}
+.cp-palm{position:absolute;bottom:-3%;z-index:-1;height:min(112%,780px);width:auto;opacity:.04;pointer-events:none;transform-origin:50% 100%;translate:calc(var(--mx,0)*var(--pd,-8px)) 0;animation:cpSway 7s ease-in-out infinite alternate;transition:translate .8s cubic-bezier(.2,.8,.2,1)}
 .cp-palm-l{left:max(-130px,calc((100vw - 1240px)/2 - 340px))}
 .cp-palm-r{--pd:8px;right:max(-130px,calc((100vw - 1240px)/2 - 340px));scale:-1 1;animation-delay:-3.5s}
 @keyframes cpSway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
@@ -111,7 +111,7 @@
 @media (max-width:1100px) and (min-width:861px){.cp-stk-b{display:none}}
 
 @media (max-width:860px){
-  .cp-palm{height:430px;opacity:.07}
+  .cp-palm{height:430px;opacity:.04}
   .cp-palm-l{left:-150px}
   .cp-palm-r{right:-150px}
   .cp-vice::after{width:120vw;bottom:-12%}
