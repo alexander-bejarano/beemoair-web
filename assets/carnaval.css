@@ -63,11 +63,12 @@
 .cp-seats .cp-fine{margin:12px 0 0;font-size:13px;color:rgba(255,255,255,.75)}
 
 /* Vanessa: banner con su foto recortada sobre el fondo de Carnaval */
-.cp-banner{position:relative;margin-top:clamp(40px,5vw,64px);border-radius:30px;overflow:hidden;aspect-ratio:1344/752;background:#BFD6F6;box-shadow:0 40px 70px -40px rgba(16,27,54,.5)}
+/* banner de la reina: a todo el ancho de la pantalla, justo debajo del video */
+.cp-banner{position:relative;width:100%;margin:clamp(40px,5vw,72px) 0 clamp(8px,1vw,16px);overflow:hidden;aspect-ratio:1344/752;max-height:min(86vh,900px);background:#BFD6F6}
 .cp-bn-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cp-bn-cut{position:absolute;left:1%;bottom:0;height:96%;width:auto;opacity:0;transform:translateY(28px) scale(.97);transform-origin:50% 100%;transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
 .cp-banner.on .cp-bn-cut{opacity:1;transform:none}
-.cp-bn-copy{position:absolute;left:51%;right:5%;top:50%;transform:translateY(-50%)}
+.cp-bn-copy{position:absolute;left:51%;right:max(5%,calc((100vw - 1240px)/2));top:50%;transform:translateY(-50%)}
 .cp-bn-k{margin:0;font-size:clamp(13px,1.1vw,16px);font-weight:700;color:#5B4A9C}
 .cp-bn-h{margin:10px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(32px,4.2vw,62px);line-height:1;letter-spacing:-.025em;color:var(--navy);text-wrap:balance}
 .cp-bn-h span{color:#D0257A}
@@ -79,7 +80,7 @@
   .cp-hero,.cp-row{grid-template-columns:1fr}
   .cp-media{aspect-ratio:4/3;order:-1}
   .cp-perks{grid-template-columns:1fr;gap:10px}
-  .cp-banner{aspect-ratio:auto;padding-top:340px}
+  .cp-banner{aspect-ratio:auto;max-height:none;padding-top:340px}
   .cp-bn-bg{height:340px}
   .cp-bn-cut{left:50%;top:8px;bottom:auto;height:330px;margin-left:-165px}
   .cp-banner.on .cp-bn-cut{transform:none}
