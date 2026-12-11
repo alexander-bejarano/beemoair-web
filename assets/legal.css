@@ -44,7 +44,9 @@ body:has(main.lgx) .sky{display:none}
 .lgx .lg-tbl th{padding:14px 16px;background:#F6F8FC;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--edge)}
 .lgx .lg-tbl td{padding:16px;border-bottom:1px solid var(--edge);color:var(--ink)}
 .lgx .lg-tbl tr:last-child td{border-bottom:0}
-.lgx .lg-tbl td:nth-child(3){white-space:nowrap}
+.lgx .lg-tbl td:first-child{white-space:nowrap}
+.lgx .lg-tbl td:nth-child(2){width:42%}
+.lgx .lg-tbl td:nth-child(3){width:20%}
 .lgx .lg-tbl td:nth-child(3)::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--lime);vertical-align:1px}
 
 /* preferencias */
