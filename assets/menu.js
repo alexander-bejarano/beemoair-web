@@ -12,7 +12,7 @@ var MENU=[
   {h:'Servicios de viaje',l:[['Servicios de bienvenida',S],['Traslados al aeropuerto',S],['Alquiler de carro',S],['Aerolíneas aliadas',S]]}],
   card:{k:'Directo a casa',t:'Miami–Armenia directo · 3 h 35 min',a:['Buscar vuelos','/#reservar']}},
  {id:'gestionar',t:'Gestionar',cols:[
-  {h:'Tu reserva',l:[['Mi reserva y check-in','#mi-reserva'],['Cambios y cancelaciones','/gestionar/#cambios'],['Agregar equipaje','/gestionar/#equipaje'],['Mejora tu cabina',S],['Servicio de transporte privado',S],['Reserva un viaje accesible',S]]},
+  {h:'Tu reserva',l:[['Mi reserva y check-in','#mi-reserva'],['Bienvenida a casa: sigue el vuelo','/bienvenida/'],['Cambios y cancelaciones','/gestionar/#cambios'],['Agregar equipaje','/gestionar/#equipaje'],['Mejora tu cabina',S],['Servicio de transporte privado',S],['Reserva un viaje accesible',S]]},
   {h:'Check-in y estado del vuelo',l:[['Check-in en línea','/gestionar/#check-in'],['Opciones de check-in',S],['Estado de tu vuelo','/gestionar/#estado'],['Si tu vuelo cambia','/gestionar/#cambio-de-vuelo'],['Avisos y actualizaciones',S]]},
   {h:'Antes de volar',l:[['Información de viaje',S],['Documentos y migración','/antes-de-volar/#documentos'],['Viajar con menores','/antes-de-volar/#menores'],['Mascotas','/antes-de-volar/#mascotas'],['Artículos prohibidos','/antes-de-volar/#prohibidos'],['Sustancias prohibidas en Colombia',S]]},
   {h:'Salud',l:[['Salud y viaje',S],['Formulario de información médica',S],['Información dietética',S]]},
