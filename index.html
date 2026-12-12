@@ -670,7 +670,7 @@ function layoutIntro(force){
   mobile=vw<900; document.body.classList.toggle('m',mobile);
   let K, s, vh;
   if(mobile){
-    const hpx=Math.round(Math.min(230,Math.max(150,window.innerHeight*.27)));
+    const ih=window.innerHeight, hpx=Math.round(ih<640?Math.min(150,Math.max(88,ih*.19)):Math.min(230,Math.max(150,ih*.27)));   // en pantallas bajas (plegable cerrado, horizontal) la ventana se achica para que el buscador quepa sin bajar
     hero.style.setProperty('--win',hpx+'px');
     vh=hero.offsetHeight; s=Math.max(vw/1600,vh/900);
     K=hpx/(561*s); cx=vw/2; cy=72+288*K*s;
@@ -1920,6 +1920,6 @@ setLang(init,false);
 /* visitas: avisa cada pagina vista al portal de agencias (mapa de visitas en Actividad) */
 /* visitas: las avisa consent.js, solo si la persona aceptó la medición */
 </script>
-<script src="assets/consent.js?v=1"></script>
+<script src="assets/consent.js?v=2"></script>
 </body>
 </html>

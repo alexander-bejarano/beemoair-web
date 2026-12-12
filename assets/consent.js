@@ -20,7 +20,10 @@
     + '.ckb button{flex:1 1 150px;border-radius:999px;padding:10px 16px;font-weight:600;font-size:14px;line-height:1.2;font-family:inherit;cursor:pointer;border:1px solid #B9F44D}'
     + '.ckb .ckb-y{background:#B9F44D;color:#101B36}.ckb .ckb-n{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}'
     + '.ckb button:focus-visible{outline:2px solid #fff;outline-offset:2px}'
-    + '@media (max-width:560px){.ckb{left:8px;right:8px;bottom:8px;max-width:none}}';
+    + '@media (max-width:560px){.ckb{left:8px;right:8px;bottom:8px;max-width:none}}'
+    /* pantallas pequeñas o bajas (celulares, plegables, horizontal): el mismo aviso, en una franja compacta que no tapa el buscador */
+    + '@media (max-width:900px),(max-height:700px){.ckb{padding:10px 12px 10px;border-radius:14px;font-size:12px;line-height:1.35}.ckb h2{font-size:13px;margin:0 0 3px}.ckb p{margin:0 0 8px}.ckb .ckb-a{flex-wrap:nowrap;gap:8px}.ckb button{flex:1 1 0;padding:8px 10px;font-size:13px}}'
+    + '@media (max-height:480px){.ckb{left:8px;bottom:8px;max-width:min(440px,62vw)}.ckb h2{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* preferencia guardada en este navegador */

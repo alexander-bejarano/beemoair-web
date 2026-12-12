@@ -207,7 +207,7 @@
   </div>
 <script src="/assets/menu.js?v=5"></script>
 <script src="../assets/site.js?v=58"></script>
-<script src="../assets/consent.js?v=1"></script>
+<script src="../assets/consent.js?v=2"></script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){fetch('/api/refund-policy').then(function(r){return r.ok?r.json():null}).then(function(p){if(!p||!p.pct)return;
  var H={es:['Más de '+p.days+' días antes del vuelo','Entre '+p.days+' días y '+p.hours+' horas antes','Menos de '+p.hours+' horas antes'],en:['More than '+p.days+' days before the flight','Between '+p.days+' days and '+p.hours+' hours before','Less than '+p.hours+' hours before']};
