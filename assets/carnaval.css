@@ -108,7 +108,8 @@
 .cp-stk-a{--r:7deg;--d:14px;--t:5.5s;right:-4%;top:-9%;width:clamp(140px,16vw,230px)}
 .cp-stk-b{--r:-5deg;--d:-10px;--t:6.5s;--w:-2s;right:max(2.5%,calc((100vw - 1240px)/2 - 70px));bottom:5%;width:clamp(130px,12.5vw,190px)}
 .cp-stk-c{--r:-7deg;--d:9px;--t:7s;--w:-4s;right:22px;bottom:16px;width:clamp(130px,13vw,190px)}
-@media (max-width:1100px) and (min-width:861px){.cp-stk-b{display:none}}
+/* pantallas intermedias (tabletas, plegable abierto en horizontal): el rótulo del banner pasa al centro, entre Vanessa y el texto, para no taparlo */
+@media (max-width:1100px) and (min-width:861px){.cp-stk-b{right:auto;left:39%;bottom:3%;width:clamp(96px,12vw,128px)}}
 
 @media (max-width:860px){
   .cp-palm{height:430px;opacity:.04}
