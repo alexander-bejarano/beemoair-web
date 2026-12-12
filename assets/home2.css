@@ -652,3 +652,8 @@ body.res:not(.m) #reveal{-webkit-clip-path:inset(0);clip-path:inset(0)}
 #book .fare.off .pick{display:none}
 @media (prefers-reduced-motion:no-preference){#book .fare .low:not(.out){animation:lowIn .3s cubic-bezier(.23,1,.32,1)}}
 @keyframes lowIn{from{opacity:0;transform:translateY(3px)}}
+
+/* el letrero y la pregunta del hero entran con un deslizamiento corto cuando cambia la ruta */
+@keyframes kickIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+#after .hero-kick.chg,#after .search-q.chg{animation:kickIn .38s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){#after .hero-kick.chg,#after .search-q.chg{animation:none}}
